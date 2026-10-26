@@ -7,12 +7,13 @@ All rounds build on one solution: a fulfilment control layer on top of Company A
 ## Structure
 
 ```
-solution/
-  solution.md        The chosen solution, shared across all rounds
-round-1/
-  brief/             Organiser brief (PDF) and a plain summary of it
-  submission/        Submitted deck (.pptx and .pdf) and presentation script
-  deck-source/       Script that builds the deck
+docs/
+  solution/
+    solution.md      The chosen solution, shared across all rounds
+  round-1/
+    brief/           Organiser brief (PDF) and a plain summary of it
+    submission/      Submitted deck (.pptx and .pdf) and presentation script
+    deck-source/     Script that builds the deck
 ```
 
-Later rounds follow the same layout under `round-2/` and `round-3/`.
+Later rounds follow the same layout under `docs/round-2/` and `docs/round-3/`. Code goes outside `docs/`.
