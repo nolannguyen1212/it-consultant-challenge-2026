@@ -1,6 +1,6 @@
 # Round 2: Case Brief
 
-Source: `round-2.pdf` (Netcompany, 2 November 2026). Contact: EB.VN@netcompany.com.
+Source: organiser brief PDF (Netcompany, 2 November 2026, not kept in this repo). Contact: EB.VN@netcompany.com.
 This note contains only what the brief states. It adds no assumptions.
 
 ## Index
@@ -19,7 +19,7 @@ This note contains only what the brief states. It adds no assumptions.
 
 - **Round name:** Round 2, "Build-a-thon".
 - **Starting point:** the proposal from Round 1. The task is to build a functional MVP based on it.
-- **AI Journal template:** provided as an attachment to the email, not included in the PDF.
+- **AI Journal template:** provided as an attachment to the email, not included in the PDF. Its structure is in `ai-journal.md`.
 
 **Output (what we must submit):**
 
@@ -28,7 +28,7 @@ This note contains only what the brief states. It adds no assumptions.
 | Functional MVP | MP4 video of the MVP | Maximum 7 minutes |
 | User Journey | PDF | Maximum 2 pages |
 | System context diagram | PDF | Maximum 2 pages |
-| AI Journal | Provided template, saved as PDF | Not stated |
+| AI Journal | Provided template, saved as PDF | Limits per section, set in the template |
 
 - Deadline: **10 PM (GMT+7), 9 November 2026**. Late submissions are not accepted.
 - Send to EB.VN@netcompany.com with the title **"Round 2 – Team name"**.
@@ -86,6 +86,26 @@ The organisers want to understand how the team used AI to support the project:
 - Save it as a PDF
 - Submit it together with the other deliverables
 
+### Template contents
+
+Source: organiser AI Journal template ("AI Engineering Journal", 2-page PDF, not kept in this repo; fillable copy in `ai-journal.md`). English preferred.
+
+Header fields: team name, AI tools used.
+
+| Section | What it asks for | Limit |
+|---|---|---|
+| 1. AI Strategy | How the team used AI during the project | Max. 150 words |
+| 2. AI Usage log | The most significant AI interactions. Columns: Stage, Purpose of using AI, Original time estimate, Actual time with AI, Human Validation, Outcome | Max. 5 tasks |
+| 3. Key AI Decisions | Examples where AI had a meaningful impact. Columns: Task, AI suggestion, What your team did | 2 to 3 examples |
+| 4. Reflection | Four questions, listed below | 2 to 4 sentences each |
+
+Reflection questions:
+
+1. Where did AI help your team the most?
+2. What AI output did you reject or modify, and why?
+3. What engineering or business decisions required human judgment?
+4. Are there any obstacles when using AI?
+
 ---
 
 ## Submission
@@ -115,5 +135,4 @@ The brief does **not** provide:
 
 - Weighting of the criteria
 - A required tech stack or programming language
-- A page or length limit for the AI Journal
-- The contents of the AI Journal template (it is in the email attachment)
+- A page limit for the AI Journal

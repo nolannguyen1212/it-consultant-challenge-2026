@@ -8,14 +8,15 @@ All rounds build on one solution: a fulfilment control layer on top of Company A
 
 ```
 docs/
-  solution/
-    solution.md      The chosen solution, shared across all rounds
+  solution.md                  The chosen solution, shared across all rounds
   round-1/
-    brief/           Organiser brief (PDF) and a plain summary of it
-    submission/      Submitted deck (.pptx and .pdf) and presentation script
-    deck-source/     Script that builds the deck
+    brief.md                   Plain summary of the organiser brief
+    deck.pptx                  Submitted deck
+    script.md                  Presentation script
+    build-deck.js              Script that builds the deck
   round-2/
-    brief/           Organiser brief (PDF) and a plain summary of it
+    brief.md                   Plain summary of the organiser brief
+    ai-journal.md              AI Journal, following the organiser template
 ```
 
-Later rounds follow the same layout under `docs/round-3/`. Code goes outside `docs/`.
+Each round has one folder under `docs/`. Documents are kept as Markdown; organiser PDFs are not stored. Code goes outside `docs/`.

@@ -2,7 +2,7 @@
 
 The team's chosen solution for the IT Consultant Challenge 2026. It is shared across all rounds: each round's deliverables live in `round-N/` and build on this document.
 
-Round 1 deliverables: the deck `../round-1/submission/IT Consultant Challenge - Round 1 - Old Men.pptx` and its script `../round-1/submission/script.md`. Every choice is reasoned from the Round 1 brief (`../round-1/brief/round-1.md`). The brief gives no figures, so every number in this document and in the deck is an assumption: each one is listed under [Assumptions](#assumptions) with its reason and how it would be tested. The brief allows this: "You may make reasonable assumptions where information is not provided. Clearly state and justify your assumptions."
+Round 1 deliverables: the deck `round-1/deck.pptx` and its script `round-1/script.md`. Every choice is reasoned from the Round 1 brief (`round-1/brief.md`). The brief gives no figures, so every number in this document and in the deck is an assumption: each one is listed under [Assumptions](#assumptions) with its reason and how it would be tested. The brief allows this: "You may make reasonable assumptions where information is not provided. Clearly state and justify your assumptions."
 
 ## Index
 
@@ -415,7 +415,7 @@ If the organisers answer any of these, replace the matching assumption with the 
 
 ## Deck map
 
-The deck shows the claims; the explanation of every figure is in the speaker notes (`../round-1/submission/script.md`) and in this document.
+The deck shows the claims; the explanation of every figure is in the speaker notes (`round-1/script.md`) and in this document.
 
 | Slide | Title | Brief question it answers | Section here |
 |---|---|---|---|

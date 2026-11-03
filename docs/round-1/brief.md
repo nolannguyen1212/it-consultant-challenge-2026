@@ -1,6 +1,6 @@
 # Round 1: Case Brief
 
-Source: `round-1.pdf` (Netcompany, 16 October 2026). Contact: EB.VN@netcompany.com.
+Source: organiser brief PDF (Netcompany, 16 October 2026, not kept in this repo). Contact: EB.VN@netcompany.com.
 This note contains only what the brief states. It adds no assumptions.
 
 ## Index
