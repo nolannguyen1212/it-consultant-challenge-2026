@@ -14,6 +14,8 @@ docs/
     brief/           Organiser brief (PDF) and a plain summary of it
     submission/      Submitted deck (.pptx and .pdf) and presentation script
     deck-source/     Script that builds the deck
+  round-2/
+    brief/           Organiser brief (PDF) and a plain summary of it
 ```
 
-Later rounds follow the same layout under `docs/round-2/` and `docs/round-3/`. Code goes outside `docs/`.
+Later rounds follow the same layout under `docs/round-3/`. Code goes outside `docs/`.
