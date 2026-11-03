@@ -1,6 +1,6 @@
 # Round 2: High-Level Design
 
-High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. It is language and framework neutral. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each component follows in a later document.
+High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. It is language and framework neutral. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each component is in [the low-level design](lld/index.md).
 
 ## Index
 
