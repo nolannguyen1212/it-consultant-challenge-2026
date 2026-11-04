@@ -1,0 +1,36 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #111827;
+  background: #f9fafb;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.clock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.clock-bar h1 {
+  font-size: 18px;
+  margin: 0 16px 0 0;
+}
+
+.now {
+  font-weight: 600;
+  margin-right: 8px;
+}
+
+.error {
+  color: #b91c1c;
+}
