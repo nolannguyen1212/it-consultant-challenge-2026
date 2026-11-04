@@ -1,14 +1,14 @@
 # Seed Data
 
-The simulated Swedish source systems and supplier mailbox. They sit outside the system boundary: each is a file in its own format, as separate national systems would export it. A generator script writes the files from a fixed seed, so every run gives the same data. The files are committed, so the app does not need the generator to run.
+The simulated source systems. Each system is one JSON file. They sit outside the system boundary: the app reads them as it would read exports from the real systems. A generator script writes the files from a fixed seed, so every run gives the same data, and the files are committed.
 
 ## Index
 
 - [Files](#files)
-- [Source formats](#source-formats)
-- [Dataset](#dataset)
+- [Record shapes](#record-shapes)
+- [Demo story](#demo-story)
 - [Scenario orders](#scenario-orders)
-- [Supplier mails](#supplier-mails)
+- [Supplier emails](#supplier-emails)
 - [Invalid records](#invalid-records)
 - [Background orders](#background-orders)
 - [Expected results](#expected-results)
@@ -18,401 +18,155 @@ The simulated Swedish source systems and supplier mailbox. They sit outside the 
 
 ## Files
 
-| Source | File | Format |
+| System | File | Content |
 |---|---|---|
-| Order system | `seed/se/order-system/orders.json` | JSON, Swedish field names, ISO times with offset |
-| Customer records | `seed/se/order-system/customers.json` | JSON |
-| Warehouse | `seed/se/warehouse/picking.csv` | Semicolon CSV, local time without offset |
-| Purchasing | `seed/se/purchasing/purchase-orders.json` | JSON, list of confirmations per purchase order |
-| Carrier | `seed/se/carrier/events.ndjson` | One JSON event per line, status codes |
-| Supplier mail | `seed/se/supplier-mail/<mailId>.txt` | Plain text mail with headers |
-| Expected results | `seed/se/expected-results.json` | Used by the tests only |
+| Order system | `seed/order-system.json` | Orders with customer and lines |
+| Warehouse | `seed/warehouse.json` | Picking events per line |
+| Purchasing | `seed/purchasing.json` | Purchase order events per supplier line |
+| Carrier | `seed/carrier.json` | Shipment events per order |
+| Supplier mailbox | `seed/supplier-emails/<emailId>.txt` | Plain text emails |
+| Recorded AI answers | `seed/recorded-extractions.json` | Used when the AI is off or for tests |
+| Expected results | `seed/expected-results.json` | Used by the tests only |
 
-The files hold the **whole week**. Each record carries its own times, which the adapter turns into `knownAt`; the demo clock decides what is visible.
+The files hold the **whole demo week**. Every record has a time `at`; the demo clock decides what is visible.
 
 ---
 
-## Source formats
+## Record shapes
 
-**Order system, `orders`** (JSON array)
+The four systems use one simple shape, so the data flow stays easy to follow: **one order record, then events that point to it**.
+
+**Order system**: one record per order.
 
 ```json
 {
-  "ordernr": "1001",
-  "kundnr": "K-1001",
-  "kundtyp": "FORETAG",
-  "butik": "SE-101",
-  "skapad": "2026-11-13T10:15:00+01:00",
-  "leveransdatum": "2026-11-18",
-  "leveransfonster": "08-12",
-  "leveransadress": "Exempelvägen 14, Uppsala",
-  "rader": [
-    { "radnr": 1, "artikelnr": "10001", "benamning": "Cement 25 kg", "antal": 50, "enhet": "säck", "kalla": "BUTIK", "plats": "SE-101" }
+  "order_id": "1001",
+  "store_id": "SE-101",
+  "customer": { "customer_id": "C-1001", "name": "Berglund Groundworks Ltd", "type": "business", "phone": "070-174 06 05" },
+  "created_at": "2026-11-13T10:15:00+01:00",
+  "promised_date": "2026-11-18",
+  "delivery_window": "08-12",
+  "address": "14 Example Road, Uppsala",
+  "lines": [
+    { "line_no": 1, "sku": "10001", "description": "Cement 25 kg", "quantity": 50, "unit": "bag", "fulfilled_from": "store" },
+    { "line_no": 3, "sku": "10003", "description": "Concrete mixer 140 L", "quantity": 1, "unit": "pcs", "fulfilled_from": "supplier", "supplier_id": "SUP-201" }
   ]
 }
 ```
 
-| Field | Values |
-|---|---|
-| `kundtyp` | `FORETAG`, `PRIVAT` |
-| `leveransfonster` | `08-12`, `12-16` |
-| `kalla` | `BUTIK`, `CENTRALLAGER`, `LEVERANTOR` |
-| `plats` | Store id, `CL-01`, or supplier id |
+`fulfilled_from` is `store`, `warehouse` or `supplier`. `delivery_window` is `08-12` or `12-16`.
 
-**Order system, `customers`** (JSON array): `kundnr`, `namn`, `kundtyp`, `mobil`, `sprak`.
-
-**Warehouse, `picking.csv`**
-
-```
-ordernr;radnr;lager;reserverad;plock_start;plockad;packad
-1001;1;SE-101;2026-11-13 10:20;2026-11-16 06:50;2026-11-16 07:10;2026-11-16 07:25
-1001;2;CL-01;2026-11-13 14:00;;;
-```
-
-Semicolon separated, header row, local time without offset, empty cell means the step is not done. One row per store or warehouse line.
-
-**Purchasing, `purchase-orders`** (JSON array)
+**Warehouse, purchasing, carrier**: one record per event.
 
 ```json
-{
-  "inkopsordernr": "PO-1001-3",
-  "leverantor": "LEV-201",
-  "ordernr": "1001",
-  "radnr": 3,
-  "bestalld": "2026-11-13T10:30:00+01:00",
-  "bekraftelser": [
-    { "mottagen": "2026-11-16T07:45:00+01:00", "leveransdatum": "2026-11-19" }
-  ],
-  "inleverans": null
-}
+{ "order_id": "1001", "line_no": 1, "event": "stock_reserved", "at": "2026-11-13T10:20:00+01:00" }
 ```
 
-One purchase order per supplier line.
-
-**Carrier, `events`** (NDJSON, one object per line)
-
-```
-{"sandningsid":"SHP-1001","ordernr":"1001","transportor":"Nordfrakt","kod":"BKD","tid":"2026-11-13T10:40:00+01:00","planerad_avgang":"2026-11-18T06:30:00+01:00"}
-{"sandningsid":"SHP-1001","ordernr":"1001","transportor":"Nordfrakt","kod":"DSP","tid":"2026-11-18T06:40:00+01:00"}
-```
-
-| `kod` | Meaning | Extra field |
-|---|---|---|
-| `BKD` | Booked | `planerad_avgang` |
-| `DSP` | Dispatched | |
-| `DLV` | Delivered | |
-| `FLD` | Failed | `orsak` |
-
-**Supplier mailbox**: one plain text file per mail; the `Date` header is the time the mail was received:
-
-```
-From: anna@takform.example
-To: inkop@company-a.example
-Date: 2026-11-16T09:10:00+01:00
-Subject: Ang. er beställning PO-1006-1
-
-<body>
-```
+| System | Events | Points to | Extra fields |
+|---|---|---|---|
+| Warehouse | `stock_reserved`, `pick_started`, `picked`, `packed` | A store or warehouse line | |
+| Purchasing | `po_placed`, `supplier_confirmed`, `goods_received` | A supplier line | `confirmed_date` on `supplier_confirmed` |
+| Carrier | `shipment_booked`, `dispatched`, `delivered`, `delivery_failed` | The order | `carrier`, `planned_departure` on `shipment_booked`; `reason` on `delivery_failed` |
 
 ---
 
-## Dataset
+## Demo story
 
-| Item | Content |
-|---|---|
-| Seed | `20261116` |
-| Stores | SE-101 to SE-104, see [market settings](index.md#market-settings) |
-| Central warehouse | `CL-01` |
-| Suppliers | LEV-201 to LEV-203, see [market settings](index.md#market-settings) |
-| Carriers | Nordfrakt, Väglast |
-| Orders | 8 scenario orders (1001 to 1008) and 40 background orders (1101 to 1140) |
+All times local (+01:00). Mon 16 to Fri 20 November is the demo week; orders are created in the days before.
 
-**Products**
-
-| SKU | Name | Unit | Source | Quantity range |
-|---|---|---|---|---|
-| 10001 | Cement 25 kg | säck | Store | 10–60 |
-| 10002 | Armeringsjärn 12 mm 6 m | st | Warehouse | 10–40 |
-| 10003 | Betongblandare 140 L | st | Supplier LEV-201 | 1 |
-| 10004 | Gipsskiva 13 mm 120x250 | st | Store | 10–60 |
-| 10005 | Regel 45x95 3,6 m | st | Store | 20–80 |
-| 10006 | Mineralull 95 mm | paket | Warehouse | 4–20 |
-| 10007 | OSB-skiva 12 mm | st | Warehouse | 10–40 |
-| 10008 | Takpanna betong | st | Supplier LEV-202 | 200–600 |
-| 10009 | Fönster 12x12 | st | Supplier LEV-203 | 1–6 |
-| 10010 | Träskruv 5x80 500 st | ask | Store | 1–6 |
-| 10011 | Kakelfix 15 kg | säck | Store | 2–10 |
-| 10012 | Trall tryckimpregnerad 28x120 | st | Warehouse | 20–80 |
-| 10013 | Ytterdörr 10x21 | st | Supplier LEV-203 | 1–2 |
-| 10014 | Byggplast 0,2 mm | rulle | Store | 1–4 |
-
-**Customer phones** are assigned in order of first appearance from 070-174 06 05 upwards. Customer language is `sv`.
-
-**Ids**: purchase order `PO-<ordernr>-<radnr>`; shipment `SHP-<ordernr>`.
+| Clock | What appears | Order |
+|---|---|---|
+| Mon 06:00 | Normal orders, no problems | |
+| Mon 07:45 | Supplier confirms the concrete mixer for Thursday; delivery promised Wednesday | 1001 |
+| Mon 09:10 and 10:30 | Two supplier emails arrive; AI reads them | 1006, 1007 |
+| Mon 11:20 | Carrier reports a failed delivery: nobody on site | 1005 |
+| Mon 18:30 | Picking has not started 12 hours before departure | 1003 |
+| Tue 06:30 | Stock not reserved 24 hours before departure | 1002 |
+| Tue 07:00 | Shipment not dispatched by the 07:00 cut-off | 1004 |
+| Fri 18:00 | All deliveries done; final KPIs | |
 
 ---
 
 ## Scenario orders
 
-All times local, +01:00. Days: Wed 11 to Sun 15 are the week before the demo; Mon 16 to Sun 22 is the demo week.
+One order per rule, plus two for the supplier emails.
 
-### 1001: supplier late (Round 1 worked example)
+| Order | Store | Customer | Promised | Lines | What happens |
+|---|---|---|---|---|---|
+| 1001 | SE-101 | Berglund Groundworks Ltd | Wed 18, 08-12 | Cement (store), rebar (warehouse), concrete mixer (supplier SUP-201) | Supplier confirms the mixer for Thu 19 on Mon 07:45. **Supplier late** |
+| 1002 | SE-102 | Karin Holm | Wed 18, 12-16 | Mineral wool (warehouse), wood screws (store) | Mineral wool reserved only on Tue 10:05. **Stock not reserved** from Tue 06:30 to 10:05 |
+| 1003 | SE-103 | Dahl Carpentry Ltd | Tue 17, 08-12 | Plasterboard, timber studs (store) | Picking starts Mon 20:10. **Picking not started** from Mon 18:30 to 20:10 |
+| 1004 | SE-104 | Strand Contractors Ltd | Tue 17, 08-12 | OSB board (warehouse) | Dispatched Tue 09:30. **Not dispatched** from Tue 07:00 to 09:30 |
+| 1005 | SE-101 | Per Lund | Mon 16, 08-12 | Decking boards (warehouse) | Delivery fails Mon 11:20. **Delivery failed** |
+| 1006 | SE-102 | Oak Property Services Ltd | Thu 19, 08-12 | Roof tiles (supplier SUP-202), timber studs (store) | No confirmation in purchasing; email-001 says Fri 20. **Supplier late** once a person approves |
+| 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 gives no date. Goes to **manual entry**; no flag |
 
-| Item | Value |
-|---|---|
-| Store, customer | SE-101; K-1001 Berglund Mark & Betong AB, FORETAG |
-| Created, promised, window | Fri 13 10:15; Wed 18; 08-12 |
-| Address | Exempelvägen 14, Uppsala |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 1 | 10001 Cement | 50 | BUTIK SE-101 | Fri 13 10:20 | Mon 16 06:50 | Mon 16 07:10 | Mon 16 07:25 |
-| 2 | 10002 Armeringsjärn | 20 | CENTRALLAGER CL-01 | Fri 13 14:00 | Tue 17 13:00 | Tue 17 13:40 | Tue 17 14:00 |
-
-| Line | Product | Qty | Supplier | Ordered | Confirmations | Goods received |
-|---|---|---|---|---|---|---|
-| 3 | 10003 Betongblandare | 1 | LEV-201 | Fri 13 10:30 | received Mon 16 07:45, date Thu 19 | Thu 19 10:00 |
-
-Shipment SHP-1001, Nordfrakt: booked Fri 13 10:40; dispatched Wed 18 06:40; delivered Wed 18 09:15.
-
-### 1002: stock not reserved
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-102; K-1002 Karin Holm, PRIVAT |
-| Created, promised, window | Fri 13 16:00; Wed 18; 12-16 |
-| Address | Provgatan 3, Västerås |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 1 | 10006 Mineralull | 12 | CENTRALLAGER CL-01 | Tue 17 10:05 | Tue 17 14:00 | Tue 17 14:45 | Tue 17 15:00 |
-| 2 | 10010 Träskruv | 2 | BUTIK SE-102 | Fri 13 16:05 | Tue 17 16:00 | Tue 17 16:20 | Tue 17 16:30 |
-
-Shipment SHP-1002, Väglast: booked Fri 13 16:10; dispatched Wed 18 06:45; delivered Wed 18 13:20.
-
-### 1003: picking not started
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-103; K-1003 Dahl Snickeri AB, FORETAG |
-| Created, promised, window | Thu 12 11:00; Tue 17; 08-12 |
-| Address | Testallén 22, Örebro |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 1 | 10004 Gipsskiva | 40 | BUTIK SE-103 | Thu 12 11:05 | Mon 16 20:10 | Mon 16 21:00 | Mon 16 21:15 |
-| 2 | 10005 Regel | 60 | BUTIK SE-103 | Thu 12 11:05 | Mon 16 20:10 | Mon 16 21:10 | Mon 16 21:20 |
-
-Shipment SHP-1003, Nordfrakt: booked Thu 12 11:10; dispatched Tue 17 06:50; delivered Tue 17 08:40.
-
-### 1004: not dispatched
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-104; K-1004 Strand Entreprenad AB, FORETAG |
-| Created, promised, window | Thu 12 09:00; Tue 17; 08-12 |
-| Address | Fiktivgatan 8, Norrköping |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 1 | 10007 OSB-skiva | 24 | CENTRALLAGER CL-01 | Fri 13 09:00 | Mon 16 15:00 | Mon 16 15:50 | Mon 16 16:10 |
-
-Shipment SHP-1004, Väglast: booked Thu 12 09:10; dispatched Tue 17 09:30; delivered Tue 17 12:40.
-
-### 1005: delivery failed
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-101; K-1005 Per Lund, PRIVAT |
-| Created, promised, window | Wed 11 14:00; Mon 16; 08-12 |
-| Address | Påhittade gränd 5, Uppsala |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 1 | 10012 Trall | 30 | CENTRALLAGER CL-01 | Thu 12 09:00 | Sun 15 14:00 | Sun 15 14:50 | Sun 15 15:10 |
-
-Shipment SHP-1005, Nordfrakt: booked Wed 11 14:10; dispatched Mon 16 06:35; failed Mon 16 11:20, `orsak` "Ingen mottagare på plats".
-
-### 1006: supplier late, from email
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-102; K-1006 Ek Fastighetsservice AB, FORETAG |
-| Created, promised, window | Fri 13 08:00; Thu 19; 08-12 |
-| Address | Exempelvägen 31, Västerås |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 2 | 10005 Regel | 30 | BUTIK SE-102 | Fri 13 08:05 | Wed 18 15:00 | Wed 18 15:40 | Wed 18 15:55 |
-
-| Line | Product | Qty | Supplier | Ordered | Confirmations | Goods received |
-|---|---|---|---|---|---|---|
-| 1 | 10008 Takpanna | 400 | LEV-202 | Fri 13 08:20 | none in purchasing | Fri 20 10:00 |
-
-Shipment SHP-1006, Väglast: booked Fri 13 08:30; dispatched Thu 19 06:40; delivered Thu 19 10:00. Mail `mail-002`.
-
-### 1007: review needed
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-103; K-1007 Sara Nyström, PRIVAT |
-| Created, promised, window | Sat 14 12:00; Fri 20; 12-16 |
-| Address | Provgatan 17, Örebro |
-
-| Line | Product | Qty | Supplier | Ordered | Confirmations | Goods received |
-|---|---|---|---|---|---|---|
-| 1 | 10009 Fönster | 4 | LEV-203 | Sat 14 12:15 | none in purchasing | Thu 19 15:00 |
-
-Shipment SHP-1007, Nordfrakt: booked Sat 14 12:20; dispatched Fri 20 06:45; delivered Fri 20 13:30. Mail `mail-003`.
-
-### 1008: on time, from email
-
-| Item | Value |
-|---|---|
-| Store, customer | SE-104; K-1008 Falk Bygg AB, FORETAG |
-| Created, promised, window | Thu 12 13:00; Thu 19; 12-16 |
-| Address | Testallén 4, Norrköping |
-
-| Line | Product | Qty | Source | Reserved | Pick start | Picked | Packed |
-|---|---|---|---|---|---|---|---|
-| 2 | 10001 Cement | 20 | BUTIK SE-104 | Thu 12 13:05 | Wed 18 14:00 | Wed 18 14:30 | Wed 18 14:45 |
-
-| Line | Product | Qty | Supplier | Ordered | Confirmations | Goods received |
-|---|---|---|---|---|---|---|
-| 1 | 10003 Betongblandare | 1 | LEV-201 | Thu 12 13:20 | none in purchasing | Wed 18 11:00 |
-
-Shipment SHP-1008, Väglast: booked Thu 12 13:30; dispatched Thu 19 06:45; delivered Thu 19 13:10. Mail `mail-001`.
+Exact times for every event are in the generator (`fulfilment/seed_generator.py`) and the committed files.
 
 ---
 
-## Supplier mails
+## Supplier emails
 
-**mail-001**: structured, Swedish, on time (order 1008)
-
-```
-From: order@mixtek.example
-To: inkop@company-a.example
-Date: 2026-11-16T08:30:00+01:00
-Subject: Orderbekräftelse PO-1008-1
-
-Hej,
-
-Vi bekräftar er beställning PO-1008-1.
-
-Artikel: 10003 Betongblandare 140 L
-Antal: 1 st
-Leveransdatum: 2026-11-18
-
-Med vänliga hälsningar
-Mixtek Maskin AB, Orderavdelningen
-```
-
-**mail-002**: prose, Swedish, late (order 1006)
+**email-001** (order 1006, late)
 
 ```
-From: anna@takform.example
-To: inkop@company-a.example
+From: anna@roofform.example
 Date: 2026-11-16T09:10:00+01:00
-Subject: Ang. er beställning PO-1006-1
+Subject: Your order PO-1006-1
 
-Hej!
-
-Tack för beställningen (er ref PO-1006-1). Tyvärr är vi försenade från fabrik,
-så de 400 takpannorna kommer fram till er butik fredag 20/11 på förmiddagen.
-
-Vi beklagar förseningen.
-
-Hälsningar
-Anna på Takform
+Thank you for your order (your reference PO-1006-1). Unfortunately we are delayed at the factory,
+so the 400 roof tiles will reach your store on Friday 20 November in the morning.
 ```
 
-**mail-003**: English, no date (order 1007)
+**email-002** (order 1007, no clear date)
 
 ```
 From: sales@nordicwindow.example
-To: inkop@company-a.example
 Date: 2026-11-16T10:30:00+01:00
 Subject: Your order PO-1007-1
 
-Hello,
-
-Regarding your order PO-1007-1 (4 windows 12x12): production is running
+Regarding your order PO-1007-1 (4 windows 120x120): production is running
 behind. We expect to ship early next week and will confirm the exact date
 as soon as we can.
-
-Best regards,
-Nordic Window Supply
 ```
 
 ---
 
 ## Invalid records
 
-Two deliberately invalid records show the adapter setting bad data aside. Both carry the time Mon 16 09:00, so they appear in the data quality count from then on.
+Two deliberately invalid records show the adapter setting bad data aside. Both carry the time Mon 16 09:00.
 
-| Source | Record | Expected quarantine reason |
+| System | Record | Reason |
 |---|---|---|
-| Warehouse | Row `9999;1;CL-01;2026-11-16 09:00;;;` | `unknown_order` |
-| Carrier | Event for `SHP-1101` with `kod` `RTN`, `tid` Mon 16 09:00 | `unknown_code` |
+| Warehouse | `stock_reserved` for order `9999`, which does not exist | `unknown_order` |
+| Carrier | Event `returned_to_sender` for order 1101 | `unknown_event` |
 
 ---
 
 ## Background orders
 
-40 orders, 1101 to 1140, generated from the seed so they never trigger a rule.
-
-| Item | Rule |
-|---|---|
-| Customers | Pool of 24 customers, K-2001 to K-2024; 14 FORETAG, 10 PRIVAT; names combined from fixed fictional first names, last names and company suffixes |
-| Store | Uniform over the four stores |
-| Promised date | Uniform over Mon 16 to Fri 20 |
-| Window | Uniform over 08-12 and 12-16 |
-| Created | 3 to 5 days before the promised date, at one of 08:15, 09:40, 11:05, 13:30, 15:20 |
-| Address | Fictional street from a fixed list, number 1 to 60, store city |
-| Lines | 1 to 4 distinct products; quantity uniform in the product's range |
-
-**Times per line** (`P` = promised date, `C` = created time):
-
-| Source | Step | Time |
-|---|---|---|
-| Store | Reserved | `C` + 5 minutes |
-| Warehouse | Reserved | Day after `C`, 09:00 |
-| Store, warehouse | Pick start | `P` − 1 day, at one of 15:00, 15:30, 16:00, 16:30, 17:00 |
-| Store, warehouse | Picked, packed | Pick start + 40 minutes, + 55 minutes |
-| Supplier | Ordered | `C` + 20 minutes |
-| Supplier | Confirmation | Received day after `C`, 10:00; date `P` − 1 or `P` − 2 days |
-| Supplier | Goods received | Confirmed date, 11:00 |
-
-**Shipment**: booked `C` + 10 minutes; dispatched `P` at one of 06:35, 06:40, 06:45, 06:50, 06:55; delivered `P` at window start + 30 to 210 minutes, rounded to 5 minutes; carrier alternates by order number.
-
-These times respect every rule: reserved at least 24 hours before departure, picking started before 18:30 the day before, dispatched before 07:00, supplier date before the promised date.
+10 normal orders, 1101 to 1110, generated from seed `20261116` so that they never trigger a rule. Store, promised date (Mon 16 to Fri 20), window, 1 to 3 products and customer are picked at random from fixed lists. Their times always respect the rules: stock reserved at least a day early, picking started the afternoon before, dispatched before 07:00, supplier dates before the promise.
 
 ---
 
 ## Expected results
 
-Stored in `expected-results.json` and used as the oracle by the scenario tests.
-
-| Order | Kind | Rule | Target | Raised | Cleared |
-|---|---|---|---|---|---|
-| 1001 | flag | SUPPLIER_LATE | 1001-3 | Mon 16 07:45 | never |
-| 1002 | flag | STOCK_NOT_RESERVED | 1002-1 | Tue 17 06:30 | Tue 17 10:05 |
-| 1003 | flag | PICK_NOT_STARTED | 1003-1 | Mon 16 18:30 | Mon 16 20:10 |
-| 1003 | flag | PICK_NOT_STARTED | 1003-2 | Mon 16 18:30 | Mon 16 20:10 |
-| 1004 | flag | NOT_DISPATCHED | SHP-1004 | Tue 17 07:00 | Tue 17 09:30 |
-| 1005 | flag | DELIVERY_FAILED | SHP-1005 | Mon 16 11:20 | never |
-| 1006 | flag after review | SUPPLIER_LATE | 1006-1 | at approval of mail-002 | never |
-| 1007 | review needed | | mail-003 | | |
-| 1008 | no flag after review | | mail-001 | | |
-| 1101–1140 | no flag | | | | |
-
-Quarantine expected: the two [invalid records](#invalid-records).
+| Order | Rule | Target | Raised | Cleared |
+|---|---|---|---|---|
+| 1001 | SUPPLIER_LATE | 1001-3 | Mon 16 07:45 | never |
+| 1002 | STOCK_NOT_RESERVED | 1002-1 | Tue 17 06:30 | Tue 17 10:05 |
+| 1003 | PICK_NOT_STARTED | 1003-1 and 1003-2 | Mon 16 18:30 | Mon 16 20:10 |
+| 1004 | NOT_DISPATCHED | SHP-1004 | Tue 17 07:00 | Tue 17 09:30 |
+| 1005 | DELIVERY_FAILED | SHP-1005 | Mon 16 11:20 | never |
+| 1006 | SUPPLIER_LATE | 1006-1 | when email-001 is approved | never |
+| 1007 | none; email-002 needs manual entry | | | |
+| 1101–1110 | none | | | |
 
 ---
 
 ## Tests
 
-- Running the generator twice gives byte-identical files.
-- Every order line has exactly one record in the warehouse (store and warehouse lines) or in purchasing (supplier lines).
-- Every order has one `BKD` event.
-- Background orders satisfy every rule threshold in [Background orders](#background-orders).
+- The committed files equal the generator output.
+- Every order line has events only in the system that serves it.
+- Every order has one `shipment_booked` event.
+- Background orders raise no flags.

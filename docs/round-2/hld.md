@@ -2,7 +2,7 @@
 
 High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each module is in [the low-level design](lld/index.md).
 
-The MVP runs locally for a demo. It is kept as simple as the problem allows: **one application, four modules, one database file**.
+The MVP runs locally for a demo. It is kept as simple as the problem allows: **one Python backend with four modules, one React frontend, one database file**. All data and text are in English.
 
 ## Index
 
@@ -63,7 +63,7 @@ flowchart TB
 
     SYS["<b>Fulfilment control layer</b><br/>joins, checks, acts"]
 
-    SRC[("Swedish source systems<br/>order, warehouse,<br/>purchasing, carrier")]
+    SRC[("Source systems<br/>order, warehouse,<br/>purchasing, carrier")]
     MAIL[("Supplier mailbox")]
     LLM["LLM provider"]
     SMS["SMS gateway"]
@@ -75,7 +75,7 @@ flowchart TB
 
     SRC -- "order data, read only" --> SYS
     MAIL -- "supplier emails" --> SYS
-    SYS -- "mail text" --> LLM
+    SYS -- "email text" --> LLM
     SYS -- "delay updates" --> SMS
     SMS --> CUST
 
@@ -93,28 +93,30 @@ In the MVP, the source systems and the mailbox are **seed files**, and the SMS g
 
 ## Architecture
 
-One application. The modules follow the three steps of the solution; only the adapter inside Ingest is country specific.
+One backend and one frontend. The modules follow the three steps of the solution; only the adapter inside Ingest is country specific.
 
 ```mermaid
 flowchart LR
-    subgraph SOURCES["Seed files (simulated Swedish systems)"]
+    subgraph SOURCES["Seed files (simulated systems)"]
         direction TB
-        S1[orders.json]
-        S2[picking.csv]
-        S3[purchase-orders.json]
-        S4[events.ndjson]
-        S5[supplier mails]
+        S1[order-system.json]
+        S2[warehouse.json]
+        S3[purchasing.json]
+        S4[carrier.json]
+        S5[supplier emails]
     end
 
-    subgraph APP["Application"]
+    subgraph APP["Backend (Python)"]
         direction LR
-        ING["<b>1. Ingest</b><br/>Swedish adapter<br/>mail reader (AI)"]
+        ING["<b>1. Ingest</b><br/>adapter<br/>email reader (AI)"]
         ORD["<b>2. Orders</b><br/>timeline, status,<br/>demo clock"]
         RSK["<b>3. Risk</b><br/>5 rules"]
         ACT["<b>4. Actions</b><br/>tasks, plans,<br/>customer outbox"]
-        WEB["<b>Web UI</b><br/>screens and KPIs"]
+        API["<b>API</b><br/>JSON routes, KPIs"]
         DB[("SQLite")]
     end
+
+    WEB["<b>Web app</b><br/>React + TypeScript"]
 
     LLM["LLM provider"]
 
@@ -124,7 +126,8 @@ flowchart LR
     ING --> ORD
     ORD --> RSK
     RSK --> ACT
-    ORD & RSK & ACT --> WEB
+    ORD & RSK & ACT --> API
+    API <--> WEB
     ING & ORD & ACT --- DB
 
     classDef src fill:#f3f4f6,stroke:#6b7280,color:#111
@@ -136,10 +139,10 @@ flowchart LR
     class ING,ORD join
     class RSK check
     class ACT act
-    class WEB view
+    class API,WEB view
 ```
 
-Modules are folders in one codebase and call each other as plain functions. There are no events, queues or network calls between them.
+Backend modules are Python files that call each other as plain functions. There are no events, queues or network calls between them; the only network call inside the system is the web app calling the API.
 
 ---
 
@@ -147,11 +150,11 @@ Modules are folders in one codebase and call each other as plain functions. Ther
 
 | Module | Step | Responsibility | Writes |
 |---|---|---|---|
-| 1. Ingest | Join | Swedish adapter: reads each seed file in its own format, maps it to the shared model, sets aside records it cannot map. Mail reader: sends supplier mails to the LLM, runs checks, keeps the review queue | Orders, lines, shipments, customers, timeline events, quarantine, mails, extractions, reviews |
+| 1. Ingest | Join | Adapter: reads the four system files, checks every record, joins them into one list of timeline events, sets aside records it cannot use. Email reader: sends supplier emails to the LLM, runs checks, keeps the review queue | Extractions, reviews (source data is held in memory) |
 | 2. Orders | Join | One timeline per order; derives line, shipment and order status for any time; holds the demo clock | Clock time |
 | 3. Risk | Check | Five rules as pure functions. The only place that decides an order is at risk | Nothing |
 | 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template when a plan is confirmed | Plans, messages |
-| Web UI | Screens | Task list, task detail, order lookup, mail review, outbox, KPIs, clock bar | Nothing; calls the modules |
+| API and web app | Screens | JSON routes; task list, task detail, order lookup, email review, outbox, KPIs, clock bar | Nothing; calls the modules |
 
 **Risk rules** (from Round 1)
 
@@ -167,11 +170,11 @@ Modules are folders in one codebase and call each other as plain functions. Ther
 
 ## How a request is answered
 
-The core idea: **every fact records when it became known** (`knownAt`). The whole seed is loaded once at start-up. Any screen is then answered by reading the facts known at the clock time and computing from them.
+The core idea: **every fact records when it became known** (`at`). The whole seed is loaded once at start-up. Any screen is then answered by reading the facts known at the clock time and computing from them.
 
 ```mermaid
 flowchart LR
-    A["Screen asks<br/>at clock time t"] --> B["Orders: facts with<br/>knownAt <= t"]
+    A["Screen asks<br/>at clock time t"] --> B["Orders: facts with<br/>at <= t"]
     B --> C["Risk: run rules<br/>on those facts"]
     C --> D["Actions: tasks from flags<br/>+ stored plans"]
     D --> E["Screen"]
@@ -179,8 +182,8 @@ flowchart LR
 
 - Moving the clock only changes `t`. Nothing has to be replayed or synchronised.
 - Flags and tasks are computed, not stored, so they can never drift from the data.
-- The only stored user actions are mail reviews, plans and messages. Reset deletes them and sets the clock to Monday morning.
-- The one step that runs when the clock moves: supplier mails that became visible are sent to the LLM once, and the result is stored.
+- The only stored user actions are email reviews, plans and messages. Reset deletes them and sets the clock to Monday morning.
+- The one step that runs when the clock moves: supplier emails that arrived are sent to the LLM once, and the result is stored.
 
 ---
 
@@ -203,7 +206,7 @@ sequenceDiagram
     APP->>APP: Rule Supplier late fires on line 3
     APP->>C: Task with reason and suggested split
     C->>APP: Confirm plan: lines 1-2 Wednesday, line 3 Thursday
-    APP->>CU: SMS in Swedish with the new plan (outbox)
+    APP->>CU: SMS with the new plan (outbox)
 ```
 
 Two days to act instead of none.
@@ -242,18 +245,18 @@ erDiagram
     ORDER ||--o{ TIMELINE_EVENT : has
     ORDER ||--o{ PLAN : "handled by"
     PLAN ||--o| MESSAGE : triggers
-    MAIL ||--o| EXTRACTION : "read into"
-    MAIL ||--o| REVIEW : "approved in"
+    EMAIL ||--o| EXTRACTION : "read into"
+    EMAIL ||--o| REVIEW : "approved in"
 ```
 
 | Entity | Meaning |
 |---|---|
 | Order, order line | What was promised to whom; each line comes from a store, the central warehouse or a supplier |
 | Shipment | The delivery: planned departure and cut-off |
-| Timeline event | One fact from one system, with `occurredAt` and `knownAt` |
+| Timeline event | One fact from one system, with the time `at` it became known |
 | Plan | The coordinator's decision for an order's task |
 | Message | The customer update created from a plan |
-| Mail, extraction, review | A supplier mail, what AI read from it, and the person's decision |
+| Email, extraction, review | A supplier email, what AI read from it, and the person's decision |
 | Quarantine | Source records the adapter could not map |
 
 Flags and tasks are not tables; they are computed (see [How a request is answered](#how-a-request-is-answered)).
@@ -261,7 +264,7 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 **Principles**
 
 - **Source systems stay the truth.** The timeline only holds facts; status is computed from them.
-- **Only the adapter knows Swedish formats.** Everything after it uses the shared model.
+- **Only the adapter reads source files.** Everything after it uses the shared model.
 
 ---
 
@@ -282,11 +285,11 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 
 | Need | Choice | Reason |
 |---|---|---|
-| Language | Python | One language for UI, API and rules; quick to write and read |
-| Web | FastAPI with server-rendered Jinja2 pages and plain HTML forms | One process, one command to run, no frontend build |
+| Backend | Python with FastAPI | Quick to write and read; rules and adapter are plain functions |
+| Frontend | React with TypeScript (Vite) | Standard, typed, fast to build screens |
 | Storage | SQLite through the standard library, one file | No server to install; easy to reset |
-| Tests | pytest | Rules and adapter are pure functions |
-| LLM | Claude via the Anthropic API, structured output | Reliable JSON matching a schema |
+| Tests | pytest | The seed scenarios double as expected results |
+| LLM | Claude via the Anthropic API, forced tool call | Output always matches the schema |
 
 ---
 
@@ -296,8 +299,9 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 |---|---|
 | One application with four modules, not services | Local demo with small data; the module boundaries still show the Join, Check, Act design and the country adapter |
 | Compute flags and tasks on read instead of passing events | Fewer moving parts; any clock position gives the same result; nothing can get out of sync |
-| `knownAt` on every fact | Rules use only what was known at the time, which makes the demo clock possible |
-| Load the seed once at start-up | The adapter still parses every format and quarantines bad records; there is no need to poll files |
+| One time `at` on every fact | Rules use only what was known at the time, which makes the demo clock possible |
+| Load the seed once at start-up | The adapter still checks every record and quarantines bad ones; there is no need to poll files |
+| The four systems share one simple record shape | The data flow is easy to follow and to explain; a real country adapter would translate each system's own format into the same shape |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
 | Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. Round 1 said "later than"; this is the stricter version |

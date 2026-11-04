@@ -25,7 +25,7 @@ Applies the five risk rules. It is the only module that decides an order is at r
   "detectedAt": "2026-11-16T07:45:00+01:00",
   "clearedAt": null,
   "clearReason": null,
-  "reason": "Line 3 (Betongblandare 140 L) confirmed by Mixtek Maskin AB for Thu 19 Nov; promised Wed 18 Nov",
+  "reason": "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Thu 19 Nov; promised Wed 18 Nov",
   "suggestedFix": "Split: deliver lines 1, 2 on Wed 18 Nov and line 3 on Thu 19 Nov, or move the whole delivery to Thu 19 Nov",
   "params": { "lineNo": 3, "confirmedDate": "2026-11-19", "promisedDate": "2026-11-18" }
 }
@@ -44,8 +44,8 @@ rule(order view at t, market settings, t) -> list of flags
 ```
 
 - The function looks at the whole history known at `t` and returns every period during which the rule was true, each as one flag.
-- `detectedAt` is the moment the rule **became** true: a deadline, or the `knownAt` of a fact. It is never the moment of evaluation.
-- `clearedAt` is the `knownAt` of the fact that made it false, or null.
+- `detectedAt` is the moment the rule **became** true: a deadline, or the `at` of a fact. It is never the moment of evaluation.
+- `clearedAt` is the `at` of the fact that made it false, or null.
 
 **Why periods and not just "is it true now"**: the clock can jump past both a deadline and the fact that resolves it (for example "reserve by Tuesday 06:30" and "reserved Tuesday 10:05"). Looking only at "now" would miss the problem. With periods, the flag shows as raised at 06:30 and cleared at 10:05 however the clock is moved. The KPIs need these times to measure how early problems were caught.
 
@@ -53,7 +53,7 @@ rule(order view at t, market settings, t) -> list of flags
 
 ## Rules
 
-`departure` = shipment `plannedDeparture`; `cutoff` = shipment `dispatchCutoff`. A fact counts only if its `knownAt` is at or before `t`; a deadline counts only if it is at or before `t`.
+`departure` = shipment `plannedDeparture`; `cutoff` = shipment `dispatchCutoff`. A fact counts only if its `at` is at or before `t`; a deadline counts only if it is at or before `t`.
 
 ### SUPPLIER_LATE
 
@@ -61,8 +61,8 @@ rule(order view at t, market settings, t) -> list of flags
 |---|---|
 | Applies to | Each supplier line |
 | True while | The latest confirmation's date is **on or after** `promisedDate`, and goods are not received |
-| `detectedAt` | `knownAt` of the confirmation that made it true |
-| `clearedAt` | `knownAt` of a later confirmation with a date before `promisedDate`, or of `goods_received` if before `departure` |
+| `detectedAt` | `at` of the confirmation that made it true |
+| `clearedAt` | `at` of a later confirmation with a date before `promisedDate`, or of `goods_received` if before `departure` |
 | `clearReason` | `new_confirmation` or `goods_received` |
 
 ### STOCK_NOT_RESERVED
@@ -73,7 +73,7 @@ rule(order view at t, market settings, t) -> list of flags
 | Deadline | `departure` − `reserveLeadHours` |
 | True while | Deadline passed, no `stock_reserved`, shipment not `dispatched` |
 | `detectedAt` | The deadline |
-| `clearedAt` | `knownAt` of `stock_reserved` or `dispatched` |
+| `clearedAt` | `at` of `stock_reserved` or `dispatched` |
 | `clearReason` | `reserved` or `dispatched` |
 
 ### PICK_NOT_STARTED
@@ -84,7 +84,7 @@ rule(order view at t, market settings, t) -> list of flags
 | Deadline | `departure` − `pickLeadHours` |
 | True while | Deadline passed, no `pick_started`, `picked` or `packed`, shipment not `dispatched` |
 | `detectedAt` | The deadline |
-| `clearedAt` | `knownAt` of the first picking event or `dispatched` |
+| `clearedAt` | `at` of the first picking event or `dispatched` |
 | `clearReason` | `picking_started` or `dispatched` |
 
 ### NOT_DISPATCHED
@@ -95,7 +95,7 @@ rule(order view at t, market settings, t) -> list of flags
 | Deadline | `cutoff` |
 | True while | Deadline passed, no `dispatched`, no `delivery_failed` |
 | `detectedAt` | `cutoff` |
-| `clearedAt` | `knownAt` of `dispatched` |
+| `clearedAt` | `at` of `dispatched` |
 | `clearReason` | `dispatched` |
 
 ### DELIVERY_FAILED
@@ -104,12 +104,12 @@ rule(order view at t, market settings, t) -> list of flags
 |---|---|
 | Applies to | The shipment |
 | True while | A `delivery_failed` event exists |
-| `detectedAt` | `knownAt` of `delivery_failed` |
+| `detectedAt` | `at` of `delivery_failed` |
 | `clearedAt` | Never; the failure is a fact. The coordinator handles it with a plan |
 
 ### Boundaries
 
-- A fact with `knownAt` exactly at the deadline counts as on time: no flag.
+- A fact with `at` exactly at the deadline counts as on time: no flag.
 - A deadline exactly at `t` has passed: the flag is raised.
 - An order with no shipment has no shipment-based deadline.
 
@@ -122,7 +122,7 @@ Built from fixed templates and `params`. Dates shown as `Wed 18 Nov`, times as `
 | Rule | Reason | Suggested fix |
 |---|---|---|
 | SUPPLIER_LATE | Line {lineNo} ({description}) confirmed by {supplierName} for {confirmedDate}; promised {promisedDate} | Split: deliver lines {readyLines} on {promisedDate} and line {lineNo} on {confirmedDate}, or move the whole delivery to {confirmedDate} |
-| STOCK_NOT_RESERVED | Line {lineNo} ({description}) not reserved {reserveLeadHours} h before departure ({departure}) | Reserve from {locationId} or another location today |
+| STOCK_NOT_RESERVED | Line {lineNo} ({description}) not reserved {reserveLeadHours} h before departure ({departure}) | Reserve the stock today, or move it from another location |
 | PICK_NOT_STARTED | Line {lineNo} ({description}) not being picked {pickLeadHours} h before departure ({departure}) | Schedule picking on the next shift |
 | NOT_DISPATCHED | Shipment {shipmentId} not dispatched by {cutoff} | Contact {carrier} and give the customer a new time |
 | DELIVERY_FAILED | Delivery failed: {reason} | Rebook the delivery with the customer |

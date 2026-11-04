@@ -21,7 +21,7 @@ Deleted on reset.
 | Table | Fields |
 |---|---|
 | `plans` | `planId`, `orderId`, `type`, `content` (JSON), `confirmedBy`, `confirmedAt` |
-| `messages` | `messageId`, `orderId`, `planId`, `to`, `language`, `body`, `template`, `status` (`sent`, `failed`), `createdAt` |
+| `messages` | `messageId`, `orderId`, `planId`, `to`, `body`, `template`, `status` (`sent`, `failed`), `createdAt` |
 
 Tasks are not stored; they are computed.
 
@@ -90,27 +90,21 @@ Shown after a plan is confirmed. The layer is read-only, so these steps are done
 
 Created in the same transaction as the plan, unless the plan is `keep_promise`. Built from fixed templates filled with order facts and plan fields only: no free text, no AI. The simulated SMS gateway is the `messages` table, shown as the outbox.
 
-**Templates** (Swedish; English templates follow the same structure)
+**Templates**
 
 | Id | Plan | Template |
 |---|---|---|
-| `split.sv` | `split_delivery` | Hej! Din order {orderId} från {storeName} levereras i två delar: {deliverNowItems} {promisedDate} kl {window}, och {deferredItems} {newDate} kl {newWindow}. Frågor? Ring {storePhone}. |
-| `reschedule.sv` | `reschedule` | Hej! Din order {orderId} från {storeName} levereras {newDate} kl {newWindow} i stället för {promisedDate}. Frågor? Ring {storePhone}. |
-| `rebook.sv` | `rebook` | Hej! Vi kunde inte leverera din order {orderId}. Ny leverans: {newDate} kl {newWindow}. Frågor? Ring {storePhone}. |
+| `split` | `split_delivery` | Hello! Your order {orderId} from {storeName} will arrive in two parts: {deliverNowItems} on {promisedDate} {window}, and {deferredItems} on {newDate} {newWindow}. Questions? Call {storePhone}. |
+| `reschedule` | `reschedule` | Hello! Your order {orderId} from {storeName} will arrive on {newDate} {newWindow} instead of {promisedDate}. Questions? Call {storePhone}. |
+| `rebook` | `rebook` | Hello! We could not deliver your order {orderId}. New delivery: {newDate} {newWindow}. Questions? Call {storePhone}. |
 
-**Formatting**
+**Formatting**: dates as `Wednesday 18 Nov`, windows as `08:00–12:00`, items as line descriptions joined with ", ", or "{n} items" when there are more than three.
 
-| Value | Swedish | English |
-|---|---|---|
-| Date | `onsdag 18/11` | `Wednesday 18 Nov` |
-| Window | `08–12` | `08:00–12:00` |
-| Items | Line descriptions joined with ", "; more than three become "{n} artiklar" | "{n} items" |
-
-Language: the customer's `language` if a template exists, otherwise the market language. If the customer has no phone or a placeholder cannot be filled, the message is stored as `failed` with nothing sent.
+If the customer has no phone, the message is stored as `failed` with nothing sent.
 
 **Example**: order 1001 after the split plan:
 
-> Hej! Din order 1001 från Butik Uppsala levereras i två delar: Cement 25 kg, Armeringsjärn 12 mm 6 m onsdag 18/11 kl 08–12, och Betongblandare 140 L torsdag 19/11 kl 08–12. Frågor? Ring 070-174 06 90.
+> Hello! Your order 1001 from Uppsala Store will arrive in two parts: Cement 25 kg, Rebar 12 mm 6 m on Wednesday 18 Nov 08:00–12:00, and Concrete mixer 140 L on Thursday 19 Nov 08:00–12:00. Questions? Call 070-174 06 90.
 
 ---
 

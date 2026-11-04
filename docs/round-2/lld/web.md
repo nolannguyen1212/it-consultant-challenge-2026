@@ -1,6 +1,6 @@
 # Web
 
-The screens for store staff, management and the presenter, and the API routes behind them. Routes call module functions directly and add no business logic. KPIs are computed here on request.
+The backend serves a JSON API (FastAPI); the frontend is a React and TypeScript single-page app that calls it. Routes call module functions and add no business logic. KPIs are computed on request.
 
 ## Index
 
@@ -15,24 +15,25 @@ The screens for store staff, management and the presenter, and the API routes be
 
 ## API routes
 
-Every read uses the current clock time.
+Every read uses the current clock time. JSON field names are camelCase.
 
-| Method | Path | Calls |
+| Method | Path | Result |
 |---|---|---|
-| GET | `/api/clock` | `getClock` |
-| POST | `/api/clock` | `{ to }` or `{ preset }` or `{ minutes }`; `setClock` |
+| GET | `/api/clock` | `{ now, start, end, presets[] }` |
+| POST | `/api/clock` | Body `{ preset }` or `{ minutes }`; moves the clock |
 | POST | `/api/reset` | [Reset](index.md#reset) |
-| GET | `/api/tasks` | `listTasks`; query `storeId`, `status` |
-| GET | `/api/tasks/{orderId}` | `getTask` plus `getOrder` |
-| POST | `/api/tasks/{orderId}/plan` | `confirmPlan` |
-| GET | `/api/orders` | `listOrders`; query `storeId`, `q`; adds `atRisk` when the order has an active flag |
-| GET | `/api/orders/{orderId}` | `getOrder` plus flags, task and messages |
-| GET | `/api/mails` | `listMails` |
-| GET | `/api/mails/{mailId}` | `getMail` |
-| POST | `/api/mails/{mailId}/{action}` | `reviewMail`; action `approve`, `correct`, `reject` |
-| GET | `/api/outbox` | `listOutbox` |
-| GET | `/api/kpis` | [KPIs](#kpis); query `storeId` |
-| GET | `/api/quarantine` | `listQuarantine` |
+| GET | `/api/stores` | Store list for the selector |
+| GET | `/api/tasks` | Task list; query `store_id`, `status` |
+| GET | `/api/tasks/{orderId}` | Task with order, flags, offered plans, prefilled plan, confirmed plans with checklist, messages |
+| POST | `/api/tasks/{orderId}/plan` | Confirms a plan; returns the task |
+| GET | `/api/orders` | Order summaries with `atRisk`; query `q` (order id or customer name), `store_id` |
+| GET | `/api/orders/{orderId}` | Order with lines, timeline, flags, task status, messages |
+| GET | `/api/emails` | Supplier emails with extraction, checks, status and review |
+| GET | `/api/emails/{emailId}` | One email |
+| POST | `/api/emails/{emailId}/{action}` | Action `approve`, `correct` or `reject`; body `{ reviewedBy, purchaseOrderId?, deliveryDate?, quantity? }` |
+| GET | `/api/outbox` | Customer messages |
+| GET | `/api/kpis` | [KPIs](#kpis); query `store_id` |
+| GET | `/api/quarantine` | Records the adapter set aside |
 
 Example:
 
@@ -40,7 +41,7 @@ Example:
 POST /api/tasks/1001/plan
 { "type": "split_delivery",
   "deliverNow": ["1001-1", "1001-2"],
-  "deferred": ["1001-3"], "newDate": "2026-11-19", "newWindow": { "from": "08:00", "to": "12:00" },
+  "deferred": ["1001-3"], "newDate": "2026-11-19", "newWindow": "08-12",
   "confirmedBy": "Coordinator Uppsala" }
 ```
 
@@ -93,20 +94,20 @@ User: customer-facing staff.
 | Timeline | Every event across all systems, with source and time known |
 | Customer updates | Messages sent |
 
-### Supplier mail review
+### Supplier email review
 
 User: delivery coordinator.
 
 | Element | Content |
 |---|---|
-| List | Mail, supplier, received time, status |
-| Detail | Mail text with the evidence sentence highlighted; extracted fields; each check with pass or fail |
+| List | Email, supplier, received time, status |
+| Detail | Email text with the evidence sentence highlighted; extracted fields; each check with pass or fail |
 | `ready_to_approve` | Fields prefilled; actions approve, edit (switches to correct), reject |
 | `needs_manual_entry` | Fields editable, failed checks shown; actions save and approve, reject |
 
 ### Customer outbox
 
-User: presenter. Messages with time, order, phone, text (Swedish, with English meaning beside it), status.
+User: presenter. Messages with time, order, phone, text, status.
 
 ### KPI view
 
@@ -146,7 +147,7 @@ Each is shown as met, not met, or not enough data (fewer than five problem order
 
 ## Navigation
 
-Top menu: Tasks, Orders, Supplier mails, KPIs, Outbox. Task detail links to order lookup and back; a reviewed mail links to its order.
+Top menu: Tasks, Orders, Supplier emails, KPIs, Outbox. Task detail links to order lookup and back; a reviewed email links to its order.
 
 ---
 
@@ -154,7 +155,7 @@ Top menu: Tasks, Orders, Supplier mails, KPIs, Outbox. Task detail links to orde
 
 - After every action or clock change, the current screen reloads. No background polling.
 - Times are shown in market local time with weekday (`Mon 16 Nov 07:45`).
-- Text is in English for the demo audience; customer messages are in Swedish with the English meaning beside them.
+- All text, including customer messages, is in English.
 - Each rule has a readable name and a consistent colour; every badge also has a word.
 - Layout is for laptop width; no mobile layout.
 - Errors: `invalid_request` shows the failed check next to the field; `conflict` shows a message and reloads; `unavailable` shows a banner.
@@ -163,7 +164,7 @@ Top menu: Tasks, Orders, Supplier mails, KPIs, Outbox. Task detail links to orde
 
 ## Tests
 
-- Demo walk-through: reset, Monday 08:00, open TASK-1001, confirm split, see checklist and message; Monday noon, approve mail-002, see TASK-1006 appear; enter mail-003 by hand.
+- Demo walk-through: reset, Monday 08:00, open TASK-1001, confirm split, see checklist and message; Monday noon, approve email-001, see TASK-1006 appear; enter email-002 by hand.
 - `atRisk` is true exactly for orders with an active flag.
 - Each KPI on a hand-built set of orders, flags and plans; 1001 after Wednesday counts as not complete, 1004 as late, 1005 as failed.
 - Every screen renders with no data without errors.
