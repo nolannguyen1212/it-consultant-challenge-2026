@@ -20,13 +20,13 @@ The simulated source systems. Each system is one JSON file. They sit outside the
 
 | System | File | Content |
 |---|---|---|
-| Order system | `seed/order-system.json` | Orders with customer and lines |
-| Warehouse | `seed/warehouse.json` | Picking events per line |
-| Purchasing | `seed/purchasing.json` | Purchase order events per supplier line |
-| Carrier | `seed/carrier.json` | Shipment events per order |
-| Supplier mailbox | `seed/supplier-emails/<emailId>.txt` | Plain text emails |
-| Recorded AI answers | `seed/recorded-extractions.json` | Used when the AI is off or for tests |
-| Expected results | `seed/expected-results.json` | Used by the tests only |
+| Order system | `migrations/seed/order-system.json` | Orders with customer and lines |
+| Warehouse | `migrations/seed/warehouse.json` | Picking events per line |
+| Purchasing | `migrations/seed/purchasing.json` | Purchase order events per supplier line |
+| Carrier | `migrations/seed/carrier.json` | Shipment events per order |
+| Supplier mailbox | `migrations/seed/supplier-emails/<emailId>.txt` | Plain text emails |
+| Recorded AI answers | `migrations/seed/recorded-extractions.json` | Used when the AI is off or for tests |
+| Expected results | `migrations/seed/expected-results.json` | Used by the tests only |
 
 The files hold the **whole demo week**. Every record has a time `at`; the demo clock decides what is visible.
 
@@ -101,7 +101,7 @@ One order per rule, plus two for the supplier emails.
 | 1006 | SE-102 | Oak Property Services Ltd | Thu 19, 08-12 | Roof tiles (supplier SUP-202), timber studs (store) | No confirmation in purchasing; email-001 says Fri 20. **Supplier late** once a person approves |
 | 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 gives no date. Goes to **manual entry**; no flag |
 
-Exact times for every event are in the generator (`fulfilment/seed_generator.py`) and the committed files.
+Exact times for every event are in the generator (`apps/api/src/lookout/ingest/seed_generator.py`) and the committed files.
 
 ---
 
