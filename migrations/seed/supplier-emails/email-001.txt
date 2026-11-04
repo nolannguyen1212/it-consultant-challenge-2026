@@ -1,0 +1,13 @@
+From: anna@roofform.example
+Date: 2026-11-16T09:10:00+01:00
+Subject: Your order PO-1006-1
+
+Hello,
+
+Thank you for your order (your reference PO-1006-1). Unfortunately we are delayed at the factory,
+so the 400 roof tiles will reach your store on Friday 20 November in the morning.
+
+We apologise for the delay.
+
+Best regards,
+Anna, Roofform Ltd
