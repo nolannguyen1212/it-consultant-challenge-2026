@@ -5,7 +5,7 @@ API := apps/api
 WEB := apps/web
 UV := uv --directory $(API) run
 
-.PHONY: help install generate-seed migrate seed db reset-db api web dev test lint typecheck check
+.PHONY: help install install-api install-web generate-seed migrate seed db reset-db api web dev test check check-api check-web
 
 help:
 	@echo "make install        Install api and web dependencies"
@@ -13,12 +13,18 @@ help:
 	@echo "make dev            Run api (port 8000) and web (port 5173); creates the database if missing"
 	@echo "make test           Run api tests"
 	@echo "make check          Lint, type check and test everything"
+	@echo "make check-api      Lint, type check and test the api only"
+	@echo "make check-web      Lint and type check the web app only"
 	@echo "make reset-db       Delete the database and load it again"
 	@echo "make generate-seed  Rewrite the seed files from the generator"
 
-install:
-	uv --directory $(API) sync
-	npm --prefix $(WEB) install
+install: install-api install-web
+
+install-api:
+	uv --directory $(API) sync --locked
+
+install-web:
+	npm --prefix $(WEB) ci
 
 generate-seed:
 	$(UV) lookout generate-seed
@@ -50,13 +56,14 @@ dev: data/lookout.db
 test:
 	$(UV) pytest -q
 
-lint:
+check-api:
 	$(UV) ruff check src tests
 	$(UV) ruff format --check src tests
-	npm --prefix $(WEB) run lint
-
-typecheck:
 	$(UV) mypy src tests
+	$(UV) pytest -q
+
+check-web:
+	npm --prefix $(WEB) run lint
 	npm --prefix $(WEB) run typecheck
 
-check: lint typecheck test
+check: check-api check-web
