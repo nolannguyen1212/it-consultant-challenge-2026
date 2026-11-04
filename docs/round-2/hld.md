@@ -1,6 +1,8 @@
 # Round 2: High-Level Design
 
-High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. It is language and framework neutral. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each component is in [the low-level design](lld/index.md).
+High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each module is in [the low-level design](lld/index.md).
+
+The MVP runs locally for a demo. It is kept as simple as the problem allows: **one application, four modules, one database file**.
 
 ## Index
 
@@ -8,16 +10,15 @@ High-level design of the Round 2 MVP: what the system is made of, how the parts 
 - [Goals and non-goals](#goals-and-non-goals)
 - [System context](#system-context)
 - [Architecture](#architecture)
-- [Components](#components)
+- [Modules](#modules)
+- [How a request is answered](#how-a-request-is-answered)
 - [Key flows](#key-flows)
 - [Data](#data)
-- [Integration with source systems](#integration-with-source-systems)
 - [AI design](#ai-design)
-- [Quality attributes](#quality-attributes)
+- [Technology](#technology)
 - [Design decisions](#design-decisions)
 - [Risks](#risks)
 - [Assumptions](#assumptions)
-- [Open questions](#open-questions)
 
 ---
 
@@ -39,14 +40,14 @@ Late or incomplete deliveries are found too late, usually when the truck arrives
 - Give the store one place to see and handle problem orders.
 - Inform the customer once the store has decided on a new plan.
 - Show AI reading supplier emails, with a person approving every result.
-- Run the whole demo week reproducibly on simulated data.
+- Run the whole demo week reproducibly on simulated data, with one command.
 
 **Non-goals**
 
 - Writing back into the existing systems.
 - Replacing any existing system.
 - Denmark and Norway, live driver tracking, AI delay prediction.
-- Real SMS sending and user accounts.
+- Real SMS sending, user accounts, scaling, separate services.
 
 ---
 
@@ -64,7 +65,7 @@ flowchart TB
 
     SRC[("Swedish source systems<br/>order, warehouse,<br/>purchasing, carrier")]
     MAIL[("Supplier mailbox")]
-    LLM["LLM provider<br/>EU region"]
+    LLM["LLM provider"]
     SMS["SMS gateway"]
     CUST(["Customer"])
 
@@ -86,93 +87,71 @@ flowchart TB
     class SRC,MAIL,LLM,SMS external
 ```
 
-In the MVP, the source systems, the mailbox and the SMS gateway are **simulated**. The LLM provider is real.
+In the MVP, the source systems and the mailbox are **seed files**, and the SMS gateway is an **outbox table** shown on screen. The LLM provider is real.
 
 ---
 
 ## Architecture
 
-The system follows the three steps of the solution, left to right. Everything after the adapter is shared by all countries; only the adapter is country specific.
+One application. The modules follow the three steps of the solution; only the adapter inside Ingest is country specific.
 
 ```mermaid
 flowchart LR
-    subgraph SOURCES["Source systems (simulated)"]
+    subgraph SOURCES["Seed files (simulated Swedish systems)"]
         direction TB
-        S1[Order system]
-        S2[Warehouse]
-        S3[Purchasing]
-        S4[Carrier]
-        S5[Supplier mailbox]
+        S1[orders.json]
+        S2[picking.csv]
+        S3[purchase-orders.json]
+        S4[events.ndjson]
+        S5[supplier mails]
     end
 
-    subgraph JOIN["1. Join"]
-        direction TB
-        ADP["Country adapter<br/>(Sweden)"]
-        MAILX["Supplier mail reader<br/>(AI + human review)"]
-        TL["Order timeline"]
+    subgraph APP["Application"]
+        direction LR
+        ING["<b>1. Ingest</b><br/>Swedish adapter<br/>mail reader (AI)"]
+        ORD["<b>2. Orders</b><br/>timeline, status,<br/>demo clock"]
+        RSK["<b>3. Risk</b><br/>5 rules"]
+        ACT["<b>4. Actions</b><br/>tasks, plans,<br/>customer outbox"]
+        WEB["<b>Web UI</b><br/>screens and KPIs"]
+        DB[("SQLite")]
     end
 
-    subgraph CHECK["2. Check"]
-        RE["Risk engine<br/>(rules)"]
-    end
+    LLM["LLM provider"]
 
-    subgraph ACT["3. Act"]
-        direction TB
-        TASK["Task service"]
-        NOTIFY["Notification service"]
-    end
-
-    subgraph VIEW["Screens"]
-        direction TB
-        WEB["Web app"]
-        KPI["KPI view"]
-    end
-
-    S1 & S2 & S3 & S4 --> ADP
-    S5 --> MAILX
-    ADP --> TL
-    MAILX --> TL
-    TL --> RE
-    RE --> TASK
-    TASK --> NOTIFY
-    TL & RE & TASK --> WEB
-    TL & RE & TASK --> KPI
+    S1 & S2 & S3 & S4 --> ING
+    S5 --> ING
+    ING <--> LLM
+    ING --> ORD
+    ORD --> RSK
+    RSK --> ACT
+    ORD & RSK & ACT --> WEB
+    ING & ORD & ACT --- DB
 
     classDef src fill:#f3f4f6,stroke:#6b7280,color:#111
     classDef join fill:#e0f2fe,stroke:#0284c7,color:#111
     classDef check fill:#fef3c7,stroke:#d97706,color:#111
     classDef act fill:#dcfce7,stroke:#16a34a,color:#111
     classDef view fill:#ede9fe,stroke:#7c3aed,color:#111
-    class S1,S2,S3,S4,S5 src
-    class ADP,MAILX,TL join
-    class RE check
-    class TASK,NOTIFY act
-    class WEB,KPI view
+    class S1,S2,S3,S4,S5,LLM src
+    class ING,ORD join
+    class RSK check
+    class ACT act
+    class WEB view
 ```
 
-A **simulated clock** (not drawn) sets "now" for every component, so the demo week can be replayed on demand.
-
-**How the parts communicate**
-
-- **Events** carry changes forward along the flow: new facts, raised or cleared flags, confirmed plans. No step calls the next one directly.
-- **Requests** serve the screens, which read the current state from each component.
+Modules are folders in one codebase and call each other as plain functions. There are no events, queues or network calls between them.
 
 ---
 
-## Components
+## Modules
 
-| Component | Step | Responsibility | Owns |
+| Module | Step | Responsibility | Writes |
 |---|---|---|---|
-| Country adapter (Sweden) | Join | Reads each source in its own format and translates it into the shared order model; sets aside records it cannot map | Read positions, rejected records |
-| Supplier mail reader | Join | Reads supplier emails with AI, checks the result against known orders, and sends it to a person for approval | Mails, extractions, reviews |
-| Order timeline | Join | Keeps one timeline per order across all systems; answers "what is the state of this order now" | Orders, lines, shipments, customers, timeline events |
-| Risk engine | Check | Applies the risk rules; the only component that decides an order is at risk | Flags and their history |
-| Task service | Act | Turns flags into tasks for the store; records the plan the coordinator chooses | Tasks and plans |
-| Notification service | Act | Sends the customer an update built from facts once a plan is confirmed | Messages |
-| KPI view | Screens | Measures on-time delivery and how early problems were caught | Nothing; reads only |
-| Web app | Screens | Task list, order lookup, mail review, customer outbox, demo controls | Nothing; reads and sends commands |
-| Simulated clock | Demo | Holds the current demo time | Current time |
-| Source simulator | Demo | Plays the Swedish systems and mailbox from the seed data | Seed data |
+| 1. Ingest | Join | Swedish adapter: reads each seed file in its own format, maps it to the shared model, sets aside records it cannot map. Mail reader: sends supplier mails to the LLM, runs checks, keeps the review queue | Orders, lines, shipments, customers, timeline events, quarantine, mails, extractions, reviews |
+| 2. Orders | Join | One timeline per order; derives line, shipment and order status for any time; holds the demo clock | Clock time |
+| 3. Risk | Check | Five rules as pure functions. The only place that decides an order is at risk | Nothing |
+| 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template when a plan is confirmed | Plans, messages |
+| Web UI | Screens | Task list, task detail, order lookup, mail review, outbox, KPIs, clock bar | Nothing; calls the modules |
 
 **Risk rules** (from Round 1)
 
@@ -186,6 +165,25 @@ A **simulated clock** (not drawn) sets "now" for every component, so the demo we
 
 ---
 
+## How a request is answered
+
+The core idea: **every fact records when it became known** (`knownAt`). The whole seed is loaded once at start-up. Any screen is then answered by reading the facts known at the clock time and computing from them.
+
+```mermaid
+flowchart LR
+    A["Screen asks<br/>at clock time t"] --> B["Orders: facts with<br/>knownAt <= t"]
+    B --> C["Risk: run rules<br/>on those facts"]
+    C --> D["Actions: tasks from flags<br/>+ stored plans"]
+    D --> E["Screen"]
+```
+
+- Moving the clock only changes `t`. Nothing has to be replayed or synchronised.
+- Flags and tasks are computed, not stored, so they can never drift from the data.
+- The only stored user actions are mail reviews, plans and messages. Reset deletes them and sets the clock to Monday morning.
+- The one step that runs when the clock moves: supplier mails that became visible are sent to the LLM once, and the result is stored.
+
+---
+
 ## Key flows
 
 ### Flow 1: a problem is caught and handled
@@ -195,21 +193,17 @@ Order 1001, the Round 1 worked example: promised Wednesday, the supplier confirm
 ```mermaid
 sequenceDiagram
     autonumber
-    participant SRC as Source systems
-    participant JOIN as Adapter + Timeline
-    participant RE as Risk engine
-    participant TASK as Task service
+    actor P as Presenter
+    participant APP as Application
     actor C as Coordinator
-    participant N as Notification
     actor CU as Customer
 
-    SRC->>JOIN: Monday: supplier confirms line 3 for Thursday
-    JOIN->>RE: order 1001 changed
-    RE->>TASK: flag: supplier late, line 3
-    TASK->>C: new task with reason and suggested fix
-    C->>TASK: confirm plan: lines 1-2 Wednesday, line 3 Thursday
-    TASK->>N: plan confirmed
-    N->>CU: SMS in Swedish with the new plan
+    P->>APP: Move clock to Monday 08:00
+    APP->>APP: Supplier confirmation (Mon 07:45) is now known
+    APP->>APP: Rule Supplier late fires on line 3
+    APP->>C: Task with reason and suggested split
+    C->>APP: Confirm plan: lines 1-2 Wednesday, line 3 Thursday
+    APP->>CU: SMS in Swedish with the new plan (outbox)
 ```
 
 Two days to act instead of none.
@@ -218,13 +212,13 @@ Two days to act instead of none.
 
 ```mermaid
 flowchart LR
-    A["Supplier email<br/>arrives"] --> B["AI extracts<br/>PO, date, quantity"]
+    A["Supplier email<br/>becomes visible"] --> B["AI extracts<br/>PO, date, quantity"]
     B --> C{"Checks pass?<br/>PO known, sender matches,<br/>date explicit, quantity matches"}
     C -- yes --> D["Prefilled:<br/>person approves"]
     C -- no --> E["Person enters<br/>or corrects fields"]
     D --> F["Confirmation added<br/>to order timeline"]
     E --> F
-    F --> G["Risk engine<br/>checks the order"]
+    F --> G["Rules see it<br/>on the next read"]
 
     classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
     classDef human fill:#dcfce7,stroke:#16a34a,color:#111
@@ -234,23 +228,11 @@ flowchart LR
     class G rule
 ```
 
-Nothing the AI reads reaches the risk engine until a person has approved it. If the AI is unavailable, every email goes to manual entry, as staff work today.
-
-### Flow 3: moving the demo clock
-
-```mermaid
-flowchart LR
-    A["Presenter moves<br/>clock forward"] --> B["Adapter and mail reader<br/>read what became known"]
-    B --> C["Timeline<br/>updates orders"]
-    C --> D["Risk engine checks<br/>changes and deadlines"]
-    D --> E["Tasks updated,<br/>screens refresh"]
-```
+Nothing the AI reads reaches the rules until a person has approved it. If the AI is unavailable, every email goes to manual entry, as staff work today.
 
 ---
 
 ## Data
-
-The shared order model, used by every component after the adapter.
 
 ```mermaid
 erDiagram
@@ -258,41 +240,28 @@ erDiagram
     ORDER ||--|{ ORDER_LINE : contains
     ORDER ||--|| SHIPMENT : "delivered by"
     ORDER ||--o{ TIMELINE_EVENT : has
-    ORDER_LINE ||--o{ TIMELINE_EVENT : has
-    ORDER ||--o{ RISK_FLAG : "flagged by"
-    ORDER ||--o| TASK : "handled in"
-    TASK ||--o{ RISK_FLAG : groups
-    TASK ||--o| CUSTOMER_MESSAGE : triggers
+    ORDER ||--o{ PLAN : "handled by"
+    PLAN ||--o| MESSAGE : triggers
+    MAIL ||--o| EXTRACTION : "read into"
+    MAIL ||--o| REVIEW : "approved in"
 ```
 
 | Entity | Meaning |
 |---|---|
 | Order, order line | What was promised to whom; each line comes from a store, the central warehouse or a supplier |
 | Shipment | The delivery: planned departure and cut-off |
-| Timeline event | One fact from one system at one time: reserved, picked, supplier confirmed, dispatched, failed |
-| Risk flag | One rule result, with reason and suggested fix |
-| Task | The store's work item for one order |
-| Customer message | The update sent once a plan is confirmed |
+| Timeline event | One fact from one system, with `occurredAt` and `knownAt` |
+| Plan | The coordinator's decision for an order's task |
+| Message | The customer update created from a plan |
+| Mail, extraction, review | A supplier mail, what AI read from it, and the person's decision |
+| Quarantine | Source records the adapter could not map |
+
+Flags and tasks are not tables; they are computed (see [How a request is answered](#how-a-request-is-answered)).
 
 **Principles**
 
-- **Source systems stay the truth.** The timeline only adds facts; line status is computed from them, never stored.
-- **Each component owns its data.** Others read through its interface or learn through its events.
-- **Every fact records when it became known.** Rules only use what was known at the time, which makes the simulated clock possible.
-
----
-
-## Integration with source systems
-
-| Source | How it is read | Why it matters |
-|---|---|---|
-| Order system | Full snapshot | Defines the promise |
-| Warehouse | Snapshot export; the adapter detects which steps changed | Shows whether stock lines will be ready |
-| Purchasing | Snapshot with a list of supplier confirmations | Shows whether supplier items will arrive in time |
-| Carrier | Change feed of events | Shows the last step and its outcome |
-| Supplier mailbox | New messages | Confirmations that staff type by hand today |
-
-Each source uses its own field names, codes and time format. This is deliberate: it shows why each country needs its own adapter, and that the rest of the system does not change when a new country is added.
+- **Source systems stay the truth.** The timeline only holds facts; status is computed from them.
+- **Only the adapter knows Swedish formats.** Everything after it uses the shared model.
 
 ---
 
@@ -300,25 +269,24 @@ Each source uses its own field names, codes and time format. This is deliberate:
 
 | Principle | How the design applies it |
 |---|---|
-| AI assists, rules decide | Only the risk engine raises flags |
+| AI assists, rules decide | Only the Risk module raises flags |
 | A person validates AI output | Every extraction is approved or corrected before use |
 | Visible reasons | Review status comes from explicit checks, not from the model's own confidence |
 | No invented facts | Customer messages use only timeline facts and the confirmed plan; no AI text |
-| Works without AI | If the AI is down, staff enter dates by hand |
-| Privacy | Only the supplier email text is sent to the model, in an EU region |
+| Works without AI | If the AI is down, staff enter dates by hand; a recorded mode returns stored answers |
+| Privacy | Only the supplier email text is sent to the model; no customer data |
 
 ---
 
-## Quality attributes
+## Technology
 
-| Attribute | How it is met |
-|---|---|
-| Reproducible | Fixed seed data and a simulated clock; the same steps always give the same result |
-| Reliable | Duplicate events are ignored; a failing record is set aside, not allowed to stop the rest |
-| Data quality visible | Rejected records are counted; this feeds the Round 1 go / no-go criterion on data accuracy |
-| Testable | Rules are pure functions; the seed scenarios double as expected test results |
-| Extensible | A new country needs a new adapter and settings, not a new core |
-| Secure | No secrets in the repository; all demo data is fictional |
+| Need | Choice | Reason |
+|---|---|---|
+| Language | Python | One language for UI, API and rules; quick to write and read |
+| Web | FastAPI with server-rendered Jinja2 pages and plain HTML forms | One process, one command to run, no frontend build |
+| Storage | SQLite through the standard library, one file | No server to install; easy to reset |
+| Tests | pytest | Rules and adapter are pure functions |
+| LLM | Claude via the Anthropic API, structured output | Reliable JSON matching a schema |
 
 ---
 
@@ -326,12 +294,15 @@ Each source uses its own field names, codes and time format. This is deliberate:
 
 | Decision | Reason |
 |---|---|
-| Components follow Join, Check, Act | Matches the Round 1 solution; each part can be explained and tested on its own |
-| Events between steps, requests for screens | Steps react to changes without depending on each other |
-| One component decides risk | Every alert has one source and one clear reason |
-| Simulated clock and source simulator | The brief gives no systems or data; the worked example spans several days |
+| One application with four modules, not services | Local demo with small data; the module boundaries still show the Join, Check, Act design and the country adapter |
+| Compute flags and tasks on read instead of passing events | Fewer moving parts; any clock position gives the same result; nothing can get out of sync |
+| `knownAt` on every fact | Rules use only what was known at the time, which makes the demo clock possible |
+| Load the seed once at start-up | The adapter still parses every format and quarantines bad records; there is no need to poll files |
+| One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
 | Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. Round 1 said "later than"; this is the stricter version |
+
+In a real rollout, the adapter would read the systems on a schedule and the modules could be split into services. That is not needed to prove the idea.
 
 ---
 
@@ -339,10 +310,9 @@ Each source uses its own field names, codes and time format. This is deliberate:
 
 | Risk | Response |
 |---|---|
-| Too many components for the time available | Components can run as modules of one application while keeping the same boundaries |
-| AI extraction is unreliable | Checks and human review catch errors; manual entry is always possible |
-| Demo depends on an external AI service | Manual entry path works without it; the review can be shown with a recorded result |
-| Simulated data looks too clean | Each source has its own format, and some records are deliberately invalid to show the adapter setting them aside |
+| Demo depends on an external AI service | Recorded mode returns stored extractions; manual entry always works |
+| AI extraction is unreliable | Checks and human review catch errors |
+| Simulated data looks too clean | Each source has its own format, and two records are deliberately invalid to show the adapter setting them aside |
 
 ---
 
@@ -355,12 +325,3 @@ Not stated in either brief.
 | Settings for departure, cut-off, lead times and windows as in `plan.md` | Illustrative values for the rules |
 | One shipment per order | Supplier items are delivered to the store first |
 | A fact becomes known at the time it is recorded in the source | A real rollout would measure the delay per source |
-
----
-
-## Open questions
-
-- Language and framework
-- How events are carried and where data is stored
-- LLM provider and model, within an EU region
-- Separate processes or one application with module boundaries

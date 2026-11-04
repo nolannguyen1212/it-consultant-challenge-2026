@@ -1,70 +1,152 @@
 # Round 2: Low-Level Design
 
-Low-level design of every component in `../hld.md`. Each document defines what the component owns, the events it consumes and produces, its API, its processing steps, its error handling and its tests, precisely enough to build it. All documents are language and framework neutral.
+Low-level design of the modules in `../hld.md`, precise enough to build them. The MVP is one application; each module is a folder of plain functions sharing one SQLite database.
 
 ## Reading order
 
-1. [Shared conventions](shared.md): time, identifiers, events, APIs, the shared order model and market settings. Every other document relies on it.
-2. Demo support
-   - [Clock](clock.md)
-   - [Source simulator](source-simulator.md)
-3. Join
-   - [Country adapter (Sweden)](country-adapter.md)
-   - [Supplier mail reader](supplier-mail-reader.md)
-   - [Order timeline](order-timeline.md)
-4. Check
-   - [Risk engine](risk-engine.md)
-5. Act
-   - [Task service](task-service.md)
-   - [Notification service](notification-service.md)
-6. Screens
-   - [KPI view](kpi-view.md)
-   - [Web app and API gateway](web-app.md)
+1. This page: conventions, shared model, settings
+2. [Seed data](seed-data.md): source formats, scenarios, expected results
+3. [Ingest](ingest.md): Swedish adapter and supplier mail reader
+4. [Orders](orders.md): timeline, derived status, demo clock
+5. [Risk](risk.md): the five rules
+6. [Actions](actions.md): tasks, plans, customer messages
+7. [Web](web.md): screens, API routes, KPIs
 
-## Components at a glance
+## Modules at a glance
 
-| Component | Key | Consumes | Produces | Owns |
-|---|---|---|---|---|
-| Clock | `clock` | | `ClockAdvanced`, `ClockReset` | Current demo time |
-| Source simulator | `simulator` | | Source data on request | Seed dataset |
-| Country adapter (Sweden) | `adapter-se` | `ClockAdvanced`, `ClockReset` | `SourceFactsIngested` | Read positions, last seen state, quarantine |
-| Supplier mail reader | `mail-reader` | `ClockAdvanced`, `ClockReset` | `SupplierConfirmationApproved` | Mails, extractions, reviews |
-| Order timeline | `timeline` | `SourceFactsIngested`, `SupplierConfirmationApproved`, `ClockReset` | `TimelineUpdated` | Orders, lines, shipments, customers, events |
-| Risk engine | `risk` | `TimelineUpdated`, `ClockAdvanced`, `ClockReset` | `RiskFlagRaised`, `RiskFlagCleared` | Flags, deadlines |
-| Task service | `tasks` | `RiskFlagRaised`, `RiskFlagCleared`, `ClockReset` | `PlanConfirmed` | Tasks, plans, history |
-| Notification service | `notify` | `PlanConfirmed`, `ClockReset` | | Messages |
-| KPI view | `kpi` | | | Nothing |
-| Web app and API gateway | `web` | | Commands to other components | Nothing |
+| Module | Depends on | Stores | Computes |
+|---|---|---|---|
+| Ingest | Seed files, LLM | Orders, lines, shipments, customers, events, quarantine, mails, extractions, reviews | |
+| Orders | Ingest tables | Clock time | Order view and status at time `t` |
+| Risk | Orders | | Flags at time `t` |
+| Actions | Orders, Risk | Plans, messages | Tasks at time `t` |
+| Web | All | | Screens, KPIs |
 
-## Event flow
+Dependencies only point backwards (Web, Actions, Risk, Orders, Ingest), so there are no cycles.
 
-```mermaid
-flowchart LR
-    CLK[Clock]
-    ADP[Country adapter]
-    MR[Supplier mail reader]
-    TL[Order timeline]
-    RE[Risk engine]
-    TS[Task service]
-    NS[Notification service]
+## Index
 
-    CLK -- ClockAdvanced --> ADP
-    CLK -- ClockAdvanced --> MR
-    CLK -- ClockAdvanced --> RE
-    ADP -- SourceFactsIngested --> TL
-    MR -- SupplierConfirmationApproved --> TL
-    TL -- TimelineUpdated --> RE
-    RE -- "RiskFlagRaised<br/>RiskFlagCleared" --> TS
-    TS -- PlanConfirmed --> NS
+- [Time](#time)
+- [Identifiers](#identifiers)
+- [Shared order model](#shared-order-model)
+- [Market settings](#market-settings)
+- [API conventions](#api-conventions)
+- [Reset](#reset)
 
-    classDef demo fill:#f3f4f6,stroke:#6b7280,color:#111
-    classDef join fill:#e0f2fe,stroke:#0284c7,color:#111
-    classDef check fill:#fef3c7,stroke:#d97706,color:#111
-    classDef act fill:#dcfce7,stroke:#16a34a,color:#111
-    class CLK demo
-    class ADP,MR,TL join
-    class RE check
-    class TS,NS act
-```
+---
 
-Events only flow forward. No component sends an event back to an earlier step, so there are no cycles.
+## Time
+
+| Type | Format | Example |
+|---|---|---|
+| Date | `YYYY-MM-DD` | `2026-11-18` |
+| ClockTime | `HH:MM`, local to the market | `06:30` |
+| Timestamp | ISO 8601 with offset | `2026-11-16T07:45:00+01:00` |
+
+- "Now" always comes from the demo clock (see [Orders](orders.md#demo-clock)), never from system time.
+- Every fact carries `occurredAt` (when it happened in the source) and `knownAt` (when the layer could first know it). Rules and screens use only facts with `knownAt` at or before now.
+- Times without offset (the Swedish warehouse export) are converted at the adapter. Nothing after the adapter sees a time without offset.
+- Timestamps are compared as instants, not as text.
+
+---
+
+## Identifiers
+
+Ids are deterministic, so every run of the demo gives the same ids.
+
+| Entity | Format | Example |
+|---|---|---|
+| Order | Source order number | `1001` |
+| Order line | `<orderId>-<lineNo>` | `1001-3` |
+| Shipment | Carrier shipment id | `SHP-1001` |
+| Purchase order | `PO-<orderId>-<lineNo>` | `PO-1001-3` |
+| Customer | Source customer number | `K-1001` |
+| Timeline event | `evt-` + hash of (source, record key, type, `occurredAt`) | `evt-9f2c...` |
+| Flag | `<ruleId>:<target>:<detectedAt>`, target is a line id or shipment id | `SUPPLIER_LATE:1001-3:2026-11-16T07:45:00+01:00` |
+| Task | `TASK-<orderId>` | `TASK-1001` |
+| Mail | Mailbox id | `mail-002` |
+
+---
+
+## Shared order model
+
+Used by every module after the adapter.
+
+**Order**: `orderId`, `country` (`SE`), `storeId`, `customerId`, `customerType` (`B2B`, `B2C`), `createdAt`, `promisedDate`, `deliveryWindow { from, to }`, `deliveryAddress`, `lines[]`.
+
+**OrderLine**: `lineId`, `lineNo`, `sku`, `description`, `quantity`, `unit`, `source` (`store`, `warehouse`, `supplier`), `locationId` (store, warehouse or supplier id), `purchaseOrderId` (supplier lines only).
+
+**Shipment**: `shipmentId`, `orderId`, `carrier`, `plannedDeparture`, `dispatchCutoff`.
+
+**Customer**: `customerId`, `name`, `type`, `phone`, `language`.
+
+**TimelineEvent**: `eventId`, `orderId`, `lineId` or `shipmentId`, `type`, `occurredAt`, `knownAt`, `source` (`order`, `warehouse`, `purchasing`, `carrier`, `supplier_mail`), `data`.
+
+| Type | Target | `data` |
+|---|---|---|
+| `order_created` | order | |
+| `stock_reserved`, `pick_started`, `picked`, `packed` | line | |
+| `po_placed`, `goods_received` | line | |
+| `supplier_confirmed` | line | `confirmedDate`; `mailId` when from a mail |
+| `shipment_booked`, `dispatched`, `delivered` | shipment | |
+| `delivery_failed` | shipment | `reason` |
+
+---
+
+## Market settings
+
+One settings object per market, in code.
+
+**Sweden**
+
+| Setting | Value |
+|---|---|
+| `timeZone` | Europe/Stockholm (+01:00 in the demo week) |
+| `language` | sv |
+| `plannedDepartureTime` | 06:30 |
+| `dispatchCutoffTime` | 07:00 |
+| `reserveLeadHours` | 24 |
+| `pickLeadHours` | 12 |
+| `deliveryWindows` | 08:00–12:00, 12:00–16:00 |
+
+**Stores**
+
+| Store | Name | Phone |
+|---|---|---|
+| SE-101 | Butik Uppsala | 070-174 06 90 |
+| SE-102 | Butik Västerås | 070-174 06 91 |
+| SE-103 | Butik Örebro | 070-174 06 92 |
+| SE-104 | Butik Norrköping | 070-174 06 93 |
+
+**Suppliers**
+
+| Supplier | Name | Mail address |
+|---|---|---|
+| LEV-201 | Mixtek Maskin AB | order@mixtek.example |
+| LEV-202 | Takform AB | anna@takform.example |
+| LEV-203 | Nordic Window Supply | sales@nordicwindow.example |
+
+All names, addresses and numbers are fictional. Phone numbers use the range Sweden reserves for fiction.
+
+---
+
+## API conventions
+
+- JSON in and out. Lists are returned whole; the data is small.
+- Error shape: `{ "error": { "code": "conflict", "message": "..." } }`
+
+| Code | HTTP status | When |
+|---|---|---|
+| `invalid_request` | 400 | Body or parameter fails validation |
+| `not_found` | 404 | Id does not exist |
+| `conflict` | 409 | Action not allowed in the current state |
+| `unavailable` | 503 | The LLM did not answer |
+
+---
+
+## Reset
+
+1. Delete plans, messages, reviews and extractions.
+2. Set the clock to `start` (Monday 06:00).
+
+Source data is not touched; it is reloaded only when the application starts.

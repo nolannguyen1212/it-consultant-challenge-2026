@@ -1,12 +1,10 @@
-# Source Simulator
+# Seed Data
 
-Plays the Swedish source systems and the supplier mailbox. It sits outside the system boundary: the layer reads it exactly as it would read the real systems. Each source answers in its own format and shows only what that system would show at the requested time.
+The simulated Swedish source systems and supplier mailbox. They sit outside the system boundary: each is a file in its own format, as separate national systems would export it. A generator script writes the files from a fixed seed, so every run gives the same data. The files are committed, so the app does not need the generator to run.
 
 ## Index
 
-- [Responsibilities](#responsibilities)
-- [API](#api)
-- [Serving rules](#serving-rules)
+- [Files](#files)
 - [Source formats](#source-formats)
 - [Dataset](#dataset)
 - [Scenario orders](#scenario-orders)
@@ -18,44 +16,19 @@ Plays the Swedish source systems and the supplier mailbox. It sits outside the s
 
 ---
 
-## Responsibilities
+## Files
 
-- Generate the demo dataset from a fixed seed at start-up. Same seed, same dataset.
-- Serve each source in its own format, limited to what was known at the requested time.
-- Publish the expected results of every scenario for the tests.
-
-It holds no state that changes during the demo, so it needs no reset.
-
----
-
-## API
-
-| Method | Path | Query | Format | Result |
-|---|---|---|---|---|
-| GET | `/se/order-system/orders` | `asOf` | JSON | Orders created at or before `asOf` |
-| GET | `/se/order-system/customers` | `asOf` | JSON | Customers of those orders |
-| GET | `/se/warehouse/picking.csv` | `asOf` | CSV | Picking export as it looked at `asOf` |
-| GET | `/se/purchasing/purchase-orders` | `asOf` | JSON | Purchase orders as they looked at `asOf` |
-| GET | `/se/carrier/events` | `since`, `until` | NDJSON | Carrier events in `(since, until]` |
-| GET | `/se/supplier-mail` | `since`, `until` | JSON | Mail ids and receive times in `(since, until]` |
-| GET | `/se/supplier-mail/{mailId}` | | text | Raw mail |
-| GET | `/se/expected-results` | | JSON | [Expected results](#expected-results), for tests only |
-
----
-
-## Serving rules
-
-Three styles, because real systems expose data differently:
-
-| Source | Style | What `asOf` or the interval changes |
+| Source | File | Format |
 |---|---|---|
-| Order system | Full snapshot | Only orders with `skapad` at or before `asOf` |
-| Warehouse | Snapshot with blank future | Rows of visible orders; any step time after `asOf` is served blank |
-| Purchasing | Snapshot with history | Purchase orders with `bestalld` at or before `asOf`; only confirmations with `mottagen` at or before `asOf`; `inleverans` served as null if after `asOf` |
-| Carrier | Change feed | Events with `tid` in `(since, until]` |
-| Supplier mailbox | Change feed | Mails with receive time in `(since, until]` |
+| Order system | `seed/se/order-system/orders.json` | JSON, Swedish field names, ISO times with offset |
+| Customer records | `seed/se/order-system/customers.json` | JSON |
+| Warehouse | `seed/se/warehouse/picking.csv` | Semicolon CSV, local time without offset |
+| Purchasing | `seed/se/purchasing/purchase-orders.json` | JSON, list of confirmations per purchase order |
+| Carrier | `seed/se/carrier/events.ndjson` | One JSON event per line, status codes |
+| Supplier mail | `seed/se/supplier-mail/<mailId>.txt` | Plain text mail with headers |
+| Expected results | `seed/se/expected-results.json` | Used by the tests only |
 
-Every invalid record has a "visible from" time and is served from then on, like any other record.
+The files hold the **whole week**. Each record carries its own times, which the adapter turns into `knownAt`; the demo clock decides what is visible.
 
 ---
 
@@ -130,7 +103,7 @@ One purchase order per supplier line.
 | `DLV` | Delivered | |
 | `FLD` | Failed | `orsak` |
 
-**Supplier mailbox**: list entries `{ mailId, receivedAt }`; raw mail as plain text:
+**Supplier mailbox**: one plain text file per mail; the `Date` header is the time the mail was received:
 
 ```
 From: anna@takform.example
@@ -148,9 +121,9 @@ Subject: Ang. er beställning PO-1006-1
 | Item | Content |
 |---|---|
 | Seed | `20261116` |
-| Stores | SE-101 to SE-104, see [market settings](shared.md#market-settings) |
+| Stores | SE-101 to SE-104, see [market settings](index.md#market-settings) |
 | Central warehouse | `CL-01` |
-| Suppliers | LEV-201 to LEV-203, see [market settings](shared.md#market-settings) |
+| Suppliers | LEV-201 to LEV-203, see [market settings](index.md#market-settings) |
 | Carriers | Nordfrakt, Väglast |
 | Orders | 8 scenario orders (1001 to 1008) and 40 background orders (1101 to 1140) |
 
@@ -375,7 +348,7 @@ Nordic Window Supply
 
 ## Invalid records
 
-Two deliberately invalid records show the adapter setting bad data aside. Both are visible from Mon 16 09:00.
+Two deliberately invalid records show the adapter setting bad data aside. Both carry the time Mon 16 09:00, so they appear in the data quality count from then on.
 
 | Source | Record | Expected quarantine reason |
 |---|---|---|
@@ -418,7 +391,7 @@ These times respect every rule: reserved at least 24 hours before departure, pic
 
 ## Expected results
 
-Served by `/se/expected-results` and used as the oracle by the scenario tests.
+Stored in `expected-results.json` and used as the oracle by the scenario tests.
 
 | Order | Kind | Rule | Target | Raised | Cleared |
 |---|---|---|---|---|---|
@@ -439,10 +412,7 @@ Quarantine expected: the two [invalid records](#invalid-records).
 
 ## Tests
 
-- Two generations with the same seed give byte-identical responses for every endpoint.
+- Running the generator twice gives byte-identical files.
 - Every order line has exactly one record in the warehouse (store and warehouse lines) or in purchasing (supplier lines).
 - Every order has one `BKD` event.
-- `asOf` before an order's creation hides the order, its picking rows and its purchase orders.
-- A step time after `asOf` is served blank; a confirmation received after `asOf` is not served.
-- The carrier feed for `(a, b]` and `(b, c]` together equals the feed for `(a, c]`.
 - Background orders satisfy every rule threshold in [Background orders](#background-orders).

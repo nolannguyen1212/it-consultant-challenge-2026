@@ -155,6 +155,7 @@ The remaining orders are on track, so the task list shows problems among normal 
 | Simulated data instead of real systems | The brief provides no data or systems; the MVP may run locally |
 | Each source in a different format | Shows why a country adapter is needed |
 | Simulated clock | The worked example spans several days; the clock replays it on demand |
+| One application with four modules, not separate services | The MVP runs locally on small data; fewer moving parts make it quick to build and reliable to demo, while the modules still follow Join, Check, Act |
 
 ---
 
