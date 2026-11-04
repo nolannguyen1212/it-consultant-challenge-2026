@@ -150,7 +150,7 @@ Backend modules are Python files that call each other as plain functions. There 
 
 | Module | Step | Responsibility | Writes |
 |---|---|---|---|
-| 1. Ingest | Join | Adapter: reads the four system files, checks every record, joins them into one list of timeline events, sets aside records it cannot use. Email reader: sends supplier emails to the LLM, runs checks, keeps the review queue | Extractions, reviews (source data is held in memory) |
+| 1. Ingest | Join | Adapter: reads the four system files, checks every record, joins them into one list of timeline events, sets aside records it cannot use. Email reader: sends supplier emails to the LLM, runs checks, keeps the review queue | Shared order database: orders, lines, shipments, events, quarantine, emails; extractions, reviews |
 | 2. Orders | Join | One timeline per order; derives line, shipment and order status for any time; holds the demo clock | Clock time |
 | 3. Risk | Check | Five rules as pure functions. The only place that decides an order is at risk | Nothing |
 | 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template when a plan is confirmed | Plans, messages |
@@ -170,7 +170,7 @@ Backend modules are Python files that call each other as plain functions. There 
 
 ## How a request is answered
 
-The core idea: **every fact records when it became known** (`at`). The whole seed is loaded once at start-up. Any screen is then answered by reading the facts known at the clock time and computing from them.
+The core idea: **every fact records when it became known** (`at`). `make seed` runs the adapter once and writes the shared order database. Any screen is then answered by reading the facts known at the clock time and computing from them.
 
 ```mermaid
 flowchart LR
@@ -289,7 +289,8 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 | Frontend | React with TypeScript (Vite) | Standard, typed, fast to build screens |
 | Storage | SQLite through the standard library, one file | No server to install; easy to reset |
 | Tests | pytest | The seed scenarios double as expected results |
-| LLM | Claude via the Anthropic API, forced tool call | Output always matches the schema |
+| LLM | Gemini through the OpenAI SDK (OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
+| Repository | Monorepo: `apps/api`, `apps/web`, `migrations/` with `seed/`, one `Makefile` | One command per task: `make install`, `make db`, `make dev`, `make check` |
 
 ---
 
@@ -300,7 +301,7 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 | One application with four modules, not services | Local demo with small data; the module boundaries still show the Join, Check, Act design and the country adapter |
 | Compute flags and tasks on read instead of passing events | Fewer moving parts; any clock position gives the same result; nothing can get out of sync |
 | One time `at` on every fact | Rules use only what was known at the time, which makes the demo clock possible |
-| Load the seed once at start-up | The adapter still checks every record and quarantines bad ones; there is no need to poll files |
+| Load the seed once with `make seed` | The adapter still checks every record and quarantines bad ones; there is no need to poll files |
 | The four systems share one simple record shape | The data flow is easy to follow and to explain; a real country adapter would translate each system's own format into the same shape |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |

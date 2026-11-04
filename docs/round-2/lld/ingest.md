@@ -19,7 +19,7 @@ Brings outside data into the shared model. Two parts:
 
 ## Data
 
-Source data is loaded into memory once at start-up and never changes:
+`make seed` runs the adapter once and writes the source data into the shared order database (tables from `migrations/001_source_data.sql`). It does not change during the demo:
 
 | Item | Content |
 |---|---|
@@ -28,7 +28,7 @@ Source data is loaded into memory once at start-up and never changes:
 | Quarantine | Records set aside: system, record key, reason, raw record, `at` |
 | Emails | Id, sender, subject, received time, body |
 
-User actions are stored in SQLite and deleted on reset:
+User actions are stored in the same database (`migrations/002_user_actions.sql`) and deleted on reset:
 
 | Table | Content |
 |---|---|
@@ -96,7 +96,7 @@ An approved or corrected review joins the timeline as a `supplier_confirmed` eve
 |---|---|
 | Input | Email subject, body and received time only. No customer data |
 | Instruction | Extract the purchase order number, the confirmed delivery date, the confirmed quantity and the exact sentence the date comes from. Return null for anything not stated. Set `dateIsExplicit` to false for vague phrases |
-| Output | A forced tool call whose input matches the schema below |
+| Output | Structured output matching the schema below; every field is required and may be null |
 | Timeout | 20 seconds, one retry |
 
 **Output schema**
@@ -109,12 +109,12 @@ An approved or corrected review joins the timeline as a `supplier_confirmed` eve
 | `dateIsExplicit` | boolean | False for "early next week" and similar |
 | `evidence` | string or null | The exact sentence the date was read from |
 
-**Modes**, set by the environment variable `MAIL_READER_MODE`:
+**Modes**, set by the environment variable `EMAIL_READER_MODE`:
 
 | Mode | Behaviour | Used for |
 |---|---|---|
-| `live` | Calls the LLM | Demo |
-| `recorded` (default) | Returns the stored answer from `seed/recorded-extractions.json` | Tests, and the demo if the LLM is down |
+| `live` | Calls Gemini through the OpenAI SDK; `GEMINI_API_KEY`, `LLM_MODEL` and `LLM_BASE_URL` configure it | Demo |
+| `recorded` (default) | Returns the stored answer from `migrations/seed/recorded-extractions.json` | Tests, and the demo if the LLM is down |
 
 **Expected extractions**
 

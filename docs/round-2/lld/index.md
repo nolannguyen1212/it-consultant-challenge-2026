@@ -1,6 +1,6 @@
 # Round 2: Low-Level Design
 
-Low-level design of the modules in `../hld.md`, precise enough to build them. The MVP is one Python backend and one React frontend. Each backend module is plain functions; source data is held in memory and user actions in one SQLite file.
+Low-level design of the modules in `../hld.md`, precise enough to build them. The MVP is one Python backend and one React frontend. Each backend module is a Python package of plain functions; source data and user actions live in one SQLite file, the shared order database.
 
 ## Reading order
 
@@ -16,7 +16,7 @@ Low-level design of the modules in `../hld.md`, precise enough to build them. Th
 
 | Module | Depends on | Stores | Computes |
 |---|---|---|---|
-| Ingest | Seed files, LLM | Extractions, reviews | Source data in memory: orders, events, quarantine, emails |
+| Ingest | Seed files, LLM | Orders, lines, shipments, events, quarantine, emails, extractions, reviews | |
 | Orders | Ingest tables | Clock time | Order view and status at time `t` |
 | Risk | Orders | | Flags at time `t` |
 | Actions | Orders, Risk | Plans, messages | Tasks at time `t` |
@@ -148,4 +148,4 @@ All names, addresses and numbers are fictional. Phone numbers use the range Swed
 1. Delete plans, messages, reviews and extractions.
 2. Set the clock to `start` (Monday 06:00).
 
-Source data is not touched; it is loaded only when the backend starts.
+Source data is not touched; `make seed` reloads it.
