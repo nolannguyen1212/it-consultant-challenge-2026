@@ -2,73 +2,76 @@
 export
 
 API := apps/api
+SIMULATOR := apps/simulator
 WEB := apps/web
-UV := uv --directory $(API) run
+UV_API := uv --directory $(API) run
+UV_SIMULATOR := uv --directory $(SIMULATOR) run
 
-.PHONY: help install install-api install-web generate-seed migrate seed reset-db api web dev test check check-api check-web check-seed
+.PHONY: help install install-api install-simulator install-web migrate reset api simulator web dev test \
+	check check-api check-simulator check-web export-scenario
 
 help:
-	@echo "make install        Install api and web dependencies"
-	@echo "make seed           Apply migrations and load migrations/seed into the database"
-	@echo "make dev            Run api (port 8000) and web (port 5173); creates the database if missing"
-	@echo "make test           Run api tests"
-	@echo "make check          Lint, type check and test everything"
-	@echo "make check-api      Lint, type check and test the api only"
-	@echo "make check-web      Lint and type check the web app only"
-	@echo "make check-seed     Lint the seed generator and check the seed files are up to date"
-	@echo "make reset-db       Delete the database and load it again"
-	@echo "make generate-seed  Rewrite the seed files from the generator"
+	@echo "make install          Install api, simulator and web dependencies"
+	@echo "make reset            Delete the database and the simulator position, then apply migrations"
+	@echo "make dev              Run api (8000), simulator (8100) and web (5173); the simulator sends the week up to Monday 06:00"
+	@echo "make test             Run api and simulator tests"
+	@echo "make check            Lint, type check and test everything"
+	@echo "make export-scenario  Write every record the simulator sends to data/scenario/"
 
-install: install-api install-web
+install: install-api install-simulator install-web
 
 install-api:
 	uv --directory $(API) sync --locked
 
+install-simulator:
+	uv --directory $(SIMULATOR) sync --locked
+
 install-web:
 	npm --prefix $(WEB) ci
 
-generate-seed:
-	python3 migrations/seed/generate_seed.py
-
 migrate:
-	$(UV) lookout migrate
+	$(UV_API) lookout migrate
 
-seed: migrate
-	$(UV) lookout ingest
+reset:
+	rm -f data/lookout.db data/simulator.json
+	$(MAKE) migrate
 
-reset-db:
-	rm -f data/lookout.db
-	$(MAKE) seed
+data/lookout.db:
+	$(MAKE) migrate
 
 api:
-	$(UV) uvicorn lookout.api:create_app --factory --reload --port 8000
+	$(UV_API) uvicorn lookout.api.app:create_app --factory --reload --port 8000
+
+simulator:
+	$(UV_SIMULATOR) simulator serve
 
 web:
 	npm --prefix $(WEB) run dev
 
-data/lookout.db:
-	$(MAKE) seed
-
 dev: data/lookout.db
-	$(MAKE) -j 2 api web
+	$(MAKE) -j 3 api simulator web
+
+export-scenario:
+	$(UV_SIMULATOR) simulator export ../../data/scenario
 
 test:
-	$(UV) pytest -q
+	$(UV_API) pytest -q
+	$(UV_SIMULATOR) pytest -q
 
 check-api:
-	$(UV) ruff check src tests
-	$(UV) ruff format --check src tests
-	$(UV) mypy src tests
-	$(UV) pytest -q
+	$(UV_API) ruff check src tests
+	$(UV_API) ruff format --check src tests
+	$(UV_API) mypy src tests
+	$(UV_API) pytest -q
+
+check-simulator:
+	$(UV_SIMULATOR) ruff check src tests
+	$(UV_SIMULATOR) ruff format --check src tests
+	$(UV_SIMULATOR) mypy src tests
+	$(UV_SIMULATOR) pytest -q
 
 check-web:
 	npm --prefix $(WEB) run lint
 	npm --prefix $(WEB) run typecheck
 
-check-seed:
-	$(UV) ruff check --config pyproject.toml ../../migrations/seed
-	$(UV) ruff format --config pyproject.toml --check ../../migrations/seed
-	$(UV) mypy ../../migrations/seed/generate_seed.py
-	python3 migrations/seed/generate_seed.py --check
-
-check: check-api check-web check-seed
+check: check-api check-simulator check-web
