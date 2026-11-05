@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, time
 from typing import Literal
 
+Country = Literal["SE", "DK", "NO"]
 CustomerType = Literal["business", "consumer"]
 LineSource = Literal["store", "warehouse", "supplier"]
 EventSource = Literal["order_system", "warehouse", "purchasing", "carrier", "supplier_email"]
@@ -24,6 +25,7 @@ EventType = Literal[
 QuarantineReason = Literal[
     "unknown_order",
     "unknown_line",
+    "unknown_store",
     "wrong_line_type",
     "unknown_event",
     "invalid_value",
@@ -62,7 +64,7 @@ class OrderLine:
 @dataclass(frozen=True)
 class Order:
     order_id: str
-    country: str
+    country: Country
     store_id: str
     customer_id: str
     customer_type: CustomerType
@@ -98,6 +100,7 @@ class TimelineEvent:
 
 @dataclass(frozen=True)
 class QuarantinedRecord:
+    country: Country
     source: SourceName
     record_key: str
     reason: QuarantineReason
@@ -107,6 +110,7 @@ class QuarantinedRecord:
 
 @dataclass(frozen=True)
 class SourceRecord:
+    country: Country
     source: SourceName
     at: datetime
     accepted: bool

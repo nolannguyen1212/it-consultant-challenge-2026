@@ -1,28 +1,29 @@
 import sqlite3
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from lookout.actions.messages import Message, customer_message
 from lookout.actions.plans import Plan, PlanContent, new_plan_id
 from lookout.actions.repository import PlanRepository
 from lookout.actions.tasks import Task, TaskStatus, build_task, validate_plan
-from lookout.emails.checks import Extraction, extract
-from lookout.emails.extraction import ExtractedFields, Extractor
+from lookout.emails.checks import Extraction
+from lookout.emails.extraction import ExtractedFields
 from lookout.emails.repository import EmailRepository
 from lookout.emails.review import Review, ReviewAction, ReviewStatus, confirmation_events, review_email, review_status
 from lookout.ingest.source_repository import load_source_data
+from lookout.kpis.overview import Overview, build_overview
 from lookout.kpis.report import Kpis, compute_kpis
-from lookout.orders.clock import DEMO_START, PRESETS, ClockRepository, validate_clock_move
 from lookout.orders.timeline import OrderView, Snapshot, order_views
 from lookout.risk.flag import Flag
 from lookout.risk.rules import evaluate
+from lookout.shared.clock import Clock
 from lookout.shared.errors import InvalidRequest, NotFound
-from lookout.shared.market import SWEDEN, MarketSettings
-from lookout.shared.model import QuarantinedRecord, SourceData, SupplierEmail
+from lookout.shared.market import MARKETS
+from lookout.shared.model import Country, QuarantinedRecord, SourceData, SupplierEmail
 
 
 @dataclass(frozen=True)
-class DemoState:
+class State:
     now: datetime
     views: dict[str, OrderView]
     flags: dict[str, list[Flag]]
@@ -52,66 +53,36 @@ class EmailEntry:
     order_id: str | None
 
 
-def reset_demo(connection: sqlite3.Connection) -> None:
-    PlanRepository(connection).clear()
-    EmailRepository(connection).clear()
-    ClockRepository(connection).reset(DEMO_START)
+def in_scope(view: OrderView, country: Country | None, store_id: str | None) -> bool:
+    return (country is None or view.order.country == country) and (store_id is None or view.order.store_id == store_id)
 
 
 class Lookout:
-    def __init__(self, connection: sqlite3.Connection, extractor: Extractor, settings: MarketSettings = SWEDEN) -> None:
+    def __init__(self, connection: sqlite3.Connection, clock: Clock) -> None:
         self.connection = connection
-        self.clock = ClockRepository(connection)
+        self.clock = clock
         self.email_repository = EmailRepository(connection)
         self.plan_repository = PlanRepository(connection)
-        self.extractor = extractor
-        self.settings = settings
 
     def source(self) -> SourceData:
         return load_source_data(self.connection)
 
     def now(self) -> datetime:
-        return self.clock.now(DEMO_START)
+        return self.clock.now()
 
-    def state(self) -> DemoState:
+    def state(self) -> State:
         now = self.now()
         source = self.source()
         snapshot = Snapshot(source, confirmation_events(list(self.email_repository.reviews().values()), source), now)
         views = {view.order.order_id: view for view in order_views(snapshot)}
-        flags = {order_id: evaluate(view, self.settings) for order_id, view in views.items()}
+        flags = {order_id: evaluate(view, MARKETS[view.order.country]) for order_id, view in views.items()}
         plans = self.plan_repository.plans()
         tasks = {
             order_id: task
             for order_id, view in views.items()
             if (task := build_task(view, flags[order_id], [plan for plan in plans if plan.order_id == order_id]))
         }
-        return DemoState(now, views, flags, tasks)
-
-    def move_clock(self, preset_name: str | None, minutes: int | None) -> datetime:
-        preset = next((preset for preset in PRESETS if preset.name == preset_name), None)
-        if preset is not None:
-            target = preset.moment
-        elif minutes is not None:
-            target = self.now() + timedelta(minutes=minutes)
-        else:
-            raise InvalidRequest("preset or minutes required")
-        error = validate_clock_move(self.now(), target)
-        if error is not None:
-            raise InvalidRequest(error)
-        self.clock.set_now(target)
-        self.extract_new_emails(target)
-        return target
-
-    def reset(self) -> None:
-        reset_demo(self.connection)
-        self.extract_new_emails(DEMO_START)
-
-    def extract_new_emails(self, now: datetime) -> None:
-        extracted = self.email_repository.extractions()
-        source = self.source()
-        for email in source.emails.values():
-            if email.received_at <= now and email.email_id not in extracted:
-                self.email_repository.save_extraction(extract(email, source, self.extractor))
+        return State(now, views, flags, tasks)
 
     def messages(self, order_id: str | None = None) -> tuple[Message, ...]:
         now = self.now()
@@ -121,11 +92,11 @@ class Lookout:
             if message.created_at <= now and (order_id is None or message.order_id == order_id)
         )
 
-    def tasks(self, store_id: str | None, status: TaskStatus | None) -> list[Task]:
+    def tasks(self, country: Country | None, store_id: str | None, status: TaskStatus | None) -> list[Task]:
         selected = [
             task
             for task in self.state().tasks.values()
-            if (store_id is None or task.view.order.store_id == store_id) and (status is None or task.status == status)
+            if in_scope(task.view, country, store_id) and (status is None or task.status == status)
         ]
         return sorted(selected, key=lambda task: (task.status != "open", task.view.order.promised_date, task.task_id))
 
@@ -140,20 +111,22 @@ class Lookout:
         task = state.tasks.get(order_id)
         if task is None:
             raise NotFound(f"no task for order {order_id}")
-        error = validate_plan(task, content, confirmed_by, state.now, self.settings)
+        error = validate_plan(task, content, confirmed_by, state.now, MARKETS[task.view.order.country])
         if error is not None:
             raise InvalidRequest(error)
         plan = Plan(new_plan_id(order_id, self.plan_repository.plans()), order_id, content, confirmed_by, state.now)
         self.plan_repository.save_plan(plan, customer_message(task.view, plan))
         return self.task(order_id)
 
-    def orders(self, query: str | None, store_id: str | None) -> list[tuple[OrderView, tuple[Flag, ...]]]:
+    def orders(
+        self, query: str | None, country: Country | None, store_id: str | None
+    ) -> list[tuple[OrderView, tuple[Flag, ...]]]:
         state = self.state()
         needle = (query or "").strip().lower()
         return [
             (view, tuple(state.flags[order_id]))
             for order_id, view in state.views.items()
-            if (store_id is None or view.order.store_id == store_id)
+            if in_scope(view, country, store_id)
             and (not needle or needle in order_id or needle in view.customer.name.lower())
         ]
 
@@ -170,7 +143,7 @@ class Lookout:
         extractions = self.email_repository.extractions()
         reviews = self.email_repository.reviews()
         entries = [
-            self.email_entry(email, extractions[email.email_id], reviews.get(email.email_id), source)
+            email_entry(email, extractions[email.email_id], reviews.get(email.email_id), source)
             for email in source.emails.values()
             if email.received_at <= now and email.email_id in extractions
         ]
@@ -188,29 +161,40 @@ class Lookout:
         self.email_repository.save_review(review)
         return self.email(email_id)
 
-    def quarantine(self) -> list[QuarantinedRecord]:
+    def quarantine(self, country: Country | None) -> list[QuarantinedRecord]:
         now = self.now()
-        return [record for record in self.source().quarantine if record.at <= now]
+        return [
+            record
+            for record in self.source().quarantine
+            if record.at <= now and (country is None or record.country == country)
+        ]
 
-    def kpis(self, store_id: str | None) -> Kpis:
+    def kpis(self, country: Country | None, store_id: str | None) -> Kpis:
         state = self.state()
         return compute_kpis(
             state.now,
-            list(state.views.values()),
+            [view for view in state.views.values() if in_scope(view, country, store_id)],
             state.flags,
             list(state.tasks.values()),
             self.plan_repository.plans(),
             self.plan_repository.messages(),
-            self.source().records,
+            [record for record in self.source().records if country is None or record.country == country],
             store_id,
         )
 
-    @staticmethod
-    def email_entry(
-        email: SupplierEmail, extraction: Extraction, review: Review | None, source: SourceData
-    ) -> EmailEntry:
-        purchase_order_id = extraction.fields.purchase_order_id
-        line = None if purchase_order_id is None else source.supplier_line(purchase_order_id)
-        return EmailEntry(
-            email, extraction, review, review_status(extraction, review), None if line is None else line.order_id
+    def overview(self, country: Country) -> Overview:
+        state = self.state()
+        return build_overview(
+            country,
+            [view for view in state.views.values() if view.order.country == country],
+            state.flags,
+            state.tasks,
         )
+
+
+def email_entry(email: SupplierEmail, extraction: Extraction, review: Review | None, source: SourceData) -> EmailEntry:
+    purchase_order_id = extraction.fields.purchase_order_id
+    line = None if purchase_order_id is None else source.supplier_line(purchase_order_id)
+    return EmailEntry(
+        email, extraction, review, review_status(extraction, review), None if line is None else line.order_id
+    )

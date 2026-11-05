@@ -1,8 +1,5 @@
-import json
-from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
-from pathlib import Path
 from typing import Final, Literal, Protocol
 
 import openai
@@ -70,15 +67,9 @@ def to_result(raw: object) -> ExtractorResult:
     return ExtractorResult("invalid_output", EMPTY_FIELDS) if fields is None else ExtractorResult("ok", fields)
 
 
-class RecordedExtractor:
-    def __init__(self, recorded_file: Path) -> None:
-        loaded: object = json.loads(recorded_file.read_text(encoding="utf-8"))
-        self.recorded: Mapping[str, object] = loaded if isinstance(loaded, dict) else {}
-
+class UnavailableExtractor:
     def __call__(self, email: SupplierEmail) -> ExtractorResult:
-        if email.email_id not in self.recorded:
-            return ExtractorResult("unavailable", EMPTY_FIELDS)
-        return to_result(self.recorded[email.email_id])
+        return ExtractorResult("unavailable", EMPTY_FIELDS)
 
 
 class ExtractionOutput(BaseModel):

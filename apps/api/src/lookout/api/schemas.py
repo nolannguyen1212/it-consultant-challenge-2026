@@ -11,14 +11,16 @@ from lookout.actions.tasks import Task, TaskStatus, offered_plan_types, prefill
 from lookout.emails.checks import CheckName
 from lookout.emails.extraction import AiStatus
 from lookout.emails.review import Decision, ReviewStatus
+from lookout.kpis.overview import Overview, StoreOverview
 from lookout.kpis.report import GoNoGoStatus, Kpis, Ratio
-from lookout.orders.clock import DEMO_END, DEMO_START, PRESETS
 from lookout.orders.timeline import LineStatus, OrderStatus, OrderView, ShipmentStatus
 from lookout.risk.flag import RULE_NAMES, Flag, RuleId
 from lookout.service import EmailEntry, OrderDetail, TaskDetail
+from lookout.shared.clock import ClockMode
 from lookout.shared.errors import ErrorCode
-from lookout.shared.market import Store, Supplier, window_code
+from lookout.shared.market import MarketSettings, Store, Supplier, stores_in, window_code
 from lookout.shared.model import (
+    Country,
     CustomerType,
     EventSource,
     EventType,
@@ -43,30 +45,31 @@ class ErrorBody(Schema):
     error: ErrorDetail
 
 
-class ClockPresetSchema(Schema):
-    name: str
-    at: datetime
-
-
-class ClockSchema(Schema):
-    now: datetime
-    start: datetime
-    end: datetime
-    presets: list[ClockPresetSchema]
-
-    @classmethod
-    def of(cls, now: datetime) -> Self:
-        presets = [ClockPresetSchema(name=preset.name, at=preset.moment) for preset in PRESETS]
-        return cls(now=now, start=DEMO_START, end=DEMO_END, presets=presets)
+class StatusSchema(Schema):
+    now: datetime | None
+    clock: ClockMode
 
 
 class StoreSchema(Schema):
     store_id: str
+    country: Country
     name: str
+    city: str
 
     @classmethod
     def of(cls, store: Store) -> Self:
-        return cls(store_id=store.store_id, name=store.name)
+        return cls(store_id=store.store_id, country=store.country, name=store.name, city=store.city)
+
+
+class MarketSchema(Schema):
+    country: Country
+    name: str
+    stores: list[StoreSchema]
+
+    @classmethod
+    def of(cls, market: MarketSettings) -> Self:
+        stores = [StoreSchema.of(store) for store in stores_in(market.country)]
+        return cls(country=market.country, name=market.name, stores=stores)
 
 
 class SupplierSchema(Schema):
@@ -193,6 +196,7 @@ class MessageSchema(Schema):
 
 class OrderSummarySchema(Schema):
     order_id: str
+    country: Country
     store_id: str
     customer_name: str
     promised_date: date
@@ -204,6 +208,7 @@ class OrderSummarySchema(Schema):
     def of(cls, view: OrderView, flags: Sequence[Flag]) -> Self:
         return cls(
             order_id=view.order.order_id,
+            country=view.order.country,
             store_id=view.order.store_id,
             customer_name=view.customer.name,
             promised_date=view.order.promised_date,
@@ -323,6 +328,7 @@ class PlanSchema(Schema):
 class TaskSummarySchema(Schema):
     task_id: str
     order_id: str
+    country: Country
     store_id: str
     customer_name: str
     promised_date: date
@@ -338,6 +344,7 @@ class TaskSummarySchema(Schema):
         return cls(
             task_id=task.task_id,
             order_id=task.view.order.order_id,
+            country=task.view.order.country,
             store_id=task.view.order.store_id,
             customer_name=task.view.customer.name,
             promised_date=task.view.order.promised_date,
@@ -440,6 +447,7 @@ class EmailSchema(Schema):
 
 
 class QuarantineSchema(Schema):
+    country: Country
     source: SourceName
     record_key: str
     reason: QuarantineReason
@@ -449,7 +457,12 @@ class QuarantineSchema(Schema):
     @classmethod
     def of(cls, record: QuarantinedRecord) -> Self:
         return cls(
-            source=record.source, record_key=record.record_key, reason=record.reason, raw=record.raw, at=record.at
+            country=record.country,
+            source=record.source,
+            record_key=record.record_key,
+            reason=record.reason,
+            raw=record.raw,
+            at=record.at,
         )
 
 
@@ -515,4 +528,36 @@ class KpisSchema(Schema):
                 GoNoGoSchema(criterion=item.criterion, threshold=item.threshold, status=item.status)
                 for item in kpis.go_no_go
             ],
+        )
+
+
+class StoreOverviewSchema(Schema):
+    store: StoreSchema
+    open_tasks: int
+    at_risk_orders: int
+    on_time_complete: RatioSchema
+    next_at_risk: list[OrderSummarySchema]
+
+    @classmethod
+    def of(cls, item: StoreOverview) -> Self:
+        return cls(
+            store=StoreSchema.of(item.store),
+            open_tasks=item.open_tasks,
+            at_risk_orders=item.at_risk_orders,
+            on_time_complete=RatioSchema.of(item.on_time_complete),
+            next_at_risk=[OrderSummarySchema.of(view, flags) for view, flags in item.next_at_risk],
+        )
+
+
+class OverviewSchema(Schema):
+    country: Country
+    stores: list[StoreOverviewSchema]
+    latest_alerts: list[FlagSchema]
+
+    @classmethod
+    def of(cls, overview: Overview) -> Self:
+        return cls(
+            country=overview.country,
+            stores=[StoreOverviewSchema.of(item) for item in overview.stores],
+            latest_alerts=[FlagSchema.of(flag) for flag in overview.latest_alerts],
         )

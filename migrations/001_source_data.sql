@@ -54,6 +54,7 @@ CREATE INDEX events_by_order ON events (order_id, at);
 
 CREATE TABLE source_records (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    country TEXT NOT NULL,
     source TEXT NOT NULL,
     at TEXT NOT NULL,
     accepted INTEGER NOT NULL
@@ -61,11 +62,13 @@ CREATE TABLE source_records (
 
 CREATE TABLE quarantine (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    country TEXT NOT NULL,
     source TEXT NOT NULL,
     record_key TEXT NOT NULL,
     reason TEXT NOT NULL,
     raw TEXT NOT NULL,
-    at TEXT NOT NULL
+    at TEXT NOT NULL,
+    UNIQUE (country, source, raw)
 );
 
 CREATE TABLE supplier_emails (
@@ -74,4 +77,9 @@ CREATE TABLE supplier_emails (
     subject TEXT NOT NULL,
     received_at TEXT NOT NULL,
     body TEXT NOT NULL
+);
+
+CREATE TABLE data_freshness (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    synced_to TEXT NOT NULL
 );

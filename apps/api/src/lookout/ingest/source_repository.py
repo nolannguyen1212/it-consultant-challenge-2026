@@ -1,10 +1,13 @@
 import sqlite3
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, time
-from typing import Final, get_args
+from typing import get_args
 
+from lookout.ingest.adapter import AcceptedRecord, Batch
 from lookout.shared.database import closed_value, optional_date, optional_text, parse_moment
 from lookout.shared.model import (
+    Country,
     Customer,
     CustomerType,
     DeliveryWindow,
@@ -23,104 +26,126 @@ from lookout.shared.model import (
     TimelineEvent,
 )
 
-SOURCE_TABLES: Final = (
-    "supplier_emails",
-    "quarantine",
-    "source_records",
-    "events",
-    "shipments",
-    "order_lines",
-    "orders",
-    "customers",
-)
+
+@dataclass(frozen=True)
+class StoredBatch:
+    accepted: int
+    duplicates: int
+    quarantined: tuple[QuarantinedRecord, ...]
 
 
-def save_source_data(connection: sqlite3.Connection, data: SourceData) -> None:
+def store_batch(connection: sqlite3.Connection, batch: Batch) -> StoredBatch:
     with connection:
-        for table in SOURCE_TABLES:
-            connection.execute(f"DELETE FROM {table}")
+        accepted = sum(store_accepted(connection, record) for record in batch.accepted)
+        quarantined = tuple(record for record in batch.rejected if store_rejected(connection, record))
+    return StoredBatch(accepted, len(batch.accepted) - accepted, quarantined)
+
+
+def store_accepted(connection: sqlite3.Connection, accepted: AcceptedRecord) -> bool:
+    if accepted.customer is not None:
+        connection.execute("INSERT OR IGNORE INTO customers VALUES (?, ?, ?, ?)", customer_row(accepted.customer))
+    if accepted.order is not None:
+        connection.execute("INSERT OR IGNORE INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", order_row(accepted.order))
         connection.executemany(
-            "INSERT INTO customers VALUES (?, ?, ?, ?)",
-            [(c.customer_id, c.name, c.customer_type, c.phone) for c in data.customers.values()],
+            "INSERT OR IGNORE INTO order_lines VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            [line_row(line) for line in accepted.order.lines],
         )
-        connection.executemany(
-            "INSERT INTO orders VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-                (
-                    order.order_id,
-                    order.country,
-                    order.store_id,
-                    order.customer_id,
-                    order.created_at.isoformat(),
-                    order.promised_date.isoformat(),
-                    order.window.start.isoformat("minutes"),
-                    order.window.end.isoformat("minutes"),
-                    order.address,
-                )
-                for order in data.orders.values()
-            ],
+    if accepted.shipment is not None:
+        connection.execute("INSERT OR IGNORE INTO shipments VALUES (?, ?, ?, ?, ?)", shipment_row(accepted.shipment))
+    inserted = connection.execute(
+        "INSERT OR IGNORE INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", event_row(accepted.event)
+    )
+    if inserted.rowcount == 0:
+        return False
+    connection.execute(
+        "INSERT INTO source_records (country, source, at, accepted) VALUES (?, ?, ?, ?)",
+        source_record_row(accepted.record),
+    )
+    return True
+
+
+def store_rejected(connection: sqlite3.Connection, record: QuarantinedRecord) -> bool:
+    inserted = connection.execute(
+        "INSERT OR IGNORE INTO quarantine (country, source, record_key, reason, raw, at) VALUES (?, ?, ?, ?, ?, ?)",
+        (record.country, record.source, record.record_key, record.reason, record.raw, record.at.isoformat()),
+    )
+    if inserted.rowcount == 0:
+        return False
+    connection.execute(
+        "INSERT INTO source_records (country, source, at, accepted) VALUES (?, ?, ?, ?)",
+        (record.country, record.source, record.at.isoformat(), 0),
+    )
+    return True
+
+
+def store_email(connection: sqlite3.Connection, email: SupplierEmail) -> bool:
+    with connection:
+        inserted = connection.execute(
+            "INSERT OR IGNORE INTO supplier_emails VALUES (?, ?, ?, ?, ?)",
+            (email.email_id, email.sender, email.subject, email.received_at.isoformat(), email.body),
         )
-        connection.executemany(
-            "INSERT INTO order_lines VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-                (
-                    line.line_id,
-                    line.order_id,
-                    line.line_no,
-                    line.sku,
-                    line.description,
-                    line.quantity,
-                    line.unit,
-                    line.source,
-                    line.supplier_id,
-                    line.purchase_order_id,
-                )
-                for order in data.orders.values()
-                for line in order.lines
-            ],
-        )
-        connection.executemany(
-            "INSERT INTO shipments VALUES (?, ?, ?, ?, ?)",
-            [
-                (
-                    shipment.shipment_id,
-                    shipment.order_id,
-                    shipment.carrier,
-                    shipment.planned_departure.isoformat(),
-                    shipment.dispatch_cutoff.isoformat(),
-                )
-                for shipment in data.shipments.values()
-            ],
-        )
-        connection.executemany(
-            "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [
-                (
-                    event.event_id,
-                    event.order_id,
-                    event.type,
-                    event.at.isoformat(),
-                    event.source,
-                    event.line_id,
-                    event.shipment_id,
-                    None if event.confirmed_date is None else event.confirmed_date.isoformat(),
-                    event.reason,
-                )
-                for event in data.events
-            ],
-        )
-        connection.executemany(
-            "INSERT INTO source_records (source, at, accepted) VALUES (?, ?, ?)",
-            [(record.source, record.at.isoformat(), int(record.accepted)) for record in data.records],
-        )
-        connection.executemany(
-            "INSERT INTO quarantine (source, record_key, reason, raw, at) VALUES (?, ?, ?, ?, ?)",
-            [(q.source, q.record_key, q.reason, q.raw, q.at.isoformat()) for q in data.quarantine],
-        )
-        connection.executemany(
-            "INSERT INTO supplier_emails VALUES (?, ?, ?, ?, ?)",
-            [(e.email_id, e.sender, e.subject, e.received_at.isoformat(), e.body) for e in data.emails.values()],
-        )
+    return inserted.rowcount > 0
+
+
+def customer_row(customer: Customer) -> tuple[str, str, str, str]:
+    return (customer.customer_id, customer.name, customer.customer_type, customer.phone)
+
+
+def order_row(order: Order) -> tuple[str, str, str, str, str, str, str, str, str]:
+    return (
+        order.order_id,
+        order.country,
+        order.store_id,
+        order.customer_id,
+        order.created_at.isoformat(),
+        order.promised_date.isoformat(),
+        order.window.start.isoformat("minutes"),
+        order.window.end.isoformat("minutes"),
+        order.address,
+    )
+
+
+def line_row(line: OrderLine) -> tuple[str, str, int, str, str, int, str, str, str | None, str | None]:
+    return (
+        line.line_id,
+        line.order_id,
+        line.line_no,
+        line.sku,
+        line.description,
+        line.quantity,
+        line.unit,
+        line.source,
+        line.supplier_id,
+        line.purchase_order_id,
+    )
+
+
+def shipment_row(shipment: Shipment) -> tuple[str, str, str, str, str]:
+    return (
+        shipment.shipment_id,
+        shipment.order_id,
+        shipment.carrier,
+        shipment.planned_departure.isoformat(),
+        shipment.dispatch_cutoff.isoformat(),
+    )
+
+
+def event_row(event: TimelineEvent) -> tuple[str, str, str, str, str, str | None, str | None, str | None, str | None]:
+    return (
+        event.event_id,
+        event.order_id,
+        event.type,
+        event.at.isoformat(),
+        event.source,
+        event.line_id,
+        event.shipment_id,
+        None if event.confirmed_date is None else event.confirmed_date.isoformat(),
+        event.reason,
+    )
+
+
+def source_record_row(record: SourceRecord) -> tuple[str, str, str, int]:
+    return (record.country, record.source, record.at.isoformat(), int(record.accepted))
 
 
 def load_source_data(connection: sqlite3.Connection) -> SourceData:
@@ -150,7 +175,7 @@ def load_source_data(connection: sqlite3.Connection) -> SourceData:
     orders = {
         str(row[0]): Order(
             order_id=str(row[0]),
-            country=str(row[1]),
+            country=closed_value(row[1], get_args(Country)),
             store_id=str(row[2]),
             customer_id=str(row[3]),
             customer_type=customers[str(row[3])].customer_type,
@@ -189,18 +214,24 @@ def load_source_data(connection: sqlite3.Connection) -> SourceData:
         )
     )
     records = tuple(
-        SourceRecord(closed_value(row[0], get_args(SourceName)), parse_moment(row[1]), bool(row[2]))
-        for row in connection.execute("SELECT source, at, accepted FROM source_records ORDER BY id")
+        SourceRecord(
+            closed_value(row[0], get_args(Country)),
+            closed_value(row[1], get_args(SourceName)),
+            parse_moment(row[2]),
+            bool(row[3]),
+        )
+        for row in connection.execute("SELECT country, source, at, accepted FROM source_records ORDER BY id")
     )
     quarantine = tuple(
         QuarantinedRecord(
-            closed_value(row[0], get_args(SourceName)),
-            str(row[1]),
-            closed_value(row[2], get_args(QuarantineReason)),
-            str(row[3]),
-            parse_moment(row[4]),
+            closed_value(row[0], get_args(Country)),
+            closed_value(row[1], get_args(SourceName)),
+            str(row[2]),
+            closed_value(row[3], get_args(QuarantineReason)),
+            str(row[4]),
+            parse_moment(row[5]),
         )
-        for row in connection.execute("SELECT source, record_key, reason, raw, at FROM quarantine ORDER BY id")
+        for row in connection.execute("SELECT country, source, record_key, reason, raw, at FROM quarantine ORDER BY id")
     )
     emails = {
         str(row[0]): SupplierEmail(str(row[0]), str(row[1]), str(row[2]), parse_moment(row[3]), str(row[4]))

@@ -1,8 +1,3 @@
-CREATE TABLE clock (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    now TEXT NOT NULL
-);
-
 CREATE TABLE extractions (
     email_id TEXT PRIMARY KEY REFERENCES supplier_emails (email_id),
     ai_status TEXT NOT NULL,
