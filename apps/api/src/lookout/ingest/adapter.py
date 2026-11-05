@@ -2,15 +2,14 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import date, datetime, time
+from datetime import date, datetime
 from pathlib import Path
 from typing import Final
 
-from lookout.shared.market import DATA_START, SWEDEN
+from lookout.shared.market import DATA_START, DELIVERY_WINDOWS, SWEDEN
 from lookout.shared.model import (
     Customer,
     CustomerType,
-    DeliveryWindow,
     EventSource,
     EventType,
     LineSource,
@@ -28,10 +27,6 @@ from lookout.shared.model import (
 
 CUSTOMER_TYPES: Final[Mapping[str, CustomerType]] = {"business": "business", "consumer": "consumer"}
 LINE_SOURCES: Final[Mapping[str, LineSource]] = {"store": "store", "warehouse": "warehouse", "supplier": "supplier"}
-WINDOWS: Final[Mapping[str, DeliveryWindow]] = {
-    "08-12": DeliveryWindow(time(8), time(12)),
-    "12-16": DeliveryWindow(time(12), time(16)),
-}
 WAREHOUSE_EVENTS: Final[Mapping[str, EventType]] = {
     "stock_reserved": "stock_reserved",
     "pick_started": "pick_started",
@@ -163,10 +158,11 @@ def calendar_date(record: Record, key: str) -> date:
         raise RecordError("invalid_value") from error
 
 
-def code[T](mapping: Mapping[str, T], value: str, reason: QuarantineReason) -> T:
-    if value not in mapping:
-        raise RecordError(reason)
-    return mapping[value]
+def code[K: str, T](mapping: Mapping[K, T], value: str, reason: QuarantineReason) -> T:
+    for key, item in mapping.items():
+        if key == value:
+            return item
+    raise RecordError(reason)
 
 
 def make_event(
@@ -213,7 +209,7 @@ def load_order(loaded: Loaded, record: Record, moment: datetime) -> None:
         customer_type=customer.customer_type,
         created_at=moment,
         promised_date=calendar_date(record, "promised_date"),
-        window=code(WINDOWS, text(record, "delivery_window"), "invalid_value"),
+        window=code(DELIVERY_WINDOWS, text(record, "delivery_window"), "invalid_value"),
         address=text(record, "address"),
         lines=tuple(map_line(order_id, line) for line in as_records(raw_lines)),
     )

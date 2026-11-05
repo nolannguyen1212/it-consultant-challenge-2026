@@ -1,49 +1,24 @@
 from fastapi import APIRouter
-from fastapi.responses import JSONResponse
 
-from lookout.actions.plans import Plan
 from lookout.actions.tasks import TaskStatus
-from lookout.api.requests import PlanRequest, plan_content
-from lookout.api.responses import Json, error, outcome_error
-from lookout.api.serializers import task_json, task_summary
+from lookout.api.requests import PlanRequest
+from lookout.api.schemas import TaskSchema, TaskSummarySchema
 from lookout.service import Lookout
 
 
 def tasks_router(service: Lookout) -> APIRouter:
-    router = APIRouter(prefix="/api")
+    router = APIRouter(prefix="/api", tags=["tasks"])
 
     @router.get("/tasks")
-    def tasks(store_id: str | None = None, status: TaskStatus | None = None) -> list[Json]:
-        state = service.state()
-        selected = [
-            task
-            for task in state.tasks.values()
-            if (store_id is None or task.view.order.store_id == store_id) and (status is None or task.status == status)
-        ]
-        selected.sort(key=lambda task: (task.status != "open", task.view.order.promised_date, task.task_id))
-        return [task_summary(task) for task in selected]
+    def list_tasks(store_id: str | None = None, status: TaskStatus | None = None) -> list[TaskSummarySchema]:
+        return [TaskSummarySchema.of(task) for task in service.tasks(store_id, status)]
 
-    @router.get("/tasks/{order_id}", response_model=None)
-    def task(order_id: str) -> Json | JSONResponse:
-        found = service.state().tasks.get(order_id)
-        if found is None:
-            return error("not_found", f"no task for order {order_id}")
-        now = service.now()
-        messages = [
-            message
-            for message in service.plan_repository.messages()
-            if message.order_id == order_id and message.created_at <= now
-        ]
-        return task_json(found, messages)
+    @router.get("/tasks/{order_id}")
+    def get_task(order_id: str) -> TaskSchema:
+        return TaskSchema.of_detail(service.task(order_id))
 
-    @router.post("/tasks/{order_id}/plan", response_model=None)
-    def confirm_plan(order_id: str, request: PlanRequest) -> Json | JSONResponse:
-        content = plan_content(request)
-        if isinstance(content, str):
-            return error("invalid_request", content)
-        outcome = service.confirm_plan(order_id, content, request.confirmedBy)
-        if not isinstance(outcome, Plan):
-            return outcome_error(outcome)
-        return task(order_id)
+    @router.post("/tasks/{order_id}/plan")
+    def confirm_plan(order_id: str, request: PlanRequest) -> TaskSchema:
+        return TaskSchema.of_detail(service.confirm_plan(order_id, request.content(), request.confirmed_by))
 
     return router
