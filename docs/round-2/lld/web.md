@@ -69,6 +69,7 @@ User: presenter. Shown only when the web app runs in demo mode, labelled "Simula
 | Position | The simulator's position with weekday |
 | Presets | The next available presets; earlier ones are not offered |
 | Step | +1 hour |
+| Live | Play and pause, with a speed selector (1, 5, 15, 60 simulated minutes per second); shows "Live" while playing and the last error if the API was not reachable |
 
 ### Task list
 
@@ -162,7 +163,7 @@ Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs. Task detail li
 
 ## Behaviour
 
-- After every action the current screen reloads. While the demo bar is shown, the screen also reloads after each simulator step. No other polling.
+- After every action the current screen reloads. While the demo bar is shown, the screen also reloads after each simulator step. While the simulator is live, the web app reads `/api/status` every 2 seconds and reloads the screen when "now" changes. No other polling.
 - Times are shown in market local time with weekday (`Mon 16 Nov 07:45`).
 - All text, including customer messages, is in English.
 - Each rule has a readable name and a consistent colour; every badge also has a word.

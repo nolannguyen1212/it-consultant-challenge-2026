@@ -195,7 +195,7 @@ Rules need to know "now": a deadline can pass without any new data arriving. The
 | System | The server's time | A real rollout |
 | Source | The latest time the sources have reported they are synced to (data freshness) | The demo |
 
-With the source clock, the simulator pushes every record up to a time *t*, then reports "synced to *t*". The API evaluates everything at *t*. The demo clock lives in the simulator and only moves forward; starting over means `make reset`, which empties the database and replays from the beginning.
+With the source clock, the simulator pushes every record up to a time *t*, then reports "synced to *t*". The API evaluates everything at *t*. The demo clock lives in the simulator and only moves forward, either by presets or by itself in **live mode**, which sends the prepared week bit by bit at a chosen speed. Starting over means `make reset`, which empties the database and replays from the beginning.
 
 ---
 

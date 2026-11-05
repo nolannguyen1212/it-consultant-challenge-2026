@@ -8,6 +8,7 @@ A separate server (`apps/simulator`) that plays the source systems of Sweden, De
 - [Position](#position)
 - [Presets](#presets)
 - [Moving forward](#moving-forward)
+- [Live mode](#live-mode)
 - [Control API](#control-api)
 - [Commands](#commands)
 - [Errors](#errors)
@@ -19,7 +20,7 @@ A separate server (`apps/simulator`) that plays the source systems of Sweden, De
 
 - Hold the [scenario](scenario.md): every record each source system will send, with its time.
 - Hold the demo position: how far into the week the sources have reported.
-- Move forward on request: send the records that became known, then report the new position to the API.
+- Move forward on request, or by itself in live mode: send the records that became known, then report the new position to the API.
 
 It never reads the API's database and never calls anything but the ingest endpoints and the API status.
 
@@ -76,14 +77,45 @@ flowchart TB
 
 ---
 
+## Live mode
+
+The scenario is built once, in memory, when the simulator starts. Live mode does not create new data: it only sends the scenario bit by bit, as if the source systems were working in real time.
+
+| Item | Value |
+|---|---|
+| Tick | Every second of real time |
+| Speed | Simulated minutes per tick: 1, 5, 15 or 60 |
+| Each tick | Move forward by `speed` minutes, exactly as [Moving forward](#moving-forward), never past the live end |
+| Live end | Fri 20 Nov 18:00, the "End of week" preset; live mode pauses itself there |
+| Presets while live | Allowed; live mode continues from the new position |
+| API not reachable | Live mode pauses and keeps the error, so the demo bar can show it |
+
+At speed 5 the demo week from Mon 06:00 to Fri 18:00 takes about 21 minutes of real time.
+
+A lock makes sure a tick and a preset never send at the same time.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> paused
+    paused --> playing: play(speed)
+    playing --> paused: pause
+    playing --> paused: live end reached
+    playing --> paused: API not reachable
+```
+
+---
+
 ## Control API
 
 Called by the web app's demo bar. Port 8100.
 
 | Method | Path | Body | Result |
 |---|---|---|---|
-| GET | `/simulator` | | `{ position, demoStart, demoEnd, presets[] }`; each preset has `name`, `at`, `available` |
+| GET | `/simulator` | | `{ position, demoStart, demoEnd, liveEnd, mode, speed, lastError, presets[], lastStep[] }`; `mode` is `paused` or `playing`; each preset has `name`, `at`, `available` |
 | POST | `/simulator/advance` | `{ preset }` or `{ minutes }` | The new state, after the API has accepted the step |
+| POST | `/simulator/play` | `{ speed }` | The new state; starts or changes live mode |
+| POST | `/simulator/pause` | | The new state |
 
 ---
 
@@ -112,4 +144,7 @@ Called by the web app's demo bar. Port 8100.
 - Selecting records for `(a, b]` and `(b, c]` together equals `(a, c]`.
 - Orders come before events in every batch.
 - The position never moves backwards and survives a restart.
+- A live tick moves forward by the speed, stops at the live end and pauses there.
+- Live mode pauses and keeps the error when the API is not reachable.
+- Play with a speed that is not offered is refused.
 - End to end: playing the whole week into a test instance of the API gives exactly the [expected results](scenario.md#expected-results).
