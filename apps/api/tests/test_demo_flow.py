@@ -1,7 +1,9 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from lookout.emails.extraction import EMPTY_FIELDS
 from lookout.service import Lookout
+from lookout.shared.errors import Conflict
 
 SPLIT_PLAN = {
     "type": "split_delivery",
@@ -14,7 +16,7 @@ SPLIT_PLAN = {
 
 
 def test_emails_reach_the_expected_review_status(service: Lookout) -> None:
-    assert service.set_clock(service.now().replace(hour=12)) is None
+    service.move_clock("Monday noon", None)
     statuses = {entry.email.email_id: entry.status for entry in service.emails()}
     assert statuses == {"email-001": "ready_to_approve", "email-002": "needs_manual_entry"}
     failed = {
@@ -28,9 +30,9 @@ def test_emails_reach_the_expected_review_status(service: Lookout) -> None:
 
 
 def test_approve_is_refused_when_a_check_fails(service: Lookout) -> None:
-    service.set_clock(service.now().replace(hour=12))
-    outcome = service.review("email-002", "approve", EMPTY_FIELDS, "Coordinator Orebro")
-    assert isinstance(outcome, str) and outcome.startswith("conflict")
+    service.move_clock("Monday noon", None)
+    with pytest.raises(Conflict):
+        service.review("email-002", "approve", EMPTY_FIELDS, "Coordinator Orebro")
 
 
 def test_order_1001_journey(client: TestClient) -> None:
@@ -90,3 +92,9 @@ def test_kpis_at_end_of_week(client: TestClient) -> None:
     kpis = client.get("/api/kpis").json()
     assert kpis["dataQuality"]["denominator"] - kpis["dataQuality"]["numerator"] == 2
     assert kpis["onTimeComplete"]["denominator"] == 17
+
+
+def test_errors_use_one_typed_shape(client: TestClient) -> None:
+    response = client.get("/api/tasks/9999")
+    assert response.status_code == 404
+    assert response.json() == {"error": {"code": "not_found", "message": "no task for order 9999"}}

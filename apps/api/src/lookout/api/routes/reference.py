@@ -1,22 +1,18 @@
 from fastapi import APIRouter
 
-from lookout.api.responses import Json
-from lookout.service import Lookout
+from lookout.api.schemas import StoreSchema, SupplierSchema
 from lookout.shared.market import STORES, SUPPLIERS
 
 
-def reference_router(service: Lookout) -> APIRouter:
-    router = APIRouter(prefix="/api")
+def reference_router() -> APIRouter:
+    router = APIRouter(prefix="/api", tags=["reference"])
 
     @router.get("/stores")
-    def stores() -> list[Json]:
-        return [{"storeId": store.store_id, "name": store.name} for store in STORES.values()]
+    def list_stores() -> list[StoreSchema]:
+        return [StoreSchema.of(store) for store in STORES.values()]
 
     @router.get("/suppliers")
-    def suppliers() -> list[Json]:
-        return [
-            {"supplierId": supplier.supplier_id, "name": supplier.name, "email": supplier.mail_address}
-            for supplier in SUPPLIERS.values()
-        ]
+    def list_suppliers() -> list[SupplierSchema]:
+        return [SupplierSchema.of(supplier) for supplier in SUPPLIERS.values()]
 
     return router

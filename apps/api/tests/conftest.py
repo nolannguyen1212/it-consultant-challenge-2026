@@ -32,7 +32,7 @@ def service(config: Config) -> Lookout:
 
 @pytest.fixture
 def source(service: Lookout) -> SourceData:
-    return service.source
+    return service.source()
 
 
 @pytest.fixture

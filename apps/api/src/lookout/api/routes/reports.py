@@ -1,35 +1,22 @@
 from fastapi import APIRouter
 
-from lookout.api.responses import Json
-from lookout.api.serializers import iso, kpis_json, message_json
+from lookout.api.schemas import KpisSchema, MessageSchema, QuarantineSchema
 from lookout.service import Lookout
 
 
 def reports_router(service: Lookout) -> APIRouter:
-    router = APIRouter(prefix="/api")
+    router = APIRouter(prefix="/api", tags=["reports"])
 
     @router.get("/outbox")
-    def outbox() -> list[Json]:
-        now = service.now()
-        return [message_json(message) for message in service.plan_repository.messages() if message.created_at <= now]
+    def outbox() -> list[MessageSchema]:
+        return MessageSchema.all(sorted(service.messages(), key=lambda message: message.created_at, reverse=True))
 
     @router.get("/kpis")
-    def kpis(store_id: str | None = None) -> Json:
-        return kpis_json(service.kpis(store_id))
+    def kpis(store_id: str | None = None) -> KpisSchema:
+        return KpisSchema.of(service.kpis(store_id))
 
     @router.get("/quarantine")
-    def quarantine() -> list[Json]:
-        now = service.now()
-        return [
-            {
-                "source": record.source,
-                "recordKey": record.record_key,
-                "reason": record.reason,
-                "raw": record.raw,
-                "at": iso(record.at),
-            }
-            for record in service.source.quarantine
-            if record.at <= now
-        ]
+    def quarantine() -> list[QuarantineSchema]:
+        return [QuarantineSchema.of(record) for record in service.quarantine()]
 
     return router

@@ -1,15 +1,9 @@
 import json
 from datetime import datetime
 
-from lookout.ingest.seed_generator import build_files
 from lookout.shared.config import Config
 from lookout.shared.market import SWEDEN
 from lookout.shared.model import SourceData
-
-
-def test_committed_seed_matches_generator(config: Config) -> None:
-    for relative_path, content in build_files().items():
-        assert (config.seed_dir / relative_path).read_text(encoding="utf-8") == content, relative_path
 
 
 def test_every_order_is_stored_in_the_shared_database(source: SourceData) -> None:

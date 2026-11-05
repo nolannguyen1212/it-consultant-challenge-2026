@@ -6,6 +6,7 @@ from typing import Literal
 
 from lookout.emails.checks import Extraction, purchase_order_date
 from lookout.emails.extraction import ExtractedFields
+from lookout.shared.errors import Conflict, InvalidRequest
 from lookout.shared.model import SourceData, TimelineEvent
 
 Decision = Literal["approved", "corrected", "rejected"]
@@ -38,15 +39,15 @@ def review_email(
     reviewed_by: str,
     now: datetime,
     source: SourceData,
-) -> Review | str:
+) -> Review:
     if existing is not None:
-        return "conflict: email already reviewed"
+        raise Conflict("email already reviewed")
     if not reviewed_by.strip():
-        return "reviewer name required"
+        raise InvalidRequest("reviewer name required")
     status = review_status(extraction, None)
     if action == "approve":
         if status != "ready_to_approve":
-            return "conflict: approve is only allowed when every check passes; enter the fields instead"
+            raise Conflict("approve is only allowed when every check passes; enter the fields instead")
         chosen = extraction.fields
         return Review(
             extraction.email_id,
@@ -61,7 +62,7 @@ def review_email(
         return Review(extraction.email_id, "rejected", None, None, None, reviewed_by, now)
     error = validate_correction(fields, source)
     if error is not None:
-        return error
+        raise InvalidRequest(error)
     return Review(
         extraction.email_id,
         "corrected",

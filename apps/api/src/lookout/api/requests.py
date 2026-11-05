@@ -1,41 +1,44 @@
 from datetime import date
 
-from pydantic import BaseModel
-
 from lookout.actions.plans import KeepPromise, PlanContent, PlanType, Rebook, Reschedule, SplitDelivery
-from lookout.ingest.adapter import WINDOWS
+from lookout.api.schemas import Schema
+from lookout.emails.extraction import ExtractedFields
+from lookout.shared.errors import InvalidRequest
+from lookout.shared.market import DELIVERY_WINDOWS, WindowCode
 
 
-class ClockRequest(BaseModel):
+class ClockRequest(Schema):
     preset: str | None = None
     minutes: int | None = None
 
 
-class PlanRequest(BaseModel):
+class PlanRequest(Schema):
     type: PlanType
-    confirmedBy: str
-    deliverNow: list[str] = []
+    confirmed_by: str
+    deliver_now: list[str] = []
     deferred: list[str] = []
-    newDate: date | None = None
-    newWindow: str | None = None
+    new_date: date | None = None
+    new_window: WindowCode | None = None
     note: str = ""
 
+    def content(self) -> PlanContent:
+        if self.type == "keep_promise":
+            return KeepPromise(self.note)
+        if self.new_date is None or self.new_window is None:
+            raise InvalidRequest("newDate and newWindow required")
+        window = DELIVERY_WINDOWS[self.new_window]
+        if self.type == "split_delivery":
+            return SplitDelivery(tuple(self.deliver_now), tuple(self.deferred), self.new_date, window)
+        if self.type == "reschedule":
+            return Reschedule(self.new_date, window)
+        return Rebook(self.new_date, window)
 
-class ReviewRequest(BaseModel):
-    reviewedBy: str
-    purchaseOrderId: str | None = None
-    deliveryDate: date | None = None
+
+class ReviewRequest(Schema):
+    reviewed_by: str
+    purchase_order_id: str | None = None
+    delivery_date: date | None = None
     quantity: int | None = None
 
-
-def plan_content(request: PlanRequest) -> PlanContent | str:
-    if request.type == "keep_promise":
-        return KeepPromise(request.note)
-    window = None if request.newWindow is None else WINDOWS.get(request.newWindow)
-    if request.newDate is None or window is None:
-        return "newDate and newWindow required"
-    if request.type == "split_delivery":
-        return SplitDelivery(tuple(request.deliverNow), tuple(request.deferred), request.newDate, window)
-    if request.type == "reschedule":
-        return Reschedule(request.newDate, window)
-    return Rebook(request.newDate, window)
+    def fields(self) -> ExtractedFields:
+        return ExtractedFields(self.purchase_order_id, self.delivery_date, self.quantity, True, None)

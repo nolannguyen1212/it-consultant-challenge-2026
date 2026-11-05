@@ -55,6 +55,9 @@ jobs:
       - name: Lint, type check and test
         run: make check-api
 
+      - name: Check seed generator and files
+        run: make check-seed
+
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'

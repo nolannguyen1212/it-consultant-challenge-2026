@@ -1,6 +1,7 @@
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta, timezone
-from typing import Final
+from typing import Final, Literal
 
 from lookout.shared.model import DeliveryWindow
 
@@ -31,6 +32,12 @@ class Supplier:
     mail_address: str
 
 
+WindowCode = Literal["08-12", "12-16"]
+DELIVERY_WINDOWS: Final[Mapping[WindowCode, DeliveryWindow]] = {
+    "08-12": DeliveryWindow(time(8), time(12)),
+    "12-16": DeliveryWindow(time(12), time(16)),
+}
+
 SWEDEN: Final = MarketSettings(
     country="SE",
     utc_offset=timezone(timedelta(hours=1)),
@@ -38,7 +45,7 @@ SWEDEN: Final = MarketSettings(
     dispatch_cutoff_time=time(7, 0),
     reserve_lead_hours=24,
     pick_lead_hours=12,
-    delivery_windows=(DeliveryWindow(time(8), time(12)), DeliveryWindow(time(12), time(16))),
+    delivery_windows=tuple(DELIVERY_WINDOWS.values()),
 )
 STORES: Final = {
     store.store_id: store
@@ -62,3 +69,7 @@ DATA_START: Final = datetime(2026, 11, 9, tzinfo=SWEDEN.utc_offset)
 
 def find_supplier(supplier_id: str | None) -> Supplier | None:
     return None if supplier_id is None else SUPPLIERS.get(supplier_id)
+
+
+def window_code(window: DeliveryWindow) -> str:
+    return f"{window.start:%H}-{window.end:%H}"

@@ -101,7 +101,7 @@ One order per rule, plus two for the supplier emails.
 | 1006 | SE-102 | Oak Property Services Ltd | Thu 19, 08-12 | Roof tiles (supplier SUP-202), timber studs (store) | No confirmation in purchasing; email-001 says Fri 20. **Supplier late** once a person approves |
 | 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 gives no date. Goes to **manual entry**; no flag |
 
-Exact times for every event are in the generator (`apps/api/src/lookout/ingest/seed_generator.py`) and the committed files.
+Exact times for every event are in the generator (`migrations/seed/generate_seed.py`, run with `make generate-seed`) and the committed files. `make seed` applies the migrations and loads these files into the shared order database through the adapter.
 
 ---
 
