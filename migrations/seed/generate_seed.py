@@ -1,13 +1,17 @@
+import argparse
 import json
 import random
+import sys
 from dataclasses import dataclass
-from datetime import date, datetime, time, timedelta
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Final, Literal
 
-from lookout.shared.market import STORES, SWEDEN
-
 SEED: Final = 20261116
+SEED_DIR: Final = Path(__file__).resolve().parent
+LOCAL_OFFSET: Final = timezone(timedelta(hours=1))
+PLANNED_DEPARTURE: Final = time(6, 30)
+STORE_CITIES: Final = {"SE-101": "Uppsala", "SE-102": "Vasteras", "SE-103": "Orebro", "SE-104": "Norrkoping"}
 CARRIERS: Final = ("Nordfrakt", "Roadline")
 BACKGROUND_ORDERS: Final = range(1101, 1111)
 FulfilledFrom = Literal["store", "warehouse", "supplier"]
@@ -79,7 +83,7 @@ class OrderSpec:
 
 def at(day: int, clock: str) -> datetime:
     hour, minute = clock.split(":")
-    return datetime(2026, 11, day, int(hour), int(minute), tzinfo=SWEDEN.utc_offset)
+    return datetime(2026, 11, day, int(hour), int(minute), tzinfo=LOCAL_OFFSET)
 
 
 def nov(day: int) -> date:
@@ -225,7 +229,7 @@ DISPATCH_TIMES: Final = ("06:35", "06:40", "06:45", "06:50", "06:55")
 
 def local(day: date, clock: str) -> datetime:
     hour, minute = clock.split(":")
-    return datetime.combine(day, time(int(hour), int(minute)), SWEDEN.utc_offset)
+    return datetime.combine(day, time(int(hour), int(minute)), LOCAL_OFFSET)
 
 
 def background_line(rng: random.Random, line_no: int, product: Product, created_at: datetime, promised: date) -> Line:
@@ -256,7 +260,7 @@ def background_line(rng: random.Random, line_no: int, product: Product, created_
 def background_orders(rng: random.Random) -> list[OrderSpec]:
     orders: list[OrderSpec] = []
     for order_number in BACKGROUND_ORDERS:
-        store_id = rng.choice(sorted(STORES))
+        store_id = rng.choice(sorted(STORE_CITIES))
         promised = nov(rng.randint(16, 20))
         window: WindowCode = rng.choice(("08-12", "12-16"))
         created_at = local(promised - timedelta(days=rng.randint(3, 5)), rng.choice(CREATED_TIMES))
@@ -273,7 +277,7 @@ def background_orders(rng: random.Random) -> list[OrderSpec]:
                 created_at,
                 promised,
                 window,
-                f"{rng.randint(1, 60)} {rng.choice(STREETS)}, {STORES[store_id].city}",
+                f"{rng.randint(1, 60)} {rng.choice(STREETS)}, {STORE_CITIES[store_id]}",
                 lines,
                 CARRIERS[order_number % 2],
                 delivered(
@@ -345,7 +349,7 @@ def add_order(files: SourceFiles, spec: OrderSpec, phones: dict[str, str]) -> No
             }
             for received, confirmed in line.confirmations
         )
-    departure = datetime.combine(spec.promised_date, SWEDEN.planned_departure_time, SWEDEN.utc_offset)
+    departure = datetime.combine(spec.promised_date, PLANNED_DEPARTURE, LOCAL_OFFSET)
     for event, moment in spec.carrier_events:
         record: Record = {"order_id": spec.order_id, "event": event, "at": moment.isoformat()}
         if event == "shipment_booked":
@@ -491,3 +495,28 @@ def write_seed(target: Path) -> None:
         path = target / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8")
+
+
+def stale_files(target: Path) -> list[str]:
+    return [
+        relative_path
+        for relative_path, content in build_files().items()
+        if not (target / relative_path).exists() or (target / relative_path).read_text(encoding="utf-8") != content
+    ]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generate the simulated source system files.")
+    parser.add_argument("--check", action="store_true", help="fail if the committed files differ from the generator")
+    if parser.parse_args().check:
+        stale = stale_files(SEED_DIR)
+        if stale:
+            sys.exit(f"Seed files are out of date: {', '.join(stale)}. Run make generate-seed.")
+        print("Seed files are up to date")
+        return
+    write_seed(SEED_DIR)
+    print(f"Seed files written to {SEED_DIR}")
+
+
+if __name__ == "__main__":
+    main()
