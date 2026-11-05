@@ -64,11 +64,6 @@ class EmailRepository:
                 ),
             )
 
-    def clear(self) -> None:
-        with self.connection:
-            self.connection.execute("DELETE FROM reviews")
-            self.connection.execute("DELETE FROM extractions")
-
 
 def ai_status(value: object) -> AiStatus:
     return closed_value(value, get_args(AiStatus))

@@ -1,44 +1,14 @@
 # Orders
 
-One timeline per order across all source systems, the status derived from it, and the demo clock. Facts are only read; status is computed for the clock time.
+One timeline per order across all source systems and the status derived from it. Facts are only read; status is computed for "now", which comes from the configured [clock](index.md#clock).
 
 ## Index
 
-- [Demo clock](#demo-clock)
 - [Timeline](#timeline)
 - [Derived status](#derived-status)
 - [Order view](#order-view)
 - [Functions](#functions)
 - [Tests](#tests)
-
----
-
-## Demo clock
-
-Holds "now" for the whole app. In a real rollout it is replaced by system time.
-
-| Field | Value |
-|---|---|
-| `start` | `2026-11-16T06:00:00+01:00`, Monday morning of the demo week |
-| `end` | `2026-11-22T23:59:00+01:00` |
-| `now` | Stored in a one-row `clock` table; `start` after a reset |
-
-**Presets**
-
-| Preset | Time | What becomes visible |
-|---|---|---|
-| Start | Monday 06:00 | Orders as before the demo |
-| Monday morning | Monday 08:00 | 1001 supplier late |
-| Monday noon | Monday 12:00 | 1005 delivery failed; supplier emails for 1006 and 1007 |
-| Monday evening | Monday 18:30 | 1003 picking not started |
-| Tuesday morning | Tuesday 07:00 | 1002 stock not reserved, 1004 not dispatched |
-| Wednesday noon | Wednesday 12:00 | 1001 lines 1 and 2 delivered |
-| End of week | Friday 18:00 | All deliveries done; final KPIs |
-
-**Rules**
-
-- Time only moves forward between resets. A target at or before `now`, or after `end`, is refused with `invalid_request`.
-- Setting the clock: store `now`, then let the [email reader](ingest.md#email-reader-processing) read emails that arrived by `now`. That is the only work a clock move does.
 
 ---
 
@@ -126,9 +96,7 @@ What `getOrder(orderId, t)` returns, and what the rules receive.
 
 | Function | Result |
 |---|---|
-| `getClock()` | `{ now, start, end, presets }` |
-| `setClock(to)` | New `now`; runs the email step |
-| `listOrders(t, filter)` | Visible orders with status; filter by `storeId`, promised date, order id or customer name |
+| `listOrders(t, filter)` | Visible orders with status; filter by `country`, `storeId`, order id or customer name |
 | `getOrder(orderId, t)` | Order view, or null if not visible |
 
 ---
@@ -141,4 +109,3 @@ What `getOrder(orderId, t)` returns, and what the rules receive.
 - `supplierDate` takes the latest confirmation across purchasing and email.
 - Each order status, including `partly_delivered` for 1001 after Wednesday.
 - Event order is stable for equal timestamps.
-- The clock refuses a move backwards and a move past `end`.

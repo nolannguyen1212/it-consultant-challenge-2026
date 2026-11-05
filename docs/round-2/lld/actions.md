@@ -64,12 +64,12 @@ A task shows: order summary, flags with reason and suggested fix, plans, checkli
 | Plan type offered for at least one active flag | `plan type not offered` |
 | Every line id belongs to the order | `unknown line` |
 | `split_delivery`: both lists non-empty, no overlap, together every line | `lines do not add up` |
-| `newDate` not before the clock date | `date in the past` |
+| `newDate` not before the date of "now" | `date in the past` |
 | `newWindow` is a market delivery window | `unknown window` |
 | `keep_promise`: `note` not empty | `note required` |
 | `confirmedBy` present | `confirmedBy required` |
 
-All errors use code `invalid_request`. `planId` = `PLAN-<orderId>-<n>`; `confirmedAt` is the clock time.
+All errors use code `invalid_request`. `planId` = `PLAN-<orderId>-<n>`; `confirmedAt` is "now".
 
 ---
 

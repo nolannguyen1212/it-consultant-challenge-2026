@@ -8,7 +8,7 @@ Build plan for the Round 2 MVP. Requirements come from `brief.md`; the solution 
 - [Scope](#scope)
 - [Deliverables](#deliverables)
 - [Data model](#data-model)
-- [Seed data](#seed-data)
+- [Scenario](#scenario)
 - [Demo video](#demo-video)
 - [Work order](#work-order)
 - [Decisions](#decisions)
@@ -30,8 +30,8 @@ How each assessment criterion is met:
 
 | Criterion | How the MVP meets it |
 |---|---|
-| Engineering quality | Rules, adapter and seed have automated tests; the demo is reproducible from a fixed seed |
-| Reasonable architecture | Country adapter and shared core, as in the Round 1 diagram |
+| Engineering quality | Rules, adapter and ingest have automated tests; an end-to-end test plays the whole scenario into the API; the demo is reproducible |
+| Reasonable architecture | Country adapters and shared core, as in the Round 1 diagram; the simulator sits outside the product and feeds it like real connectors |
 | Appropriate AI usage | AI reads supplier emails; every extraction is approved by a person before it is used |
 | Clear technical reasoning | Every technical choice traces back to a Round 1 problem or decision |
 
@@ -39,20 +39,21 @@ How each assessment criterion is met:
 
 ## Scope
 
-**In:** Sweden only, 4 pilot stores in the demo data, read-only towards source systems.
+**In:** Sweden as the full pilot (4 stores); Denmark and Norway connected with small data sets (2 stores each) to show the layer scales across markets; read-only towards source systems.
 
 | Feature | Round 1 status | Round 2 |
 |---|---|---|
-| Adapter for order, warehouse, purchasing and carrier data | MVP | In |
+| Adapter for order, warehouse, purchasing and carrier data | MVP (Sweden) | In, for Sweden, Denmark and Norway (change from Round 1, see [Decisions](#decisions)) |
 | One timeline per order | MVP | In |
-| Five risk rules | MVP | In |
+| Five risk rules, with settings per country | MVP | In |
 | Store task list and order lookup | MVP | In |
+| Overview by store and country | Output in Round 1 | In |
 | Customer delay update (SMS) | Stretch | In, as a simulated outbox |
-| AI reading of supplier emails | Stretch | **In, with human review** (change from Round 1, see [Decisions](#decisions)) |
+| AI reading of supplier emails | Stretch | **In, with human review** (change from Round 1) |
 | KPI view | Output in Round 1 | In, minimal |
-| Simulated clock (move through the demo week) | Not in Round 1 | In, demo tool only |
+| Simulator for the source systems (moves forward through the demo week) | Not in Round 1 | In, demo tool only, outside the product |
 
-**Out:** write-back into source systems, Denmark and Norway, live driver tracking, AI delay prediction, real SMS sending, user accounts.
+**Out:** write-back into source systems, live driver tracking, AI delay prediction, real SMS sending, user accounts, moving back in time.
 
 ---
 
@@ -62,7 +63,7 @@ How each assessment criterion is met:
 |---|---|---|
 | `MVP.mp4` | Demo following [Demo video](#demo-video) | Per brief |
 | `User Journey.pdf` | Delivery coordinator journey for Order 1001, with a customer lane | Per brief |
-| `System Context Diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems, supplier mailbox, SMS gateway, LLM provider, users. Simulated systems are labelled | Per brief |
+| `System Context Diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems per country, supplier mailbox, SMS gateway, LLM provider, users. The simulator is labelled as standing in for the source systems | Per brief |
 | `AI Journal.pdf` | Exported from `ai-journal.md`, filled in during the build | Per template |
 
 ---
@@ -86,58 +87,52 @@ Every source maps into it; nothing above the adapter reads source files.
 
 ---
 
-## Seed data
+## Scenario
 
-Generated with a fixed seed, so every run produces the same data. The data is entirely fictional: names, companies and addresses are invented, and phone numbers use the range Sweden reserves for fiction (070-174 06 05 to 070-174 06 99).
+The demo week is played by the simulator; it is code, not committed data. Everything is fictional and in English: names, companies and addresses are invented, Swedish phone numbers use the range Sweden reserves for fiction, Danish and Norwegian numbers are deliberately invalid. Details are in `lld/scenario.md`.
 
-Everything is in English. Each source system is one file, and all four use the same simple shape: one order record, then events that point to it. Details are in `lld/seed-data.md`.
-
-| Source | File | Content |
-|---|---|---|
-| Order system | `order-system.json` | Orders with customer and lines |
-| Warehouse | `warehouse.json` | Reserved, pick started, picked, packed |
-| Purchasing | `purchasing.json` | PO placed, supplier confirmed, goods received |
-| Carrier | `carrier.json` | Booked, dispatched, delivered, failed |
-| Supplier mailbox | `supplier-emails/*.txt` | Free text emails |
-
-The data covers one demo week, Monday to Friday. Every record carries the time it became known; the simulated clock shows only what was known at the chosen time.
+Every source system sends the same simple shape: one order record, then events that point to it. Every record carries the time it became known; the API shows only what was known at "now".
 
 **Scenarios** (each listed with its expected rule result):
 
-| Order | Rule | What happens |
-|---|---|---|
-| 1001 | Supplier late | Promised Wednesday; the supplier confirms the concrete mixer for Thursday (the Round 1 worked example) |
-| 1002 | Stock not reserved | Warehouse line still unreserved one day before departure |
-| 1003 | Picking not started | Picking has not started 12 hours before departure |
-| 1004 | Not dispatched | Shipment not dispatched by the 07:00 cut-off |
-| 1005 | Delivery failed | Carrier reports a failed delivery: nobody on site to receive |
-| 1006 | Supplier late, from email | A supplier email gives a date after the promise; the rule fires once a person approves the extraction |
-| 1007 | Review needed | A supplier email gives no clear date; it goes to a person, no alert is raised from it |
+| Order | Country | Rule | What happens |
+|---|---|---|---|
+| 1001 | SE | Supplier late | Promised Wednesday; the supplier confirms the concrete mixer for Thursday (the Round 1 worked example) |
+| 1002 | SE | Stock not reserved | Warehouse line still unreserved one day before departure |
+| 1003 | SE | Picking not started | Picking has not started 12 hours before departure |
+| 1004 | SE | Not dispatched | Shipment not dispatched by the 07:00 cut-off |
+| 1005 | SE | Delivery failed | Carrier reports a failed delivery: nobody on site to receive |
+| 1006 | SE | Supplier late, from email | A supplier email gives a date after the promise; the rule fires once a person approves the extraction |
+| 1007 | SE | Review needed | A supplier email gives no clear date; it goes to a person, no alert is raised from it |
+| 2001 | DK | none | A customer asks where the order is; staff answer from one timeline (Denmark: less manual searching) |
+| 2002 | DK | Delivery failed | Handled from the same task list as in Sweden |
+| 3001 | NO | Stock not reserved | Norway's 36-hour setting raises an alert the Swedish setting would not (Norway: one way for every store) |
 
-Ten more orders (1101 to 1110) are on track, so the task list shows problems among normal orders.
+Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are on track, so the task list shows problems among normal work.
 
 ---
 
 ## Demo video
 
 1. Problem: order data sits in four systems; late orders are found when the truck arrives.
-2. Architecture: simulated sources, adapter, shared core.
+2. Architecture: the simulator plays the source systems of three countries; adapters and the shared core are the product.
 3. Order 1001 is flagged on Monday; the coordinator opens its timeline in order lookup and splits the delivery.
 4. The customer receives an update, built from timeline facts only.
 5. Supplier emails: AI extraction, approval for 1006, manual entry for 1007.
-6. KPI view across the demo week.
-7. Changes since Round 1 and why.
+6. Denmark and Norway: order lookup for 2001, the failed delivery 2002, the Norwegian setting behind 3001.
+7. Overview and KPIs by store and country across the demo week.
+8. Changes since Round 1 and why.
 
 ---
 
 ## Work order
 
-1. Data model and seed data
-2. Adapter
+1. Data model and ingest endpoints
+2. Adapter per country
 3. Risk rules with tests
-4. Backend API and React frontend: task list, order lookup, customer outbox, simulated clock
-5. Supplier email extraction and review screen
-6. KPI view
+4. Simulator and scenario, with an end-to-end test
+5. Supplier email extraction and review
+6. Web app: overview, task list, order lookup, email review, outbox, KPIs, demo bar
 7. System context diagram and user journey
 8. Demo video
 9. AI Journal export and submission checklist
@@ -152,21 +147,24 @@ Ten more orders (1101 to 1110) are on track, so the task list shows problems amo
 | Every AI extraction is approved by a person | Round 1 principle "AI assists, rules decide"; no date from AI reaches a rule unreviewed |
 | Simulated data instead of real systems | The brief provides no data or systems; the MVP may run locally |
 | All four sources share one simple record shape | Keeps the data flow easy to follow; the adapter still checks every record and joins four systems into one timeline |
-| Simulated clock | The worked example spans several days; the clock replays it on demand |
-| One Python backend with four modules and one React frontend, not separate services | The MVP runs locally on small data; fewer moving parts make it quick to build and reliable to demo, while the modules still follow Join, Check, Act |
+| A separate simulator pushes the source data into the API | The API stays the product with no demo code or state; the simulator stands where real connectors would |
+| "Now" comes from data freshness in the demo; time only moves forward | The worked example spans several days; rules need time to pass without new data; real data never moves back |
+| Denmark and Norway connected, with the pilot depth in Sweden | Round 1 asks for a solution that scales across markets; showing country differences as settings answers that, while the main pain point stays in Sweden |
+| One Python API with four modules, a simulator and one React frontend | The MVP runs locally on small data; fewer moving parts make it quick to build and reliable to demo, while the modules still follow Join, Check, Act |
 | Everything in English | One language for the judges, the data and the code |
 
 ---
 
 ## Assumptions
 
-Settings used by the seed and the rules. They are illustrative, not facts from either brief.
+Settings used by the scenario and the rules. They are illustrative, not facts from either brief.
 
 | Assumption | Value | Reason |
 |---|---|---|
-| Planned departure from the store | 06:30 on the promised date | Leaves time to reach the 08:00 to 12:00 morning window |
-| Dispatch cut-off | 07:00 | 30 minutes of slack after planned departure |
-| Stock reserved by | 24 hours before departure | Matches "stock for a line is not reserved one day before dispatch" in the solution |
+| Planned departure from the store | SE and NO 06:30, DK 06:00 on the promised date | Leaves time to reach the 08:00 to 12:00 morning window; shows that departure is a setting |
+| Dispatch cut-off | 30 minutes after departure | Slack after planned departure |
+| Stock reserved by | SE and DK 24 hours, NO 36 hours before departure | Matches "stock for a line is not reserved one day before dispatch" in the solution; Norway's longer distances need more lead time |
 | Picking started by | 12 hours before departure | Leaves an evening shift to pick; the solution says "a set number of hours" |
 | Supplier items | Delivered to the ordering store | Keeps one shipment per order in the MVP |
-| Delivery windows | 08:00–12:00 and 12:00–16:00 | Common half-day windows for bulky deliveries |
+| Delivery windows | 08:00–12:00 and 12:00–16:00 in every market | Common half-day windows for bulky deliveries |
+| Denmark and Norway systems | Same ingest contract as Sweden | Their real formats are unknown |

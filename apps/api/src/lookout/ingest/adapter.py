@@ -1,12 +1,11 @@
 import hashlib
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime
-from pathlib import Path
 from typing import Final
 
-from lookout.shared.market import DATA_START, DELIVERY_WINDOWS, SWEDEN
+from lookout.shared.market import DELIVERY_WINDOWS, STORES, MarketSettings
 from lookout.shared.model import (
     Customer,
     CustomerType,
@@ -18,10 +17,8 @@ from lookout.shared.model import (
     QuarantinedRecord,
     QuarantineReason,
     Shipment,
-    SourceData,
     SourceName,
     SourceRecord,
-    SupplierEmail,
     TimelineEvent,
 )
 
@@ -53,78 +50,152 @@ class RecordError(Exception):
         self.reason: QuarantineReason = reason
 
 
+@dataclass(frozen=True)
+class AcceptedRecord:
+    record: SourceRecord
+    event: TimelineEvent
+    order: Order | None = None
+    customer: Customer | None = None
+    shipment: Shipment | None = None
+
+
 @dataclass
-class Loaded:
-    orders: dict[str, Order] = field(default_factory=dict)
-    customers: dict[str, Customer] = field(default_factory=dict)
-    shipments: dict[str, Shipment] = field(default_factory=dict)
-    events: list[TimelineEvent] = field(default_factory=list)
-    quarantine: list[QuarantinedRecord] = field(default_factory=list)
-    records: list[SourceRecord] = field(default_factory=list)
+class Batch:
+    accepted: list[AcceptedRecord] = field(default_factory=list)
+    rejected: list[QuarantinedRecord] = field(default_factory=list)
 
 
-RecordLoader = Callable[[Loaded, Record, datetime], None]
+RecordReader = Callable[[Record, datetime], AcceptedRecord]
 
 
-def read_source_files(seed_dir: Path) -> SourceData:
-    loaded = Loaded()
-    for record in read_records(seed_dir / "order-system.json"):
-        load_record(loaded, "order_system", record, load_order)
-    for record in read_records(seed_dir / "warehouse.json"):
-        load_record(loaded, "warehouse", record, load_warehouse_event)
-    for record in read_records(seed_dir / "purchasing.json"):
-        load_record(loaded, "purchasing", record, load_purchasing_event)
-    for record in read_records(seed_dir / "carrier.json"):
-        load_record(loaded, "carrier", record, load_carrier_event)
-    emails = [parse_email(path) for path in sorted((seed_dir / "supplier-emails").glob("*.txt"))]
-    return SourceData(
-        orders=loaded.orders,
-        customers=loaded.customers,
-        shipments=loaded.shipments,
-        events=tuple(sorted(loaded.events, key=lambda event: (event.at, event.event_id))),
-        quarantine=tuple(loaded.quarantine),
-        records=tuple(loaded.records),
-        emails={email.email_id: email for email in emails},
-    )
+class CountryAdapter:
+    def __init__(self, market: MarketSettings, known_orders: Mapping[str, Order], received_at: datetime) -> None:
+        self.market = market
+        self.known_orders = dict(known_orders)
+        self.received_at = received_at
 
+    def read(self, source: SourceName, records: Sequence[Record]) -> Batch:
+        readers: Mapping[SourceName, RecordReader] = {
+            "order_system": self.read_order,
+            "warehouse": self.read_warehouse_event,
+            "purchasing": self.read_purchasing_event,
+            "carrier": self.read_carrier_event,
+        }
+        batch = Batch()
+        for record in records:
+            try:
+                moment = timestamp(record, "created_at" if source == "order_system" else "at")
+                accepted = readers[source](record, moment)
+            except RecordError as error:
+                moment = self.safe_moment(record)
+                batch.rejected.append(
+                    QuarantinedRecord(
+                        self.market.country, source, record_key(record), error.reason, json.dumps(record), moment
+                    )
+                )
+                continue
+            if accepted.order is not None:
+                self.known_orders[accepted.order.order_id] = accepted.order
+            batch.accepted.append(accepted)
+        return batch
 
-def read_records(path: Path) -> list[Record]:
-    return as_records(json.loads(path.read_text(encoding="utf-8")))
+    def safe_moment(self, record: Record) -> datetime:
+        for key in ("at", "created_at"):
+            try:
+                return timestamp(record, key)
+            except RecordError:
+                continue
+        return self.received_at
+
+    def source_record(self, source: SourceName, moment: datetime) -> SourceRecord:
+        return SourceRecord(self.market.country, source, moment, accepted=True)
+
+    def read_order(self, record: Record, moment: datetime) -> AcceptedRecord:
+        order_id = text(record, "order_id")
+        store_id = text(record, "store_id")
+        store = STORES.get(store_id)
+        if store is None or store.country != self.market.country:
+            raise RecordError("unknown_store")
+        raw_customer = record.get("customer")
+        raw_lines = record.get("lines")
+        if not isinstance(raw_customer, dict) or not isinstance(raw_lines, list) or not raw_lines:
+            raise RecordError("missing_field")
+        customer = Customer(
+            customer_id=text(raw_customer, "customer_id"),
+            name=text(raw_customer, "name"),
+            customer_type=code(CUSTOMER_TYPES, text(raw_customer, "type"), "invalid_value"),
+            phone=text(raw_customer, "phone"),
+        )
+        order = Order(
+            order_id=order_id,
+            country=self.market.country,
+            store_id=store_id,
+            customer_id=customer.customer_id,
+            customer_type=customer.customer_type,
+            created_at=moment,
+            promised_date=calendar_date(record, "promised_date"),
+            window=code(DELIVERY_WINDOWS, text(record, "delivery_window"), "invalid_value"),
+            address=text(record, "address"),
+            lines=tuple(map_line(order_id, line) for line in as_records(raw_lines)),
+        )
+        event = make_event("order_system", order_id, "order_created", moment)
+        return AcceptedRecord(self.source_record("order_system", moment), event, order=order, customer=customer)
+
+    def known_order(self, record: Record) -> Order:
+        order = self.known_orders.get(text(record, "order_id"))
+        if order is None or order.country != self.market.country:
+            raise RecordError("unknown_order")
+        return order
+
+    def read_warehouse_event(self, record: Record, moment: datetime) -> AcceptedRecord:
+        line = known_line(self.known_order(record), record)
+        event_type = code(WAREHOUSE_EVENTS, text(record, "event"), "unknown_event")
+        if line.source == "supplier":
+            raise RecordError("wrong_line_type")
+        event = make_event("warehouse", line.order_id, event_type, moment, line_id=line.line_id)
+        return AcceptedRecord(self.source_record("warehouse", moment), event)
+
+    def read_purchasing_event(self, record: Record, moment: datetime) -> AcceptedRecord:
+        line = known_line(self.known_order(record), record)
+        event_type = code(PURCHASING_EVENTS, text(record, "event"), "unknown_event")
+        if line.source != "supplier":
+            raise RecordError("wrong_line_type")
+        confirmed_date = calendar_date(record, "confirmed_date") if event_type == "supplier_confirmed" else None
+        event = make_event(
+            "purchasing", line.order_id, event_type, moment, line_id=line.line_id, confirmed_date=confirmed_date
+        )
+        return AcceptedRecord(self.source_record("purchasing", moment), event)
+
+    def read_carrier_event(self, record: Record, moment: datetime) -> AcceptedRecord:
+        order = self.known_order(record)
+        event_type = code(CARRIER_EVENTS, text(record, "event"), "unknown_event")
+        shipment_id = f"SHP-{order.order_id}"
+        shipment = None
+        if event_type == "shipment_booked":
+            shipment = Shipment(
+                shipment_id=shipment_id,
+                order_id=order.order_id,
+                carrier=text(record, "carrier"),
+                planned_departure=timestamp(record, "planned_departure"),
+                dispatch_cutoff=datetime.combine(
+                    order.promised_date, self.market.dispatch_cutoff_time, self.market.utc_offset
+                ),
+            )
+        reason = text(record, "reason") if event_type == "delivery_failed" else None
+        event = make_event("carrier", order.order_id, event_type, moment, shipment_id=shipment_id, reason=reason)
+        return AcceptedRecord(self.source_record("carrier", moment), event, shipment=shipment)
 
 
 def as_records(value: object) -> list[Record]:
     if not isinstance(value, list):
-        raise ValueError("expected a list of records")
+        raise RecordError("missing_field")
     return [item for item in value if isinstance(item, dict)]
-
-
-def load_record(loaded: Loaded, source: SourceName, record: Record, load: RecordLoader) -> None:
-    try:
-        moment = timestamp(record, "created_at" if source == "order_system" else "at")
-        load(loaded, record, moment)
-    except RecordError as error:
-        moment = safe_moment(record)
-        loaded.records.append(SourceRecord(source, moment, accepted=False))
-        loaded.quarantine.append(
-            QuarantinedRecord(source, record_key(record), error.reason, json.dumps(record), moment)
-        )
-        return
-    loaded.records.append(SourceRecord(source, moment, accepted=True))
 
 
 def record_key(record: Record) -> str:
     line_no = record.get("line_no")
     order_id = str(record.get("order_id"))
     return order_id if line_no is None else f"{order_id}-{line_no}"
-
-
-def safe_moment(record: Record) -> datetime:
-    for key in ("at", "created_at"):
-        try:
-            return timestamp(record, key)
-        except RecordError:
-            continue
-    return DATA_START
 
 
 def text(record: Record, key: str) -> str:
@@ -189,35 +260,6 @@ def make_event(
     )
 
 
-def load_order(loaded: Loaded, record: Record, moment: datetime) -> None:
-    order_id = text(record, "order_id")
-    raw_customer = record.get("customer")
-    raw_lines = record.get("lines")
-    if not isinstance(raw_customer, dict) or not isinstance(raw_lines, list) or not raw_lines:
-        raise RecordError("missing_field")
-    customer = Customer(
-        customer_id=text(raw_customer, "customer_id"),
-        name=text(raw_customer, "name"),
-        customer_type=code(CUSTOMER_TYPES, text(raw_customer, "type"), "invalid_value"),
-        phone=text(raw_customer, "phone"),
-    )
-    order = Order(
-        order_id=order_id,
-        country=SWEDEN.country,
-        store_id=text(record, "store_id"),
-        customer_id=customer.customer_id,
-        customer_type=customer.customer_type,
-        created_at=moment,
-        promised_date=calendar_date(record, "promised_date"),
-        window=code(DELIVERY_WINDOWS, text(record, "delivery_window"), "invalid_value"),
-        address=text(record, "address"),
-        lines=tuple(map_line(order_id, line) for line in as_records(raw_lines)),
-    )
-    loaded.customers[customer.customer_id] = customer
-    loaded.orders[order_id] = order
-    loaded.events.append(make_event("order_system", order_id, "order_created", moment))
-
-
 def map_line(order_id: str, record: Record) -> OrderLine:
     line_no = integer(record, "line_no")
     source = code(LINE_SOURCES, text(record, "fulfilled_from"), "invalid_value")
@@ -236,65 +278,9 @@ def map_line(order_id: str, record: Record) -> OrderLine:
     )
 
 
-def known_order(loaded: Loaded, record: Record) -> Order:
-    order = loaded.orders.get(text(record, "order_id"))
-    if order is None:
-        raise RecordError("unknown_order")
-    return order
-
-
 def known_line(order: Order, record: Record) -> OrderLine:
     line_no = integer(record, "line_no")
     for line in order.lines:
         if line.line_no == line_no:
             return line
     raise RecordError("unknown_line")
-
-
-def load_warehouse_event(loaded: Loaded, record: Record, moment: datetime) -> None:
-    line = known_line(known_order(loaded, record), record)
-    event_type = code(WAREHOUSE_EVENTS, text(record, "event"), "unknown_event")
-    if line.source == "supplier":
-        raise RecordError("wrong_line_type")
-    loaded.events.append(make_event("warehouse", line.order_id, event_type, moment, line_id=line.line_id))
-
-
-def load_purchasing_event(loaded: Loaded, record: Record, moment: datetime) -> None:
-    line = known_line(known_order(loaded, record), record)
-    event_type = code(PURCHASING_EVENTS, text(record, "event"), "unknown_event")
-    if line.source != "supplier":
-        raise RecordError("wrong_line_type")
-    confirmed_date = calendar_date(record, "confirmed_date") if event_type == "supplier_confirmed" else None
-    loaded.events.append(
-        make_event("purchasing", line.order_id, event_type, moment, line_id=line.line_id, confirmed_date=confirmed_date)
-    )
-
-
-def load_carrier_event(loaded: Loaded, record: Record, moment: datetime) -> None:
-    order = known_order(loaded, record)
-    event_type = code(CARRIER_EVENTS, text(record, "event"), "unknown_event")
-    shipment_id = f"SHP-{order.order_id}"
-    if event_type == "shipment_booked":
-        loaded.shipments[order.order_id] = Shipment(
-            shipment_id=shipment_id,
-            order_id=order.order_id,
-            carrier=text(record, "carrier"),
-            planned_departure=timestamp(record, "planned_departure"),
-            dispatch_cutoff=datetime.combine(order.promised_date, SWEDEN.dispatch_cutoff_time, SWEDEN.utc_offset),
-        )
-    reason = text(record, "reason") if event_type == "delivery_failed" else None
-    loaded.events.append(
-        make_event("carrier", order.order_id, event_type, moment, shipment_id=shipment_id, reason=reason)
-    )
-
-
-def parse_email(path: Path) -> SupplierEmail:
-    header_block, _, body = path.read_text(encoding="utf-8").partition("\n\n")
-    headers = dict(line.split(": ", 1) for line in header_block.splitlines() if ": " in line)
-    return SupplierEmail(
-        email_id=path.stem,
-        sender=headers.get("From", ""),
-        subject=headers.get("Subject", ""),
-        received_at=datetime.fromisoformat(headers["Date"]),
-        body=body,
-    )

@@ -1,8 +1,14 @@
 # Round 2: High-Level Design
 
-High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design of each module is in [the low-level design](lld/index.md).
+High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. Scope and scenarios come from `plan.md`; the solution comes from `../solution.md`. Detailed design is in [the low-level design](lld/index.md).
 
-The MVP runs locally for a demo. It is kept as simple as the problem allows: **one Python backend with four modules, one React frontend, one database file**. All data and text are in English.
+The MVP runs locally for a demo and is kept as simple as the problem allows:
+
+- **API** (`apps/api`): the product. A Python backend with four modules and one database file. It holds no demo logic and no demo state.
+- **Simulator** (`apps/simulator`): a separate server that plays the source systems of Sweden, Denmark and Norway and pushes their data into the API, step by step. It exists only for the demo.
+- **Web app** (`apps/web`): React screens for store staff and management.
+
+All data and text are in English.
 
 ## Index
 
@@ -11,6 +17,8 @@ The MVP runs locally for a demo. It is kept as simple as the problem allows: **o
 - [System context](#system-context)
 - [Architecture](#architecture)
 - [Modules](#modules)
+- [Markets](#markets)
+- [Time](#time)
 - [How a request is answered](#how-a-request-is-answered)
 - [Key flows](#key-flows)
 - [Data](#data)
@@ -40,14 +48,16 @@ Late or incomplete deliveries are found too late, usually when the truck arrives
 - Give the store one place to see and handle problem orders.
 - Inform the customer once the store has decided on a new plan.
 - Show AI reading supplier emails, with a person approving every result.
-- Run the whole demo week reproducibly on simulated data, with one command.
+- Show that the same layer serves Sweden, Denmark and Norway, with country differences as settings.
+- Run the demo week reproducibly on simulated data, with one command.
 
 **Non-goals**
 
 - Writing back into the existing systems.
 - Replacing any existing system.
-- Denmark and Norway, live driver tracking, AI delay prediction.
-- Real SMS sending, user accounts, scaling, separate services.
+- Live driver tracking, AI delay prediction.
+- Real SMS sending, user accounts, scaling.
+- Moving back in time during the demo.
 
 ---
 
@@ -63,13 +73,13 @@ flowchart TB
 
     SYS["<b>Fulfilment control layer</b><br/>joins, checks, acts"]
 
-    SRC[("Source systems<br/>order, warehouse,<br/>purchasing, carrier")]
+    SRC[("Source systems per country<br/>SE, DK, NO: order, warehouse,<br/>purchasing, carrier")]
     MAIL[("Supplier mailbox")]
     LLM["LLM provider"]
     SMS["SMS gateway"]
     CUST(["Customer"])
 
-    COORD -- "handles tasks,<br/>reviews supplier mails" --> SYS
+    COORD -- "handles tasks,<br/>reviews supplier emails" --> SYS
     STAFF -- "looks up orders" --> SYS
     MGMT -- "views KPIs" --> SYS
 
@@ -87,47 +97,40 @@ flowchart TB
     class SRC,MAIL,LLM,SMS external
 ```
 
-In the MVP, the source systems and the mailbox are **seed files**, and the SMS gateway is an **outbox table** shown on screen. The LLM provider is real.
+In the MVP, the source systems and the mailbox are played by the **simulator**, and the SMS gateway is an **outbox table** shown on screen. The LLM provider is real.
 
 ---
 
 ## Architecture
 
-One backend and one frontend. The modules follow the three steps of the solution; only the adapter inside Ingest is country specific.
-
 ```mermaid
 flowchart LR
-    subgraph SOURCES["Seed files (simulated systems)"]
+    subgraph SIM["Simulator (demo only)"]
         direction TB
-        S1[order-system.json]
-        S2[warehouse.json]
-        S3[purchasing.json]
-        S4[carrier.json]
-        S5[supplier emails]
+        SEED["Scenario<br/>SE, DK, NO"]
+        PLAY["Demo clock<br/>forward only"]
+        SEED --> PLAY
     end
 
-    subgraph APP["Backend (Python)"]
+    subgraph API["API (the product)"]
         direction LR
-        ING["<b>1. Ingest</b><br/>adapter<br/>email reader (AI)"]
-        ORD["<b>2. Orders</b><br/>timeline, status,<br/>demo clock"]
+        ING["<b>1. Ingest</b><br/>adapter per country<br/>email reader (AI)"]
+        ORD["<b>2. Orders</b><br/>timeline, status"]
         RSK["<b>3. Risk</b><br/>5 rules"]
         ACT["<b>4. Actions</b><br/>tasks, plans,<br/>customer outbox"]
-        API["<b>API</b><br/>JSON routes, KPIs"]
-        DB[("SQLite")]
+        ROUTES["<b>Routes</b><br/>JSON, KPIs"]
+        DB[("Shared order<br/>database")]
     end
 
     WEB["<b>Web app</b><br/>React + TypeScript"]
-
     LLM["LLM provider"]
 
-    S1 & S2 & S3 & S4 --> ING
-    S5 --> ING
+    PLAY -- "POST /ingest/{country}/..." --> ING
     ING <--> LLM
-    ING --> ORD
-    ORD --> RSK
-    RSK --> ACT
-    ORD & RSK & ACT --> API
-    API <--> WEB
+    ING --> ORD --> RSK --> ACT
+    ORD & RSK & ACT --> ROUTES
+    ROUTES <--> WEB
+    WEB -. "demo controls" .-> PLAY
     ING & ORD & ACT --- DB
 
     classDef src fill:#f3f4f6,stroke:#6b7280,color:#111
@@ -135,14 +138,15 @@ flowchart LR
     classDef check fill:#fef3c7,stroke:#d97706,color:#111
     classDef act fill:#dcfce7,stroke:#16a34a,color:#111
     classDef view fill:#ede9fe,stroke:#7c3aed,color:#111
-    class S1,S2,S3,S4,S5,LLM src
+    class SEED,PLAY,LLM src
     class ING,ORD join
     class RSK check
     class ACT act
-    class API,WEB view
+    class ROUTES,WEB view
 ```
 
-Backend modules are Python files that call each other as plain functions. There are no events, queues or network calls between them; the only network call inside the system is the web app calling the API.
+- The simulator sits **outside** the system boundary. It talks to the API exactly as a real country connector would: over HTTP, one endpoint per source system. Replacing it with real connectors does not change the API.
+- Inside the API, modules are Python packages that call each other as plain functions. There are no events or queues between them.
 
 ---
 
@@ -150,40 +154,66 @@ Backend modules are Python files that call each other as plain functions. There 
 
 | Module | Step | Responsibility | Writes |
 |---|---|---|---|
-| 1. Ingest | Join | Adapter: reads the four system files, checks every record, joins them into one list of timeline events, sets aside records it cannot use. Email reader: sends supplier emails to the LLM, runs checks, keeps the review queue | Shared order database: orders, lines, shipments, events, quarantine, emails; extractions, reviews |
-| 2. Orders | Join | One timeline per order; derives line, shipment and order status for any time; holds the demo clock | Clock time |
-| 3. Risk | Check | Five rules as pure functions. The only place that decides an order is at risk | Nothing |
-| 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template when a plan is confirmed | Plans, messages |
-| API and web app | Screens | JSON routes; task list, task detail, order lookup, email review, outbox, KPIs, clock bar | Nothing; calls the modules |
+| 1. Ingest | Join | Receives records per country and source system, checks each one, stores the valid ones, sets aside the rest. Reads supplier emails with AI and keeps the review queue | Orders, lines, shipments, events, quarantine, emails, extractions, reviews, data freshness |
+| 2. Orders | Join | One timeline per order; derives line, shipment and order status at a given time | Nothing |
+| 3. Risk | Check | Five rules as pure functions, using the settings of the order's country. The only place that decides an order is at risk | Nothing |
+| 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template | Plans, messages |
+| Routes | Screens | JSON API for the web app; KPIs | Nothing |
 
 **Risk rules** (from Round 1)
 
 | Rule | Raised when |
 |---|---|
 | Supplier late | The supplier's confirmed date is on or after the promised date |
-| Stock not reserved | A stock line is not reserved one day before departure |
+| Stock not reserved | A stock line is not reserved a set number of hours before departure |
 | Picking not started | Picking has not started a set number of hours before departure |
 | Not dispatched | The shipment has not left by the cut-off time |
 | Delivery failed | The carrier reports a failed delivery |
 
 ---
 
+## Markets
+
+One strategic solution, not one identical implementation: the order model, rules and screens are the same everywhere; each country has its own adapter configuration and settings.
+
+| Market | Round 1 priority | What the demo shows | Data |
+|---|---|---|---|
+| Sweden | Delivery and fulfilment | The full pilot: all five rules, supplier emails, customer updates | 4 stores, 7 scenario orders, 10 normal orders |
+| Denmark | Manual processes | Order lookup answers "where is my order?" from one timeline; one failed delivery handled from the task list | 2 stores, 2 scenario orders, 6 normal orders |
+| Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list | 2 stores, 1 scenario order, 6 normal orders |
+
+Settings per market (departure time, cut-off, lead times, delivery windows) are listed in the [low-level design](lld/index.md#market-settings).
+
+---
+
+## Time
+
+Rules need to know "now": a deadline can pass without any new data arriving. The API never keeps a demo clock. Instead it reads "now" from a clock it is configured with:
+
+| Clock | "Now" is | Used for |
+|---|---|---|
+| System | The server's time | A real rollout |
+| Source | The latest time the sources have reported they are synced to (data freshness) | The demo |
+
+With the source clock, the simulator pushes every record up to a time *t*, then reports "synced to *t*". The API evaluates everything at *t*. The demo clock lives in the simulator and only moves forward, either by presets or by itself in **live mode**, which sends the prepared week bit by bit at a chosen speed. Starting over means `make reset`, which empties the database and replays from the beginning.
+
+---
+
 ## How a request is answered
 
-The core idea: **every fact records when it became known** (`at`). `make seed` runs the adapter once and writes the shared order database. Any screen is then answered by reading the facts known at the clock time and computing from them.
+Every fact records when it became known (`at`). A screen is answered by reading the facts known at "now" and computing from them.
 
 ```mermaid
 flowchart LR
-    A["Screen asks<br/>at clock time t"] --> B["Orders: facts with<br/>at <= t"]
-    B --> C["Risk: run rules<br/>on those facts"]
+    A["Screen asks"] --> B["Orders: facts with<br/>at <= now"]
+    B --> C["Risk: run rules<br/>with the country's settings"]
     C --> D["Actions: tasks from flags<br/>+ stored plans"]
     D --> E["Screen"]
 ```
 
-- Moving the clock only changes `t`. Nothing has to be replayed or synchronised.
 - Flags and tasks are computed, not stored, so they can never drift from the data.
-- The only stored user actions are email reviews, plans and messages. Reset deletes them and sets the clock to Monday morning.
-- The one step that runs when the clock moves: supplier emails that arrived are sent to the LLM once, and the result is stored.
+- Stored user actions are email reviews, plans and messages; they are stamped with "now".
+- When a supplier email is received, the AI reads it once and the result is stored.
 
 ---
 
@@ -197,16 +227,18 @@ Order 1001, the Round 1 worked example: promised Wednesday, the supplier confirm
 sequenceDiagram
     autonumber
     actor P as Presenter
-    participant APP as Application
+    participant SIM as Simulator
+    participant API as API
     actor C as Coordinator
     actor CU as Customer
 
-    P->>APP: Move clock to Monday 08:00
-    APP->>APP: Supplier confirmation (Mon 07:45) is now known
-    APP->>APP: Rule Supplier late fires on line 3
-    APP->>C: Task with reason and suggested split
-    C->>APP: Confirm plan: lines 1-2 Wednesday, line 3 Thursday
-    APP->>CU: SMS with the new plan (outbox)
+    P->>SIM: Move forward to Monday 08:00
+    SIM->>API: Purchasing: supplier confirmed line 3 for Thursday (Mon 07:45)
+    SIM->>API: Synced to Monday 08:00
+    API->>API: Rule Supplier late fires on line 3
+    API->>C: Task with reason and suggested split
+    C->>API: Confirm plan: lines 1-2 Wednesday, line 3 Thursday
+    API->>CU: SMS with the new plan (outbox)
 ```
 
 Two days to act instead of none.
@@ -215,7 +247,7 @@ Two days to act instead of none.
 
 ```mermaid
 flowchart LR
-    A["Supplier email<br/>becomes visible"] --> B["AI extracts<br/>PO, date, quantity"]
+    A["Supplier email<br/>pushed to the API"] --> B["AI extracts<br/>PO, date, quantity"]
     B --> C{"Checks pass?<br/>PO known, sender matches,<br/>date explicit, quantity matches"}
     C -- yes --> D["Prefilled:<br/>person approves"]
     C -- no --> E["Person enters<br/>or corrects fields"]
@@ -232,6 +264,24 @@ flowchart LR
 ```
 
 Nothing the AI reads reaches the rules until a person has approved it. If the AI is unavailable, every email goes to manual entry, as staff work today.
+
+### Flow 3: the simulator moves forward
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Presenter
+    participant SIM as Simulator
+    participant API as API
+
+    P->>SIM: Move forward to t
+    loop each country, each source system
+        SIM->>API: POST records with at in (previous t, t]
+        API-->>SIM: accepted, duplicates, quarantined
+    end
+    SIM->>API: POST synced to t
+    API-->>SIM: now = t
+```
 
 ---
 
@@ -251,20 +301,20 @@ erDiagram
 
 | Entity | Meaning |
 |---|---|
-| Order, order line | What was promised to whom; each line comes from a store, the central warehouse or a supplier |
+| Order, order line | What was promised to whom, in which country; each line comes from a store, the central warehouse or a supplier |
 | Shipment | The delivery: planned departure and cut-off |
 | Timeline event | One fact from one system, with the time `at` it became known |
 | Plan | The coordinator's decision for an order's task |
 | Message | The customer update created from a plan |
 | Email, extraction, review | A supplier email, what AI read from it, and the person's decision |
-| Quarantine | Source records the adapter could not map |
-
-Flags and tasks are not tables; they are computed (see [How a request is answered](#how-a-request-is-answered)).
+| Quarantine | Source records the adapter could not accept |
+| Data freshness | The latest time the sources reported they are synced to |
 
 **Principles**
 
 - **Source systems stay the truth.** The timeline only holds facts; status is computed from them.
-- **Only the adapter reads source files.** Everything after it uses the shared model.
+- **Only the ingest module reads source records.** Everything after it uses the shared model.
+- **Ingest is idempotent.** The same record sent twice is stored once.
 
 ---
 
@@ -276,7 +326,7 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 | A person validates AI output | Every extraction is approved or corrected before use |
 | Visible reasons | Review status comes from explicit checks, not from the model's own confidence |
 | No invented facts | Customer messages use only timeline facts and the confirmed plan; no AI text |
-| Works without AI | If the AI is down, staff enter dates by hand; a recorded mode returns stored answers |
+| Works without AI | Without a key or when the model does not answer, the email goes to manual entry, as staff work today |
 | Privacy | Only the supplier email text is sent to the model; no customer data |
 
 ---
@@ -285,12 +335,13 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 
 | Need | Choice | Reason |
 |---|---|---|
-| Backend | Python with FastAPI | Quick to write and read; rules and adapter are plain functions |
-| Frontend | React with TypeScript (Vite) | Standard, typed, fast to build screens |
-| Storage | SQLite through the standard library, one file | No server to install; easy to reset |
+| API | Python with FastAPI, typed schemas | Quick to write and read; rules and adapter are plain functions |
+| Simulator | Python with FastAPI and an HTTP client | Same language as the API; small control API for the demo bar |
+| Web app | React with TypeScript (Vite) | Standard, typed, fast to build screens |
+| Storage | SQLite, one file, SQL migrations | No server to install; easy to reset |
 | Tests | pytest | The seed scenarios double as expected results |
 | LLM | Gemini through the OpenAI SDK (OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
-| Repository | Monorepo: `apps/api`, `apps/web`, `migrations/` with `seed/`, one `Makefile` | One command per task: `make install`, `make seed`, `make dev`, `make check` |
+| Repository | Monorepo: `apps/api`, `apps/simulator`, `apps/web`, `migrations/` (schema only), one `Makefile` | One command per task: `make install`, `make reset`, `make dev`, `make check` |
 
 ---
 
@@ -298,16 +349,16 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 
 | Decision | Reason |
 |---|---|
-| One application with four modules, not services | Local demo with small data; the module boundaries still show the Join, Check, Act design and the country adapter |
-| Compute flags and tasks on read instead of passing events | Fewer moving parts; any clock position gives the same result; nothing can get out of sync |
-| One time `at` on every fact | Rules use only what was known at the time, which makes the demo clock possible |
-| Load the seed once with `make seed` | The adapter still checks every record and quarantines bad ones; there is no need to poll files |
-| The four systems share one simple record shape | The data flow is easy to follow and to explain; a real country adapter would translate each system's own format into the same shape |
+| The simulator is a separate server that pushes data over HTTP | The API stays the product: no demo code or state. It also shows how real connectors would feed the layer |
+| "Now" comes from a configured clock; the demo uses data freshness | Rules need time to pass without new data; the API stays free of a demo clock |
+| Time only moves forward | Matches how real data arrives; starting over is a reset and replay |
+| Denmark and Norway are connected with small data sets | Round 1 asks for a solution that scales across markets; the demo shows country differences as settings, while the pilot depth stays in Sweden |
+| One ingest contract for every country | Keeps the data flow easy to follow; a real country adapter would translate each system's own format into this contract |
+| One application with four modules, not services | Small data; the module boundaries still show Join, Check, Act |
+| Compute flags and tasks on read | Fewer moving parts; nothing can get out of sync |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
 | Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. Round 1 said "later than"; this is the stricter version |
-
-In a real rollout, the adapter would read the systems on a schedule and the modules could be split into services. That is not needed to prove the idea.
 
 ---
 
@@ -315,9 +366,10 @@ In a real rollout, the adapter would read the systems on a schedule and the modu
 
 | Risk | Response |
 |---|---|
-| Demo depends on an external AI service | Recorded mode returns stored extractions; manual entry always works |
+| Demo depends on an external AI service | Manual entry always works; API tests use a fake extractor |
 | AI extraction is unreliable | Checks and human review catch errors |
-| Simulated data looks too clean | Each source has its own format, and two records are deliberately invalid to show the adapter setting them aside |
+| Simulated data looks too clean | Two records are deliberately invalid to show the adapter setting them aside |
+| Three processes to run | `make dev` starts all of them; `make reset` starts the demo over |
 
 ---
 
@@ -327,6 +379,7 @@ Not stated in either brief.
 
 | Assumption | Reason |
 |---|---|
-| Settings for departure, cut-off, lead times and windows as in `plan.md` | Illustrative values for the rules |
+| Settings per market as in the low-level design | Illustrative values for the rules |
 | One shipment per order | Supplier items are delivered to the store first |
 | A fact becomes known at the time it is recorded in the source | A real rollout would measure the delay per source |
+| Denmark and Norway use the same ingest contract as Sweden | Their real formats are unknown; the brief does not describe them |

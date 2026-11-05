@@ -69,11 +69,6 @@ class PlanRepository:
             for row in rows
         ]
 
-    def clear(self) -> None:
-        with self.connection:
-            self.connection.execute("DELETE FROM messages")
-            self.connection.execute("DELETE FROM plans")
-
 
 def message_status(value: object) -> MessageStatus:
     return closed_value(value, get_args(MessageStatus))
