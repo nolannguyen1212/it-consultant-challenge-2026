@@ -1,3 +1,4 @@
+import threading
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -38,6 +39,7 @@ class Player:
         self.scenario = scenario
         self.sources = sources
         self.store = store
+        self.sending = threading.Lock()
 
     def position(self) -> datetime:
         return self.store.load() or DATA_START
@@ -58,6 +60,10 @@ class Player:
         raise InvalidMove("a known preset or a number of minutes is required")
 
     def advance_to(self, target: datetime) -> StepReport:
+        with self.sending:
+            return self.send_until(target)
+
+    def send_until(self, target: datetime) -> StepReport:
         position = self.position()
         if target <= position:
             raise InvalidMove("time only moves forward; run make reset to start over")

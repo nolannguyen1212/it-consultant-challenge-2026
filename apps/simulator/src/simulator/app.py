@@ -1,3 +1,5 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Self
 
@@ -7,8 +9,9 @@ from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from simulator.client import ApiUnavailable, SentBatch
-from simulator.demo_week import DEMO_END, DEMO_START
-from simulator.player import InvalidMove, Player, PresetState, StepReport
+from simulator.demo_week import DEMO_END, DEMO_START, LIVE_END
+from simulator.live import DEFAULT_SPEED, SPEEDS, Live, LiveMode, Speed
+from simulator.player import InvalidMove, PresetState, StepReport
 
 
 class Schema(BaseModel):
@@ -18,6 +21,10 @@ class Schema(BaseModel):
 class AdvanceRequest(Schema):
     preset: str | None = None
     minutes: int | None = None
+
+
+class PlayRequest(Schema):
+    speed: Speed = DEFAULT_SPEED
 
 
 class PresetSchema(Schema):
@@ -52,16 +59,27 @@ class SimulatorSchema(Schema):
     position: datetime
     demo_start: datetime
     demo_end: datetime
+    live_end: datetime
+    mode: LiveMode
+    speed: Speed
+    speeds: list[Speed]
+    last_error: str | None
     presets: list[PresetSchema]
     last_step: list[SentBatchSchema]
 
     @classmethod
-    def of(cls, player: Player, report: StepReport | None = None) -> Self:
+    def of(cls, live: Live, report: StepReport | None = None) -> Self:
+        state = live.snapshot()
         return cls(
-            position=player.position(),
+            position=live.player.position(),
             demo_start=DEMO_START,
             demo_end=DEMO_END,
-            presets=[PresetSchema.of(state) for state in player.presets()],
+            live_end=LIVE_END,
+            mode=state.mode,
+            speed=state.speed,
+            speeds=list(SPEEDS),
+            last_error=state.last_error,
+            presets=[PresetSchema.of(state) for state in live.player.presets()],
             last_step=[] if report is None else [SentBatchSchema.of(sent) for sent in report.sent],
         )
 
@@ -74,17 +92,32 @@ def error_response(_: Request, error: Exception) -> JSONResponse:
     raise error
 
 
-def create_app(player: Player) -> FastAPI:
-    app = FastAPI(title="Lookout simulator")
+def create_app(live: Live) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        yield
+        live.pause()
+
+    app = FastAPI(title="Lookout simulator", lifespan=lifespan)
     app.add_exception_handler(InvalidMove, error_response)
     app.add_exception_handler(ApiUnavailable, error_response)
 
     @app.get("/simulator")
     def get_state() -> SimulatorSchema:
-        return SimulatorSchema.of(player)
+        return SimulatorSchema.of(live)
 
     @app.post("/simulator/advance")
     def advance(request: AdvanceRequest) -> SimulatorSchema:
-        return SimulatorSchema.of(player, player.advance(request.preset, request.minutes))
+        return SimulatorSchema.of(live, live.player.advance(request.preset, request.minutes))
+
+    @app.post("/simulator/play")
+    def play(request: PlayRequest) -> SimulatorSchema:
+        live.play(request.speed)
+        return SimulatorSchema.of(live)
+
+    @app.post("/simulator/pause")
+    def pause() -> SimulatorSchema:
+        live.pause()
+        return SimulatorSchema.of(live)
 
     return app

@@ -25,6 +25,7 @@ PRESETS: Final = (
     Preset("Wednesday noon", at(18, "12:00")),
     Preset("End of week", at(20, "18:00")),
 )
+LIVE_END: Final = at(20, "18:00")
 
 
 def find_preset(name: str) -> Preset | None:
