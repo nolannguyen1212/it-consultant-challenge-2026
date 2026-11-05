@@ -290,7 +290,7 @@ Flags and tasks are not tables; they are computed (see [How a request is answere
 | Storage | SQLite through the standard library, one file | No server to install; easy to reset |
 | Tests | pytest | The seed scenarios double as expected results |
 | LLM | Gemini through the OpenAI SDK (OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
-| Repository | Monorepo: `apps/api`, `apps/web`, `migrations/` with `seed/`, one `Makefile` | One command per task: `make install`, `make db`, `make dev`, `make check` |
+| Repository | Monorepo: `apps/api`, `apps/web`, `migrations/` with `seed/`, one `Makefile` | One command per task: `make install`, `make seed`, `make dev`, `make check` |
 
 ---
 
