@@ -40,7 +40,7 @@ A flag is **active** when `clearedAt` is null.
 Each rule is a pure function:
 
 ```
-rule(order view at t, market settings, t) -> list of flags
+rule(order view at t, settings of the order's country, t) -> list of flags
 ```
 
 - The function looks at the whole history known at `t` and returns every period during which the rule was true, each as one flag.
@@ -135,7 +135,7 @@ Built from fixed templates and `params`. Dates shown as `Wed 18 Nov`, times as `
 
 | Function | Result |
 |---|---|
-| `evaluate(orderView, settings, t)` | All flags of one order, sorted by `detectedAt` |
+| `evaluate(orderView, settings)` | All flags of one order, sorted by `detectedAt` |
 | `listFlags(t, filter)` | Flags of all visible orders; filter by `storeId`, `orderId`, `ruleId`, active |
 | `rules()` | Rule ids, readable names and the settings in use |
 
@@ -147,4 +147,4 @@ Built from fixed templates and `params`. Dates shown as `Wed 18 Nov`, times as `
 - SUPPLIER_LATE with a date equal to the promised date raises a flag; one day before does not.
 - SUPPLIER_LATE with two confirmations (late, then on time) gives one flag raised and cleared.
 - Evaluating at a time past a deadline and its resolving fact gives the flag with both times.
-- Each scenario in [expected results](seed-data.md#expected-results) produces exactly the listed flags and times; background orders produce none.
+- Each scenario in [expected results](scenario.md#expected-results) produces exactly the listed flags and times; normal orders produce none; this is the simulator's end-to-end test.

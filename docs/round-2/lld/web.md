@@ -15,24 +15,23 @@ The backend serves a JSON API (FastAPI); the frontend is a React and TypeScript 
 
 ## API routes
 
-Every read uses the current clock time. JSON field names are camelCase.
+Every read uses "now" from the [clock](index.md#clock). JSON field names are camelCase. Ingest endpoints are described in [Ingest](ingest.md#ingest-endpoints); the web app does not call them.
 
 | Method | Path | Result |
 |---|---|---|
-| GET | `/api/clock` | `{ now, start, end, presets[] }` |
-| POST | `/api/clock` | Body `{ preset }` or `{ minutes }`; moves the clock |
-| POST | `/api/reset` | [Reset](index.md#reset) |
-| GET | `/api/stores` | Store list for the selector |
-| GET | `/api/tasks` | Task list; query `store_id`, `status` |
+| GET | `/api/status` | `{ now, clock }`; `now` is null before the first sync |
+| GET | `/api/markets` | Countries with their stores |
+| GET | `/api/overview` | Per store: open tasks, at-risk orders, on-time rate; latest alerts. Query `country` |
+| GET | `/api/tasks` | Task list; query `country`, `store_id`, `status` |
 | GET | `/api/tasks/{orderId}` | Task with order, flags, offered plans, prefilled plan, confirmed plans with checklist, messages |
 | POST | `/api/tasks/{orderId}/plan` | Confirms a plan; returns the task |
-| GET | `/api/orders` | Order summaries with `atRisk`; query `q` (order id or customer name), `store_id` |
+| GET | `/api/orders` | Order summaries with `atRisk`; query `q` (order id or customer name), `country`, `store_id` |
 | GET | `/api/orders/{orderId}` | Order with lines, timeline, flags, task status, messages |
 | GET | `/api/emails` | Supplier emails with extraction, checks, status and review |
 | GET | `/api/emails/{emailId}` | One email |
 | POST | `/api/emails/{emailId}/{action}` | Action `approve`, `correct` or `reject`; body `{ reviewedBy, purchaseOrderId?, deliveryDate?, quantity? }` |
 | GET | `/api/outbox` | Customer messages |
-| GET | `/api/kpis` | [KPIs](#kpis); query `store_id` |
+| GET | `/api/kpis` | [KPIs](#kpis); query `country`, `store_id` |
 | GET | `/api/quarantine` | Records the adapter set aside |
 
 Example:
@@ -49,17 +48,27 @@ POST /api/tasks/1001/plan
 
 ## Screens
 
-### Clock bar
+Top bar on every screen: product name, country selector (Sweden, Denmark, Norway), menu (Overview, Tasks, Orders, Supplier emails, Outbox, KPIs) and "now".
 
-User: presenter. Always visible at the top.
+### Overview
+
+User: management and coordinators. Home screen.
 
 | Element | Content |
 |---|---|
-| Clock | Current demo time with weekday |
-| Presets | One button per [preset](orders.md#demo-clock) |
+| Headline | Open tasks, problems caught a day early, on-time and complete, data quality, for the selected country |
+| Stores | One row per store: open tasks, at-risk orders, on-time rate, next deliveries at risk; a row opens the task list for that store |
+| Latest alerts | Newest flags with time, order, rule and reason; each opens its task |
+
+### Demo bar
+
+User: presenter. Shown only when the web app runs in demo mode, labelled "Simulator", at the bottom of the screen. It calls the [simulator control API](simulator.md#control-api), never the API.
+
+| Element | Content |
+|---|---|
+| Position | The simulator's position with weekday |
+| Presets | The next available presets; earlier ones are not offered |
 | Step | +1 hour |
-| Reset | With a confirmation inside the page |
-| Data quality | Count of quarantined records, linking to the list |
 
 ### Task list
 
@@ -67,7 +76,7 @@ User: delivery coordinator.
 
 | Element | Content |
 |---|---|
-| Store selector | All, SE-101 to SE-104 |
+| Store selector | All stores of the selected country |
 | Filter | Open (default), plan confirmed, resolved |
 | Row | Order id, customer, promised date and window, rules, first reason, time detected, status |
 
@@ -111,13 +120,13 @@ User: presenter. Messages with time, order, phone, text, status.
 
 ### KPI view
 
-User: management. The [KPIs](#kpis), a store filter, and the go / no-go panel.
+User: management. The [KPIs](#kpis) for the selected country, a comparison by store, a store filter, and the go / no-go panel.
 
 ---
 
 ## KPIs
 
-Computed on every request from the other modules at the clock time. Nothing is stored, so numbers are never stale.
+Computed on every request from the other modules at "now". Nothing is stored, so numbers are never stale.
 
 An order is **due** when its promised delivery window has ended at or before now. It is **on time and complete** when its shipment was delivered on the promised date before the window's end and every line was delivered.
 
@@ -132,7 +141,7 @@ A **problem order** is a due order that is not on time and complete, or any orde
 | Customers informed | Messages sent ÷ plans other than `keep_promise` |
 | Data quality | Records accepted ÷ records read |
 
-Each is shown as a percent with its counts. A zero denominator shows "no data". Every KPI except data quality can be filtered by store.
+Each is shown as a percent with its counts. A zero denominator shows "no data". Every KPI can be filtered by country; every KPI except data quality also by store.
 
 **Go / no-go** (Round 1 criteria to scale beyond the pilot)
 
@@ -147,13 +156,13 @@ Each is shown as met, not met, or not enough data (fewer than five problem order
 
 ## Navigation
 
-Top menu: Tasks, Orders, Supplier emails, KPIs, Outbox. Task detail links to order lookup and back; a reviewed email links to its order.
+Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs. Task detail links to order lookup and back; a reviewed email links to its order.
 
 ---
 
 ## Behaviour
 
-- After every action or clock change, the current screen reloads. No background polling.
+- After every action the current screen reloads. While the demo bar is shown, the screen also reloads after each simulator step. No other polling.
 - Times are shown in market local time with weekday (`Mon 16 Nov 07:45`).
 - All text, including customer messages, is in English.
 - Each rule has a readable name and a consistent colour; every badge also has a word.
@@ -164,7 +173,8 @@ Top menu: Tasks, Orders, Supplier emails, KPIs, Outbox. Task detail links to ord
 
 ## Tests
 
-- Demo walk-through: reset, Monday 08:00, open TASK-1001, confirm split, see checklist and message; Monday noon, approve email-001, see TASK-1006 appear; enter email-002 by hand.
+- Demo walk-through with the simulator: Monday morning, open TASK-1001, confirm split, see checklist and message; Monday noon, approve email-001, see TASK-1006 appear; enter email-002 by hand; Tuesday noon, see TASK-2002 under Denmark; Tuesday evening, see TASK-3001 under Norway.
 - `atRisk` is true exactly for orders with an active flag.
 - Each KPI on a hand-built set of orders, flags and plans; 1001 after Wednesday counts as not complete, 1004 as late, 1005 as failed.
-- Every screen renders with no data without errors.
+- Every screen renders with no data (before the first sync) without errors.
+- The overview counts tasks per store only for the selected country.

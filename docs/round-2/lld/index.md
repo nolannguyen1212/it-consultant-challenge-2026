@@ -1,28 +1,31 @@
 # Round 2: Low-Level Design
 
-Low-level design of the modules in `../hld.md`, precise enough to build them. The MVP is one Python backend and one React frontend. Each backend module is a Python package of plain functions; source data and user actions live in one SQLite file, the shared order database.
+Low-level design of `../hld.md`, precise enough to build it. The MVP has three apps: the **API** (the product; Python packages of plain functions and one SQLite file, the shared order database), the **simulator** (plays the source systems for the demo) and the **web app**.
 
 ## Reading order
 
-1. This page: conventions, shared model, settings
-2. [Seed data](seed-data.md): source formats, scenarios, expected results
-3. [Ingest](ingest.md): adapter and supplier email reader
-4. [Orders](orders.md): timeline, derived status, demo clock
-5. [Risk](risk.md): the five rules
-6. [Actions](actions.md): tasks, plans, customer messages
-7. [Web](web.md): API routes, screens, KPIs
+1. This page: conventions, shared model, market settings
+2. [Simulator](simulator.md): how the demo feeds the API
+3. [Scenario](scenario.md): the demo week per country, expected results
+4. [Ingest](ingest.md): ingest endpoints, adapter, supplier email reader
+5. [Orders](orders.md): clock, timeline, derived status
+6. [Risk](risk.md): the five rules
+7. [Actions](actions.md): tasks, plans, customer messages
+8. [Web](web.md): API routes, screens, KPIs
 
 ## Modules at a glance
 
-| Module | Depends on | Stores | Computes |
-|---|---|---|---|
-| Ingest | Seed files, LLM | Orders, lines, shipments, events, quarantine, emails, extractions, reviews | |
-| Orders | Ingest tables | Clock time | Order view and status at time `t` |
-| Risk | Orders | | Flags at time `t` |
-| Actions | Orders, Risk | Plans, messages | Tasks at time `t` |
-| Web | All | | Screens, KPIs |
+| App | Module | Depends on | Stores | Computes |
+|---|---|---|---|---|
+| Simulator | | Scenario, API | Its own position in the demo week | What to send next |
+| API | Ingest | LLM | Orders, lines, shipments, events, quarantine, emails, extractions, reviews, data freshness | |
+| API | Orders | Ingest tables | | Order view and status at "now" |
+| API | Risk | Orders | | Flags at "now" |
+| API | Actions | Orders, Risk | Plans, messages | Tasks at "now" |
+| API | Routes | All | | JSON for screens, KPIs |
+| Web | | API, simulator (demo bar only) | | Screens |
 
-Dependencies only point backwards (Web, Actions, Risk, Orders, Ingest), so there are no cycles.
+Dependencies inside the API only point backwards (Routes, Actions, Risk, Orders, Ingest), so there are no cycles. The API never calls the simulator.
 
 ## Index
 
@@ -31,7 +34,7 @@ Dependencies only point backwards (Web, Actions, Risk, Orders, Ingest), so there
 - [Shared order model](#shared-order-model)
 - [Market settings](#market-settings)
 - [API conventions](#api-conventions)
-- [Reset](#reset)
+- [Clock](#clock)
 
 ---
 
@@ -43,7 +46,7 @@ Dependencies only point backwards (Web, Actions, Risk, Orders, Ingest), so there
 | ClockTime | `HH:MM`, local to the market | `06:30` |
 | Timestamp | ISO 8601 with offset | `2026-11-16T07:45:00+01:00` |
 
-- "Now" always comes from the demo clock (see [Orders](orders.md#demo-clock)), never from system time.
+- "Now" always comes from the configured [clock](#clock).
 - Every fact carries one time, `at`: when the layer could first know it. Rules and screens use only facts with `at` at or before now.
 - For a supplier email confirmation, `at` is the time a person approved it, not the time the email arrived.
 - Every time carries an offset; timestamps are compared as instants, not as text.
@@ -56,7 +59,7 @@ Ids are deterministic, so every run of the demo gives the same ids.
 
 | Entity | Format | Example |
 |---|---|---|
-| Order | Source order number | `1001` |
+| Order | Source order number; 1xxx Sweden, 2xxx Denmark, 3xxx Norway | `1001` |
 | Order line | `<orderId>-<lineNo>` | `1001-3` |
 | Shipment | `SHP-<orderId>` | `SHP-1001` |
 | Purchase order | `PO-<orderId>-<lineNo>` | `PO-1001-3` |
@@ -64,7 +67,8 @@ Ids are deterministic, so every run of the demo gives the same ids.
 | Timeline event | `evt-` + hash of (source, target, type, `at`) | `evt-9f2c...` |
 | Flag | `<ruleId>:<target>:<detectedAt>`, target is a line id or shipment id | `SUPPLIER_LATE:1001-3:2026-11-16T07:45:00+01:00` |
 | Task | `TASK-<orderId>` | `TASK-1001` |
-| Email | File name | `email-001` |
+| Email | Mailbox id | `email-001` |
+| Store | `<country>-<number>` | `SE-101` |
 
 ---
 
@@ -72,7 +76,7 @@ Ids are deterministic, so every run of the demo gives the same ids.
 
 Used by every module after the adapter.
 
-**Order**: `orderId`, `country` (`SE`), `storeId`, `customerId`, `customerType` (`business`, `consumer`), `createdAt`, `promisedDate`, `deliveryWindow { from, to }`, `address`, `lines[]`.
+**Order**: `orderId`, `country` (`SE`, `DK`, `NO`), `storeId`, `customerId`, `customerType` (`business`, `consumer`), `createdAt`, `promisedDate`, `deliveryWindow { from, to }`, `address`, `lines[]`.
 
 **OrderLine**: `lineId`, `lineNo`, `sku`, `description`, `quantity`, `unit`, `source` (`store`, `warehouse`, `supplier`), `supplierId` and `purchaseOrderId` (supplier lines only).
 
@@ -95,29 +99,32 @@ Used by every module after the adapter.
 
 ## Market settings
 
-One settings object per market, in code.
+One settings object per market, in code. The rules read the settings of the order's country, so a difference between countries is a setting, not new code.
 
-**Sweden**
-
-| Setting | Value |
-|---|---|
-| `timeZone` | Europe/Stockholm (+01:00 in the demo week) |
-| `plannedDepartureTime` | 06:30 |
-| `dispatchCutoffTime` | 07:00 |
-| `reserveLeadHours` | 24 |
-| `pickLeadHours` | 12 |
-| `deliveryWindows` | 08:00–12:00, 12:00–16:00 |
+| Setting | Sweden (SE) | Denmark (DK) | Norway (NO) |
+|---|---|---|---|
+| Time zone | Europe/Stockholm | Europe/Copenhagen | Europe/Oslo |
+| Offset in the demo week | +01:00 | +01:00 | +01:00 |
+| `plannedDepartureTime` | 06:30 | 06:00 | 06:30 |
+| `dispatchCutoffTime` | 07:00 | 06:30 | 07:00 |
+| `reserveLeadHours` | 24 | 24 | 36 |
+| `pickLeadHours` | 12 | 12 | 12 |
+| Delivery windows | 08-12, 12-16 | 08-12, 12-16 | 08-12, 12-16 |
 
 **Stores**
 
-| Store | Name | Phone |
-|---|---|---|
-| SE-101 | Uppsala Store | 070-174 06 90 |
-| SE-102 | Vasteras Store | 070-174 06 91 |
-| SE-103 | Orebro Store | 070-174 06 92 |
-| SE-104 | Norrkoping Store | 070-174 06 93 |
+| Store | Country | Name | Phone |
+|---|---|---|---|
+| SE-101 | SE | Uppsala Store | 070-174 06 90 |
+| SE-102 | SE | Vasteras Store | 070-174 06 91 |
+| SE-103 | SE | Orebro Store | 070-174 06 92 |
+| SE-104 | SE | Norrkoping Store | 070-174 06 93 |
+| DK-201 | DK | Copenhagen Store | +45 0000 0201 |
+| DK-202 | DK | Aarhus Store | +45 0000 0202 |
+| NO-301 | NO | Oslo Store | +47 0000 0301 |
+| NO-302 | NO | Bergen Store | +47 0000 0302 |
 
-**Suppliers**
+**Suppliers** (shared by all markets)
 
 | Supplier | Name | Email address |
 |---|---|---|
@@ -125,7 +132,7 @@ One settings object per market, in code.
 | SUP-202 | Roofform Ltd | anna@roofform.example |
 | SUP-203 | Nordic Window Supply | sales@nordicwindow.example |
 
-All names, addresses and numbers are fictional. Phone numbers use the range Sweden reserves for fiction.
+All names, addresses and numbers are fictional. Swedish phone numbers use the range Sweden reserves for fiction; Danish and Norwegian numbers are deliberately invalid.
 
 ---
 
@@ -143,9 +150,13 @@ All names, addresses and numbers are fictional. Phone numbers use the range Swed
 
 ---
 
-## Reset
+## Clock
 
-1. Delete plans, messages, reviews and extractions.
-2. Set the clock to `start` (Monday 06:00).
+The API reads "now" from one clock, chosen by the setting `CLOCK`:
 
-Source data is not touched; `make seed` reloads it.
+| `CLOCK` | "Now" is | Used for |
+|---|---|---|
+| `source` (default) | The data freshness time: the latest time the sources reported they are synced to (`POST /ingest/sync`). Before the first sync nothing is visible | The demo |
+| `system` | The server's time | A real rollout |
+
+The data freshness time only moves forward; an earlier time is refused with `conflict`. The API has no reset: starting over means emptying the database (`make reset`) and replaying the sources.
