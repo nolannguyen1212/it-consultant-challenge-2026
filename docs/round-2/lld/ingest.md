@@ -172,6 +172,16 @@ An approved or corrected review joins the timeline as a `supplier_confirmed` eve
 | `dateIsExplicit` | boolean | False for "early next week" and similar |
 | `evidence` | string or null | The exact sentence the date was read from |
 
+**AI status**
+
+| Situation | AI status | Result for the email |
+|---|---|---|
+| Answer matches the schema and every date is ISO | `ok` | Checks decide `ready_to_approve` or `needs_manual_entry` |
+| No API key, network failure, timeout or an HTTP error from the provider | `unavailable` | `needs_manual_entry` |
+| Answer cut off, blocked by a content filter, not valid JSON, or a date that is not ISO | `invalid_output` | `needs_manual_entry` |
+
+The extractor receives an OpenAI SDK client, so tests pass a client whose transport is a local fake and never call the network.
+
 **Configuration**: `GEMINI_API_KEY`, `LLM_MODEL` and `LLM_BASE_URL`. Without a key, or when the model does not answer, the AI status is `unavailable`: the email goes to manual entry, as staff work today. There is no recorded or offline mode in the API; tests replace the extractor with a fake.
 
 **Expected extractions for the scenario emails**
@@ -225,7 +235,8 @@ The review time is the clock time. Approve is not offered for `needs_manual_entr
 - Each quarantine reason, with one crafted record per case.
 - Sending the same batch twice stores it once and reports duplicates.
 - An order record for a store of another country is quarantined as `unknown_store`.
-- With a fake extractor: a clear email reaches `ready_to_approve`; a vague one reaches `needs_manual_entry` with `date_present`, `date_explicit` and `date_plausible` failed.
-- No API key gives `needs_manual_entry`, and the rest of the API keeps working.
-- No customer name, phone or address is sent to the LLM.
 - `POST /ingest/sync` with an earlier time returns `409`.
+- Each email check, one case per problem: missing, vague, too early or too late date, wrong quantity, sender who is not the line's supplier, unknown PO, evidence not in the email (line breaks and spaces are ignored).
+- Review rules: approve only when every check passes; correct refuses an unknown PO, a missing date and a date before the order; a reviewed email cannot be reviewed again; a reviewer name is required.
+- The LLM extractor with a fake transport: a valid answer, a vague answer, a server error, a network failure, a cut-off answer, an answer outside the schema and a non-ISO date; only the email text is sent, with a JSON schema response format.
+- No API key: every email goes to manual entry and the rest of the API keeps working.
