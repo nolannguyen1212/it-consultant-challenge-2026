@@ -23,7 +23,7 @@ ERROR_STATUS: dict[ErrorCode, int] = {"invalid_request": 400, "not_found": 404, 
 def default_extractor(config: Config) -> Extractor:
     if not config.llm_api_key:
         return UnavailableExtractor()
-    return LlmExtractor(config.llm_api_key, config.llm_base_url, config.llm_model)
+    return LlmExtractor.connect(config.llm_api_key, config.llm_base_url, config.llm_model)
 
 
 def error_response(_: Request, error: Exception) -> JSONResponse:

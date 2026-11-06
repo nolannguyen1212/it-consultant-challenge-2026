@@ -1,6 +1,8 @@
 from fastapi.testclient import TestClient
 
-from tests.support import at, sync
+from lookout.api.app import create_app
+from lookout.shared.config import Config
+from tests.support import at, ingest_dataset, sync
 
 SPLIT_PLAN = {
     "type": "split_delivery",
@@ -81,3 +83,13 @@ def test_errors_use_one_typed_shape(client: TestClient) -> None:
     response = client.get("/api/tasks/9999")
     assert response.status_code == 404
     assert response.json() == {"error": {"code": "not_found", "message": "no task for order 9999"}}
+
+
+def test_without_an_api_key_every_email_goes_to_manual_entry(config: Config) -> None:
+    with TestClient(create_app(config)) as client:
+        ingest_dataset(client)
+        sync(client, at(16, "12:00"))
+        emails = client.get("/api/emails").json()
+        assert {email["status"] for email in emails} == {"needs_manual_entry"}
+        assert {email["aiStatus"] for email in emails} == {"unavailable"}
+        assert client.get("/api/orders/1001").status_code == 200

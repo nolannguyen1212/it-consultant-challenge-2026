@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from datetime import date
-from typing import Final, Literal, Protocol
+from typing import Final, Literal, Protocol, Self
 
 import openai
 from pydantic import BaseModel
@@ -80,25 +80,33 @@ class ExtractionOutput(BaseModel):
     evidence: str | None
 
 
+def prompt_for(email: SupplierEmail) -> str:
+    return f"Received: {email.received_at.isoformat()}\nSubject: {email.subject}\n\n{email.body}"
+
+
 class LlmExtractor:
-    def __init__(self, api_key: str, base_url: str, model: str) -> None:
-        self.client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=LLM_TIMEOUT_SECONDS, max_retries=1)
+    def __init__(self, client: openai.OpenAI, model: str) -> None:
+        self.client = client
         self.model = model
 
+    @classmethod
+    def connect(cls, api_key: str, base_url: str, model: str) -> Self:
+        client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=LLM_TIMEOUT_SECONDS, max_retries=1)
+        return cls(client, model)
+
     def __call__(self, email: SupplierEmail) -> ExtractorResult:
-        prompt = f"Received: {email.received_at.isoformat()}\nSubject: {email.subject}\n\n{email.body}"
         try:
             completion = self.client.chat.completions.parse(
                 model=self.model,
                 messages=[
                     {"role": "system", "content": EXTRACTION_INSTRUCTION},
-                    {"role": "user", "content": prompt},
+                    {"role": "user", "content": prompt_for(email)},
                 ],
                 response_format=ExtractionOutput,
             )
         except openai.APIError:
             return ExtractorResult("unavailable", EMPTY_FIELDS)
-        except ValueError:
+        except (openai.OpenAIError, ValueError):
             return ExtractorResult("invalid_output", EMPTY_FIELDS)
         parsed = completion.choices[0].message.parsed if completion.choices else None
         if parsed is None:
