@@ -158,8 +158,10 @@ export class Director {
     await this.page.waitForTimeout(SETTLE_MILLISECONDS)
   }
 
+  // A menu item may carry a count after its label, such as the emails waiting for a person.
   async navigate(label: string): Promise<void> {
-    await this.click(this.page.getByRole('navigation').getByRole('link', { name: label, exact: true }))
+    const name = new RegExp(`^${label}(?: [0-9]+)?$`)
+    await this.click(this.page.getByRole('navigation').getByRole('link', { name }))
   }
 
   async advance(preset: string, expectedPosition: string): Promise<void> {
