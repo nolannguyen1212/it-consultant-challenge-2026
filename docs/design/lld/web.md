@@ -147,9 +147,10 @@ A **problem order** is a due order that is not on time and complete, or any orde
 |---|---|
 | On-time and complete rate | on time and complete ÷ due |
 | Problems caught a day early | problem orders whose first flag was detected at least 24 hours before departure ÷ problem orders |
+| Not caught a day early, and why | The other problem orders, counted by the rule of their first flag (or "no alert"), each with the reason it could not come a day earlier: picking is checked 12 h before departure; a missed dispatch or a failed delivery happens on the day |
 | Flags by rule | Count per rule, active and cleared |
 | Tasks by status | Count per status |
-| Customers informed | Messages sent ÷ plans other than `keep_promise` |
+| Affected customers informed | Affected orders whose customer was sent at least one message ÷ affected orders. An order is affected when a confirmed plan changed its promise (any plan but `keep_promise`) or it is due and not on time and complete. A customer whose delivery failed and who was never told keeps it below 100% |
 | Data quality | Records accepted ÷ records read |
 
 Each is shown as a percent with its counts. A zero denominator shows "no data". Every KPI can be filtered by country; every KPI except data quality also by store.
@@ -163,11 +164,14 @@ Each is shown as a percent with its counts. A zero denominator shows "no data". 
 
 Each is shown as met, not met, or not enough data (fewer than five problem orders).
 
+The denominator is every problem order, as in the solution: the 60% target is the share of problems expected to start before dispatch, so a layer that catches every one of those reaches it. A week whose problems mostly start on the delivery day, or at picking, stays below 60%; the "why" table shows that instead of changing the formula.
+
 ---
 
 ## Navigation
 
 Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs, Data quality, Architecture. Task detail links to order lookup and back; a reviewed email links to its order.
+"Supplier emails" shows how many emails wait for a person (ready to approve or needing manual entry). A task comes only from a flag, and an email changes nothing until a person reviews it, so this count is what asks someone to act on an email such as "we expect to ship early next week".
 
 ---
 

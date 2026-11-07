@@ -553,6 +553,8 @@ export interface components {
             storeId: string | null;
             onTimeComplete: components["schemas"]["RatioSchema"];
             caughtDayEarly: components["schemas"]["RatioSchema"];
+            /** Notcaughtearly */
+            notCaughtEarly: components["schemas"]["NotCaughtEarlySchema"][];
             /** Flagsbyrule */
             flagsByRule: components["schemas"]["RuleCountSchema"][];
             tasksByStatus: components["schemas"]["TasksByStatusSchema"];
@@ -626,6 +628,15 @@ export interface components {
              * Format: date-time
              */
             createdAt: string;
+        };
+        /** NotCaughtEarlySchema */
+        NotCaughtEarlySchema: {
+            /** Ruleid */
+            ruleId: ("SUPPLIER_LATE" | "STOCK_NOT_RESERVED" | "PICK_NOT_STARTED" | "NOT_DISPATCHED" | "DELIVERY_FAILED") | null;
+            /** Name */
+            name: string;
+            /** Orders */
+            orders: number;
         };
         /** OrderDetailSchema */
         OrderDetailSchema: {

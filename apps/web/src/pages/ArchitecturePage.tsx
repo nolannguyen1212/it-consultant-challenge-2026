@@ -40,7 +40,7 @@ export function ArchitecturePage() {
           <div className="arch-box">Customer-facing staff</div>
           <div className="arch-box">Management</div>
           <h2>Outside services</h2>
-          <div className="arch-box outside-box">Gemini: reads email text only</div>
+          <div className="arch-box outside-box">Claude: reads email text only</div>
           <div className="arch-box outside-box">SMS gateway (outbox in the demo)</div>
         </div>
       </div>

@@ -5,8 +5,8 @@ from typing import Final
 
 from lookout.shared.clock import ClockMode
 
-GEMINI_OPENAI_BASE_URL: Final = "https://generativelanguage.googleapis.com/v1beta/openai/"
-DEFAULT_LLM_MODEL: Final = "gemini-2.5-flash"
+ANTHROPIC_OPENAI_BASE_URL: Final = "https://api.anthropic.com/v1/"
+DEFAULT_LLM_MODEL: Final = "claude-haiku-5-5"
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[5]
 
 
@@ -25,7 +25,7 @@ def load_config() -> Config:
         database_path=Path(os.environ.get("DATABASE_PATH", REPOSITORY_ROOT / "data" / "lookout.db")),
         migrations_dir=Path(os.environ.get("MIGRATIONS_DIR", REPOSITORY_ROOT / "migrations")),
         clock="system" if os.environ.get("CLOCK") == "system" else "source",
-        llm_api_key=os.environ.get("GEMINI_API_KEY", ""),
-        llm_base_url=os.environ.get("LLM_BASE_URL", GEMINI_OPENAI_BASE_URL),
+        llm_api_key=os.environ.get("LLM_API_KEY", ""),
+        llm_base_url=os.environ.get("LLM_BASE_URL", ANTHROPIC_OPENAI_BASE_URL),
         llm_model=os.environ.get("LLM_MODEL", DEFAULT_LLM_MODEL),
     )

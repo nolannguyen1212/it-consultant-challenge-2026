@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import type { Director } from './director.ts'
 
 const CARD_MILLISECONDS = 4000
-const CHANGES_MILLISECONDS = 10000
+const CHANGES_MILLISECONDS = 20000
 
 type EmailStatus = { readonly emailId: string; readonly status: string; readonly aiStatus: string }
 const EXPECTED_EMAILS: Readonly<Record<string, string>> = {
@@ -16,21 +16,45 @@ async function expectEmailsReadByAi(page: Page): Promise<void> {
     const email = emails.find((candidate) => candidate.emailId === emailId)
     if (email === undefined || email.aiStatus !== 'ok' || email.status !== expected) {
       throw new Error(
-        `Gemini did not read ${emailId} as the captions describe (status ${email?.status ?? 'missing'}, ` +
-          `AI ${email?.aiStatus ?? 'missing'}). Check GEMINI_API_KEY and LLM_MODEL in .env, then run make video again.`,
+        `Claude did not read ${emailId} as the captions describe (status ${email?.status ?? 'missing'}, ` +
+          `AI ${email?.aiStatus ?? 'missing'}). Check LLM_API_KEY and LLM_MODEL in .env, then run make video again.`,
       )
     }
   }
 }
 
+async function expectTask(page: Page, orderId: string): Promise<void> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    if ((await page.request.get(`/api/tasks/${orderId}`)).ok()) {
+      return
+    }
+    await page.waitForTimeout(250)
+  }
+  throw new Error(`No task for order ${orderId}: the date entered for its email did not reach the rules`)
+}
+
+async function ratioOn(page: Page, testId: string): Promise<[string, string]> {
+  const match = /(\d+) of (\d+)/.exec(await page.getByTestId(testId).innerText())
+  return [match?.[1] ?? '0', match?.[2] ?? '0']
+}
+
 async function caughtEarlyCaption(page: Page): Promise<string> {
-  const text = await page.getByTestId('kpi-caught-early').innerText()
-  const match = /(\d+) of (\d+)/.exec(text)
-  return `${match?.[1] ?? 0} of ${match?.[2] ?? 0} problems caught a day early. The target is 60%.`
+  const [caught, problems] = await ratioOn(page, 'kpi-caught-early')
+  return `${caught} of ${problems} problems were caught a day early. The target is 60%.`
+}
+
+async function informedCaption(page: Page): Promise<string> {
+  const [told, affected] = await ratioOn(page, 'kpi-informed')
+  return `${told} of ${affected} affected customers were told. Each confirmed plan sends a text, so this grows as staff work the tasks.`
 }
 
 async function problem(director: Director): Promise<void> {
-  await director.card('Lookout', ['Catching problem deliveries before the truck leaves'], CARD_MILLISECONDS)
+  await director.card(
+    'Lookout',
+    ['Catching problem deliveries before the truck leaves'],
+    CARD_MILLISECONDS,
+    'Lookout. Catching problem deliveries before the truck leaves.',
+  )
   director.chapter('The problem')
   await director.say('Order, stock, purchasing and transport data sit in separate systems.')
   await director.say('So late deliveries are found when the truck arrives.')
@@ -61,7 +85,7 @@ async function dataComingIn(director: Director, page: Page): Promise<void> {
 async function order1001(director: Director, page: Page): Promise<void> {
   director.chapter('Order 1001')
   await director.highlight(page.getByTestId('alert-1001'))
-  await director.say('The supplier confirms the mixer for Thursday. It was promised for Wednesday.')
+  await director.say('The supplier confirms the mixer for Wednesday, after the truck leaves.')
   await director.click(page.getByTestId('alert-1001').getByRole('link'))
   await director.highlight(page.getByTestId('flag-SUPPLIER_LATE'))
   await director.say('The coordinator sees why, with a suggested fix.')
@@ -92,7 +116,7 @@ async function supplierEmails(director: Director, page: Page): Promise<void> {
   director.chapter('Supplier emails and AI')
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1006-1/ }))
   const roofTiles = page.getByTestId('email-email-001')
-  await director.say('Gemini reads each supplier email.')
+  await director.say('Claude reads each supplier email.')
   await director.highlight(roofTiles.getByTestId('evidence'))
   await director.pause(2500)
   await director.highlight(roofTiles.getByTestId('checks'))
@@ -102,13 +126,20 @@ async function supplierEmails(director: Director, page: Page): Promise<void> {
   await director.navigate('Tasks')
   await director.highlight(page.getByTestId('task-1006'))
   await director.say('Order 1006 is now flagged.')
+  await director.highlight(page.getByTestId('emails-waiting'))
+  await director.say('One email still waits for a person.')
   await director.navigate('Supplier emails')
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1007-1/ }))
   const windows = page.getByTestId('email-email-002')
   await director.highlight(windows.getByTestId('checks'))
-  await director.say('No clear date here, so nothing is flagged.')
-  await director.type(windows.getByLabel('Delivery date'), '11192026')
+  await director.say('"Early next week" is not a date, so the AI does not guess one.')
+  await director.say('The coordinator asks the supplier and enters Tuesday the 24th.')
+  await director.pickDate(windows.getByLabel('Delivery date'), '2026-11-24')
   await director.click(windows.getByTestId('save-approve'))
+  await expectTask(page, '1007')
+  await director.navigate('Tasks')
+  await director.highlight(page.getByTestId('task-1007'))
+  await director.say('Order 1007 is flagged on Monday, four days before its Friday delivery.')
   await director.clearHighlight()
 }
 
@@ -147,8 +178,12 @@ async function results(director: Director, page: Page): Promise<void> {
   await director.advance('End of week', 'Fri 20 Nov 18:00')
   await director.navigate('KPIs')
   director.chapter('Results')
-  await director.highlight(page.getByTestId('go-no-go'))
+  await director.highlight(page.getByTestId('kpi-caught-early'))
   await director.say(await caughtEarlyCaption(page))
+  await director.highlight(page.getByTestId('not-caught-early'))
+  await director.say('This table shows why the rest could not be seen a day ahead.')
+  await director.highlight(page.getByTestId('kpi-informed'))
+  await director.say(await informedCaption(page))
   await director.highlight(page.getByTestId('store-comparison'))
   await director.say('Stores compared side by side.')
   await director.clearHighlight()
@@ -159,14 +194,17 @@ async function changes(director: Director): Promise<void> {
   await director.card(
     'What changed from the proposal',
     [
-      'AI email reading added, with human approval',
-      'Denmark and Norway connected, with local settings',
-      'A simulator instead of real systems',
-      'Customer texts in a simulated outbox',
+      'AI reads supplier emails, and a person approves: the brief asks for AI with human checks',
+      'Denmark and Norway run with their own settings: one solution for every market',
+      'A simulator plays the source systems: the brief gives no systems or data',
+      'Customer texts go to a simulated outbox: no real messages from an MVP',
+      'A late supplier line is planned for the next truck: trucks leave in the morning',
+      'KPIs show why a problem was missed and who was not told: so the pilot is judged honestly',
     ],
     CHANGES_MILLISECONDS,
+    'Six things changed from the Round 1 proposal. Each line says why.',
   )
-  await director.card('Join. Check. Act.', [], CARD_MILLISECONDS)
+  await director.card('Join. Check. Act.', [], CARD_MILLISECONDS, 'Join. Check. Act.')
 }
 
 export async function tellStory(director: Director, page: Page): Promise<void> {

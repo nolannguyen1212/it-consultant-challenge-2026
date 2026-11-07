@@ -83,7 +83,7 @@ What `getOrder(orderId, t)` returns, and what the rules receive.
     { "lineId": "1001-3", "source": "supplier", "status": "confirmed", "ready": false, "supplierDate": "2026-11-19" }
   ],
   "events": [
-    { "type": "supplier_confirmed", "lineId": "1001-3", "at": "2026-11-16T07:45:00+01:00", "source": "purchasing", "confirmedDate": "2026-11-19" }
+    { "type": "supplier_confirmed", "lineId": "1001-3", "at": "2026-11-16T07:45:00+01:00", "source": "purchasing", "confirmedDate": "2026-11-18" }
   ],
   "status": "in_progress",
   "asOf": "2026-11-16T08:00:00+01:00"

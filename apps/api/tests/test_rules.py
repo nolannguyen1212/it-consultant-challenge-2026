@@ -1,7 +1,8 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi.testclient import TestClient
 
+from lookout.shared.market import next_delivery_day
 from tests.support import at, sync
 
 
@@ -18,9 +19,20 @@ def test_supplier_late_appears_once_the_confirmation_is_known(loaded: TestClient
     [flag] = flags(loaded, "1001", at(16, "08:00"))
     assert flag["ruleId"] == "SUPPLIER_LATE"
     assert flag["reason"] == (
-        "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Thu 19 Nov; promised Wed 18 Nov"
+        "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Wed 18 Nov, too late for the 06:30 truck "
+        "that day; promised Wed 18 Nov"
     )
-    assert str(flag["suggestedFix"]).startswith("Split: deliver lines 1, 2 on Wed 18 Nov and line 3 on Thu 19 Nov")
+    # The mixer reaches the store on Wednesday after the truck has left, so the split sends it on Thursday.
+    assert flag["suggestedFix"] == (
+        "Split: deliver lines 1, 2 on Wed 18 Nov and line 3 on Thu 19 Nov, or move the whole delivery to Thu 19 Nov"
+    )
+    assert loaded.get("/api/tasks/1001").json()["prefill"]["newDate"] == "2026-11-19"
+
+
+def test_the_next_delivery_day_is_the_first_weekday_after_the_supplier_date() -> None:
+    assert next_delivery_day(date(2026, 11, 18)) == date(2026, 11, 19)
+    assert next_delivery_day(date(2026, 11, 20)) == date(2026, 11, 23)
+    assert next_delivery_day(date(2026, 11, 21)) == date(2026, 11, 23)
 
 
 def test_stock_not_reserved_is_raised_at_the_deadline_and_cleared_when_reserved(loaded: TestClient) -> None:

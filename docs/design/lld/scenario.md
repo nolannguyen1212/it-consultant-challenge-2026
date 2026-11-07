@@ -24,7 +24,7 @@ All times local (+01:00). Mon 16 to Fri 20 November is the demo week; orders are
 | Time | What happens | Order |
 |---|---|---|
 | Mon 06:00 | Everything known before the demo has been sent; no problems yet | |
-| Mon 07:45 | SE: supplier confirms the concrete mixer for Thursday; delivery promised Wednesday | 1001 |
+| Mon 07:45 | SE: supplier confirms the concrete mixer for Wednesday, the delivery day itself; it reaches the store at 10:00, after the 06:30 truck | 1001 |
 | Mon 09:00 | SE: two invalid records arrive and are set aside | |
 | Mon 09:10 and 10:30 | SE: two supplier emails arrive; AI reads them | 1006, 1007 |
 | Mon 11:20 | SE: carrier reports a failed delivery | 1005 |
@@ -45,13 +45,13 @@ The full pilot: one order per rule, plus two for supplier emails.
 
 | Order | Store | Customer | Promised | Lines | What happens |
 |---|---|---|---|---|---|
-| 1001 | SE-101 | Berglund Groundworks Ltd | Wed 18, 08-12 | Cement (store), rebar (warehouse), concrete mixer (supplier SUP-201) | Supplier confirms the mixer for Thu 19 on Mon 07:45. **Supplier late** |
+| 1001 | SE-101 | Berglund Groundworks Ltd | Wed 18, 08-12 | Cement (store), rebar (warehouse), concrete mixer (supplier SUP-201) | Supplier confirms the mixer for Wed 18 on Mon 07:45; it reaches the store Wed 10:00, after the truck. **Supplier late**; the split sends it Thu 19 |
 | 1002 | SE-102 | Karin Holm | Wed 18, 12-16 | Mineral wool (warehouse), wood screws (store) | Mineral wool reserved only on Tue 10:05. **Stock not reserved** from Tue 06:30 to 10:05 |
 | 1003 | SE-103 | Dahl Carpentry Ltd | Tue 17, 08-12 | Plasterboard, timber studs (store) | Picking starts Mon 20:10. **Picking not started** from Mon 18:30 to 20:10 |
 | 1004 | SE-104 | Strand Contractors Ltd | Tue 17, 08-12 | OSB board (warehouse) | Dispatched Tue 09:30. **Not dispatched** from Tue 07:00 to 09:30 |
 | 1005 | SE-101 | Per Lund | Mon 16, 08-12 | Decking boards (warehouse) | Delivery fails Mon 11:20: nobody on site. **Delivery failed** |
 | 1006 | SE-102 | Oak Property Services Ltd | Thu 19, 08-12 | Roof tiles (supplier SUP-202), timber studs (store) | No confirmation in purchasing; email-001 says Fri 20. **Supplier late** once a person approves |
-| 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 gives no date. Goes to **manual entry**; no flag |
+| 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 says the windows ship early next week but gives no date, so it goes to **manual entry** and waits in the menu. The windows reach the store Tue 24, so Friday's truck leaves without them: **Not dispatched** Fri 07:00. If a person asks the supplier and enters Tue 24 on Monday, **Supplier late** is raised then instead, four days ahead |
 
 ---
 
@@ -142,7 +142,7 @@ Store, promised date (Mon 16 to Fri 20), window, 1 to 3 products and customer ar
 | 1004 | NOT_DISPATCHED | SHP-1004 | Tue 17 07:00 | Tue 17 09:30 |
 | 1005 | DELIVERY_FAILED | SHP-1005 | Mon 16 11:20 | never |
 | 1006 | SUPPLIER_LATE | 1006-1 | when email-001 is approved | never |
-| 1007 | none; email-002 needs manual entry | | | |
+| 1007 | NOT_DISPATCHED (SUPPLIER_LATE first if a date is entered for email-002) | SHP-1007 | Fri 20 07:00 | never |
 | 2001 | none | | | |
 | 2002 | DELIVERY_FAILED | SHP-2002 | Tue 17 10:40 | never |
 | 3001 | STOCK_NOT_RESERVED | 3001-1 | Tue 17 18:30 | Tue 17 22:00 |

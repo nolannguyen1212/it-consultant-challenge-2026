@@ -180,7 +180,7 @@ One strategic solution, not one identical implementation: the order model, rules
 |---|---|---|---|
 | Sweden | Delivery and fulfilment | The full pilot: all five rules, supplier emails, customer updates | 4 stores, 7 scenario orders, 10 normal orders |
 | Denmark | Manual processes | Order lookup answers "where is my order?" from one timeline; one failed delivery handled from the task list | 2 stores, 2 scenario orders, 6 normal orders |
-| Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list | 2 stores, 1 scenario order, 6 normal orders |
+| Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list, under Norway's own setting: stock is reserved 36 hours before departure, not 24 | 2 stores, 1 scenario order, 6 normal orders |
 
 Settings per market (departure time, cut-off, lead times, delivery windows) are listed in the [low-level design](lld/index.md#market-settings).
 
@@ -221,7 +221,7 @@ flowchart LR
 
 ### Flow 1: a problem is caught and handled
 
-Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Thursday.
+Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Wednesday itself, so it reaches the store after the truck has left and can go on Thursday.
 
 ```mermaid
 sequenceDiagram
@@ -233,7 +233,7 @@ sequenceDiagram
     actor CU as Customer
 
     P->>SIM: Move forward to Monday 08:00
-    SIM->>API: Purchasing: supplier confirmed line 3 for Thursday (Mon 07:45)
+    SIM->>API: Purchasing: supplier confirmed line 3 for Wednesday (Mon 07:45)
     SIM->>API: Synced to Monday 08:00
     API->>API: Rule Supplier late fires on line 3
     API->>C: Task with reason and suggested split
@@ -340,7 +340,7 @@ erDiagram
 | Web app | React with TypeScript (Vite) | Standard, typed, fast to build screens |
 | Storage | SQLite, one file, SQL migrations | No server to install; easy to reset |
 | Tests | pytest | The seed scenarios double as expected results |
-| LLM | Gemini through the OpenAI SDK (OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
+| LLM | Claude (Anthropic) through the OpenAI SDK (Anthropic's OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
 | Repository | Monorepo: `apps/api`, `apps/simulator`, `apps/web`, `migrations/` (schema only), one `Makefile` | One command per task: `make up`, `make reset`, `make check`, `make video` |
 | Runtime | Docker Compose: one image per app, plus a recorder image (Playwright and ffmpeg) for the demo video | Nothing to install on the machine but Docker; lint, type check and tests also run in Docker |
 
@@ -359,7 +359,7 @@ erDiagram
 | Compute flags and tasks on read | Fewer moving parts; nothing can get out of sync |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
-| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. The solution said "later than"; this is the stricter version |
+| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. The solution said "later than"; this is the stricter version. For the same reason the suggested fix plans the line for the first weekday after the supplier date, not the supplier date itself |
 
 ---
 
@@ -370,7 +370,7 @@ erDiagram
 | Demo depends on an external AI service | Manual entry always works; API tests use a fake extractor |
 | AI extraction is unreliable | Checks and human review catch errors |
 | Simulated data looks too clean | Two records are deliberately invalid to show the adapter setting them aside |
-| Three processes to run | `make dev` starts all of them; `make reset` starts the demo over |
+| Three processes to run | `make up` starts all of them in Docker; `make reset` starts the demo over |
 
 ---
 

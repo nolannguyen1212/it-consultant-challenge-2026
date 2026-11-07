@@ -16,7 +16,7 @@ def sweden_orders() -> list[OrderSpec]:
             (
                 Line(1, "10001", 50, picking(at(13, "10:20"), at(16, "06:50"), at(16, "07:10"), at(16, "07:25"))),
                 Line(2, "10002", 20, picking(at(13, "14:00"), at(17, "13:00"), at(17, "13:40"), at(17, "14:00"))),
-                Line(3, "10003", 1, supplied(at(13, "10:30"), at(19, "10:00")), ((at(16, "07:45"), nov(19)),)),
+                Line(3, "10003", 1, supplied(at(13, "10:30"), at(18, "10:00")), ((at(16, "07:45"), nov(18)),)),
             ),
             "Nordfrakt",
             delivered(at(13, "10:40"), at(18, "06:40"), at(18, "09:15")),
@@ -105,8 +105,9 @@ def sweden_orders() -> list[OrderSpec]:
             nov(20),
             "12-16",
             "17 Sample Street, Orebro",
-            (Line(1, "10009", 4, supplied(at(14, "12:15"), at(19, "15:00"))),),
+            # As email-002 says, the windows ship next week: they miss Friday's truck, which leaves without them.
+            (Line(1, "10009", 4, supplied(at(14, "12:15"), at(24, "10:00"))),),
             "Nordfrakt",
-            delivered(at(14, "12:20"), at(20, "06:45"), at(20, "13:30")),
+            (("shipment_booked", at(14, "12:20")),),
         ),
     ]

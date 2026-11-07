@@ -22,7 +22,7 @@ Names and limits follow the brief.
 
 | Deliverable | File | Status |
 |---|---|---|
-| MVP video | `deliverables/MVP.mp4`, with `MVP.srt` and `MVP transcript.md` | Recorded with `make video` |
+| MVP video | `deliverables/MVP.mp4`, with `MVP.srt` and `MVP transcript.md` | Recorded with `make video` (narrated, caption-free cut), edited in FilmCraft with `deliverables/sources/video/edit.py`; see [Demo video](plan.md#demo-video) |
 | User Journey | `deliverables/User Journey.pdf`, from `deliverables/sources/user-journey.html` | Rendered with `make pdf` |
 | System Context Diagram | `deliverables/System Context Diagram.pdf`, from `deliverables/sources/system-context.html` | Rendered with `make pdf` |
 | AI Journal | `deliverables/AI Journal.pdf`, the organiser template `deliverables/sources/journal/template.docx` filled in by `journal/fill.py` | Rendered with `make pdf` |

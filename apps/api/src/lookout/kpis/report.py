@@ -37,6 +37,15 @@ class RuleCount:
 
 
 @dataclass(frozen=True)
+class NotCaughtEarly:
+    """Problem orders not caught a day early, by the rule that saw them first (None: no rule saw them)."""
+
+    rule_id: RuleId | None
+    name: str
+    orders: int
+
+
+@dataclass(frozen=True)
 class GoNoGo:
     criterion: str
     threshold: float
@@ -49,6 +58,7 @@ class Kpis:
     store_id: str | None
     on_time_complete: Ratio
     caught_day_early: Ratio
+    not_caught_early: tuple[NotCaughtEarly, ...]
     flags_by_rule: tuple[RuleCount, ...]
     tasks_by_status: Mapping[TaskStatus, int]
     customers_informed: Ratio
@@ -79,6 +89,27 @@ def caught_early(view: OrderView, flags: Sequence[Flag]) -> bool:
     return first_detected <= view.shipment.shipment.planned_departure - timedelta(hours=CAUGHT_EARLY_HOURS)
 
 
+def first_rule(flags: Sequence[Flag]) -> RuleId | None:
+    first = min(flags, key=lambda flag: (flag.detected_at, flag.flag_id), default=None)
+    return None if first is None else first.rule_id
+
+
+def not_caught_early(
+    problems: Sequence[OrderView], flags_by_order: Mapping[str, Sequence[Flag]]
+) -> tuple[NotCaughtEarly, ...]:
+    missed = Counter(
+        first_rule(flags)
+        for view in problems
+        if not caught_early(view, flags := flags_by_order.get(view.order.order_id, []))
+    )
+    rules: list[RuleId | None] = [*RULE_NAMES, None]
+    return tuple(
+        NotCaughtEarly(rule_id, "No alert" if rule_id is None else RULE_NAMES[rule_id], missed[rule_id])
+        for rule_id in rules
+        if missed[rule_id]
+    )
+
+
 def compute_kpis(
     now: datetime,
     views: Sequence[OrderView],
@@ -98,15 +129,16 @@ def compute_kpis(
         if flags_by_order.get(view.order.order_id) or (is_due(view) and not is_on_time_and_complete(view))
     ]
     flags = [flag for order_id in selected_ids for flag in flags_by_order.get(order_id, [])]
-    informable = [
-        plan
-        for plan in plans
-        if plan.order_id in selected_ids and plan.confirmed_at <= now and not isinstance(plan.content, KeepPromise)
-    ]
-    sent = [
-        message
-        for message in messages
-        if message.order_id in selected_ids and message.status == "sent" and message.created_at <= now
+    # A customer must be told when their promise changed (a confirmed plan other than keeping it) or was broken
+    # (due, and not delivered on time and complete). Told means at least one message sent to them.
+    changed = {
+        plan.order_id for plan in plans if plan.confirmed_at <= now and not isinstance(plan.content, KeepPromise)
+    }
+    told = {message.order_id for message in messages if message.status == "sent" and message.created_at <= now}
+    affected = [
+        view.order.order_id
+        for view in selected
+        if view.order.order_id in changed or (is_due(view) and not is_on_time_and_complete(view))
     ]
     known_records = [record for record in records if record.at <= now]
     caught = Ratio(
@@ -119,6 +151,7 @@ def compute_kpis(
         store_id=store_id,
         on_time_complete=Ratio(sum(map(is_on_time_and_complete, due)), len(due)),
         caught_day_early=caught,
+        not_caught_early=not_caught_early(problems, flags_by_order),
         flags_by_rule=tuple(
             RuleCount(
                 rule_id,
@@ -129,7 +162,7 @@ def compute_kpis(
             for rule_id, name in RULE_NAMES.items()
         ),
         tasks_by_status={status: task_counts.get(status, 0) for status in ("open", "plan_confirmed", "resolved")},
-        customers_informed=Ratio(len(sent), len(informable)),
+        customers_informed=Ratio(sum(order_id in told for order_id in affected), len(affected)),
         data_quality=data_quality,
         go_no_go=(
             go_no_go(

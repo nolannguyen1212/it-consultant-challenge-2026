@@ -32,7 +32,7 @@ def extractor_with(handler: Handler, max_retries: int = 0) -> LlmExtractor:
         max_retries=max_retries,
         http_client=httpx2.Client(transport=httpx2.MockTransport(handler)),
     )
-    return LlmExtractor(client, "gemini-test")
+    return LlmExtractor(client, "claude-test")
 
 
 def completion(content: str, finish_reason: str = "stop") -> httpx2.Response:
@@ -41,7 +41,7 @@ def completion(content: str, finish_reason: str = "stop") -> httpx2.Response:
         "id": "chatcmpl-test",
         "object": "chat.completion",
         "created": 0,
-        "model": "gemini-test",
+        "model": "claude-test",
         "choices": [choice],
     }
     return httpx2.Response(200, json=body)
@@ -72,7 +72,7 @@ def test_only_the_email_is_sent_with_a_structured_output_schema() -> None:
     extractor_with(handler)(EMAIL)
     [body] = bodies
     assert isinstance(body, dict)
-    assert body["model"] == "gemini-test"
+    assert body["model"] == "claude-test"
     assert body["messages"] == [
         {"role": "system", "content": EXTRACTION_INSTRUCTION},
         {"role": "user", "content": prompt_for(EMAIL)},
@@ -112,6 +112,13 @@ def test_an_answer_that_is_not_the_schema_is_invalid_output() -> None:
 def test_a_date_that_is_not_iso_is_invalid_output() -> None:
     result = extractor_with(answering(json.dumps({**ANSWER, "deliveryDate": "Friday 20 November"})))(EMAIL)
     assert result.ai_status == "invalid_output"
+
+
+def test_a_vague_phrase_in_the_date_of_a_vague_answer_means_no_date() -> None:
+    vague = {**ANSWER, "deliveryDate": "early next week", "dateIsExplicit": False, "evidence": "early next week"}
+    result = extractor_with(answering(json.dumps(vague)))(EMAIL)
+    assert (result.ai_status, result.fields.delivery_date, result.fields.date_is_explicit) == ("ok", None, False)
+    assert result.fields.purchase_order_id == "PO-1006-1"
 
 
 def test_a_busy_model_is_retried_before_giving_up() -> None:

@@ -55,12 +55,12 @@ def offered_plan_types(task: Task) -> list[PlanType]:
 
 def prefill(task: Task) -> PlanContent | None:
     late = next((flag for flag in task.active_flags if flag.rule_id == "SUPPLIER_LATE"), None)
-    if late is None or late.confirmed_date is None:
+    if late is None or late.suggested_date is None:
         return None
     others = tuple(line.line.line_id for line in task.view.lines if line.line.line_id != late.target_id)
     if not others:
-        return Reschedule(late.confirmed_date, task.view.order.window)
-    return SplitDelivery(others, (late.target_id,), late.confirmed_date, task.view.order.window)
+        return Reschedule(late.suggested_date, task.view.order.window)
+    return SplitDelivery(others, (late.target_id,), late.suggested_date, task.view.order.window)
 
 
 def validate_plan(

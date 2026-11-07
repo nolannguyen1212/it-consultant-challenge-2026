@@ -109,8 +109,8 @@ WAREHOUSE: Mapping[str, list[Record]] = {
 PURCHASING: Mapping[str, list[Record]] = {
     "SE": [
         event("1001", "po_placed", iso(13, "10:30"), 3),
-        event("1001", "supplier_confirmed", iso(16, "07:45"), 3, confirmed_date="2026-11-19"),
-        event("1001", "goods_received", iso(19, "10:00"), 3),
+        event("1001", "supplier_confirmed", iso(16, "07:45"), 3, confirmed_date="2026-11-18"),
+        event("1001", "goods_received", iso(18, "10:00"), 3),
         event("1006", "po_placed", iso(13, "08:20"), 1),
         event("1007", "po_placed", iso(14, "12:15"), 1),
     ],

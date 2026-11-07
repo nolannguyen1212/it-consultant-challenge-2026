@@ -25,9 +25,9 @@ Applies the five risk rules. It is the only module that decides an order is at r
   "detectedAt": "2026-11-16T07:45:00+01:00",
   "clearedAt": null,
   "clearReason": null,
-  "reason": "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Thu 19 Nov; promised Wed 18 Nov",
+  "reason": "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Wed 18 Nov, too late for the 06:30 truck that day; promised Wed 18 Nov",
   "suggestedFix": "Split: deliver lines 1, 2 on Wed 18 Nov and line 3 on Thu 19 Nov, or move the whole delivery to Thu 19 Nov",
-  "params": { "lineNo": 3, "confirmedDate": "2026-11-19", "promisedDate": "2026-11-18" }
+  "params": { "lineNo": 3, "confirmedDate": "2026-11-18", "suggestedDate": "2026-11-19", "promisedDate": "2026-11-18" }
 }
 ```
 
@@ -64,6 +64,7 @@ rule(order view at t, settings of the order's country, t) -> list of flags
 | `detectedAt` | `at` of the confirmation that made it true |
 | `clearedAt` | `at` of a later confirmation with a date before `promisedDate`, or of `goods_received` if before `departure` |
 | `clearReason` | `new_confirmation` or `goods_received` |
+| `suggestedDate` | The first weekday after the confirmed date: goods that reach the store that day miss its morning truck. The plan form is prefilled with it |
 
 ### STOCK_NOT_RESERVED
 
@@ -121,7 +122,7 @@ Built from fixed templates and `params`. Dates shown as `Wed 18 Nov`, times as `
 
 | Rule | Reason | Suggested fix |
 |---|---|---|
-| SUPPLIER_LATE | Line {lineNo} ({description}) confirmed by {supplierName} for {confirmedDate}; promised {promisedDate} | Split: deliver lines {readyLines} on {promisedDate} and line {lineNo} on {confirmedDate}, or move the whole delivery to {confirmedDate} |
+| SUPPLIER_LATE | Line {lineNo} ({description}) confirmed by {supplierName} for {confirmedDate}; promised {promisedDate}. When the two dates are equal, ", too late for the {departure} truck that day" follows the confirmed date | Split: deliver lines {readyLines} on {promisedDate} and line {lineNo} on {suggestedDate}, or move the whole delivery to {suggestedDate} |
 | STOCK_NOT_RESERVED | Line {lineNo} ({description}) not reserved {reserveLeadHours} h before departure ({departure}) | Reserve the stock today, or move it from another location |
 | PICK_NOT_STARTED | Line {lineNo} ({description}) not being picked {pickLeadHours} h before departure ({departure}) | Schedule picking on the next shift |
 | NOT_DISPATCHED | Shipment {shipmentId} not dispatched by {cutoff} | Contact {carrier} and give the customer a new time |

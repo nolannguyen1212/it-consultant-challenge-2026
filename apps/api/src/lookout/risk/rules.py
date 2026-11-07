@@ -6,7 +6,7 @@ from typing import Final
 from lookout.orders.timeline import LineView, OrderView
 from lookout.risk.flag import Flag, RuleId
 from lookout.shared.formatting import day_and_time, short_day
-from lookout.shared.market import MarketSettings, find_supplier
+from lookout.shared.market import MarketSettings, find_supplier, next_delivery_day
 from lookout.shared.model import EventType, TimelineEvent
 
 PICKING_EVENTS: Final[frozenset[EventType]] = frozenset({"pick_started", "picked", "packed"})
@@ -38,6 +38,7 @@ def make_flag(
     reason: str,
     suggested_fix: str,
     confirmed_date: date | None = None,
+    suggested_date: date | None = None,
 ) -> Flag:
     return Flag(
         flag_id=f"{rule_id}:{target_id}:{detected_at.isoformat()}",
@@ -51,6 +52,7 @@ def make_flag(
         reason=reason,
         suggested_fix=suggested_fix,
         confirmed_date=confirmed_date,
+        suggested_date=suggested_date,
     )
 
 
@@ -118,16 +120,21 @@ def supplier_late_flag(
     supplier = find_supplier(line.line.supplier_id)
     supplier_name = "the supplier" if supplier is None else supplier.name
     promised = view.order.promised_date
+    # Goods that reach the store on the confirmed day miss that morning's truck: the line can go the day after.
+    suggested = next_delivery_day(confirmed_date)
     other_lines = [str(other.line.line_no) for other in view.lines if other.line.line_id != line.line.line_id]
-    move = f"move the whole delivery to {short_day(confirmed_date)}"
+    move = f"move the whole delivery to {short_day(suggested)}"
     split = (
         (
             f"Split: deliver lines {', '.join(other_lines)} on {short_day(promised)} and line {line.line.line_no} on "
-            f"{short_day(confirmed_date)}, or {move}"
+            f"{short_day(suggested)}, or {move}"
         )
         if other_lines
         else move.capitalize()
     )
+    planned_departure = departure(view)
+    truck = "the truck" if planned_departure is None else f"the {planned_departure:%H:%M} truck"
+    timing = f", too late for {truck} that day" if confirmed_date == promised else ""
     return make_flag(
         view,
         "SUPPLIER_LATE",
@@ -135,9 +142,10 @@ def supplier_late_flag(
         opened.at,
         resolution,
         f"Line {line.line.line_no} ({line.line.description}) confirmed by {supplier_name} for "
-        f"{short_day(confirmed_date)}; promised {short_day(promised)}",
+        f"{short_day(confirmed_date)}{timing}; promised {short_day(promised)}",
         split,
         confirmed_date,
+        suggested,
     )
 
 
