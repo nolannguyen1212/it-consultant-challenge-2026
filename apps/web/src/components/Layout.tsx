@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { lookout, unwrap } from '../api/client.ts'
 import type { Country, Email } from '../api/types.ts'
 import { formatMoment } from '../format.ts'
@@ -24,7 +24,9 @@ const WAITING: ReadonlySet<Email['status']> = new Set(['ready_to_approve', 'need
 export function Layout() {
   const { now } = useNow()
   const { markets, country, setCountry } = useMarket()
-  const emails = useLoad(() => unwrap(lookout.GET('/api/emails')), 'emails-waiting')
+  // Counted again on every page change, so an email a person just reviewed leaves the count.
+  const { key: visit } = useLocation()
+  const emails = useLoad(() => unwrap(lookout.GET('/api/emails')), `emails-waiting-${visit}`)
   const waiting = emails.data?.filter((email) => WAITING.has(email.status)).length ?? 0
   return (
     <div className="shell">
