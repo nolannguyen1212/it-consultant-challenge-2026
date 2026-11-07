@@ -8,7 +8,7 @@ UV_API := uv --directory $(API) run
 UV_SIMULATOR := uv --directory $(SIMULATOR) run
 
 .PHONY: help install install-api install-simulator install-web migrate reset api simulator web dev test \
-	check check-api check-simulator check-web export-scenario
+	check check-api check-simulator check-web export-scenario api-types
 
 help:
 	@echo "make install          Install api, simulator and web dependencies"
@@ -17,6 +17,7 @@ help:
 	@echo "make test             Run api and simulator tests"
 	@echo "make check            Lint, type check and test everything"
 	@echo "make export-scenario  Write every record the simulator sends to data/scenario/"
+	@echo "make api-types        Regenerate the web app's TypeScript types from the api and simulator OpenAPI documents"
 
 install: install-api install-simulator install-web
 
@@ -50,6 +51,11 @@ web:
 
 dev: data/lookout.db
 	$(MAKE) -j 3 api simulator web
+
+api-types:
+	$(UV_API) lookout openapi ../../data/openapi/api.json
+	$(UV_SIMULATOR) simulator openapi ../../data/openapi/simulator.json
+	npm --prefix $(WEB) run generate:api
 
 export-scenario:
 	$(UV_SIMULATOR) simulator export ../../data/scenario
