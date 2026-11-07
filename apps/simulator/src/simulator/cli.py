@@ -59,6 +59,10 @@ def export(config: Config, arguments: argparse.Namespace) -> None:
     print(f"Scenario written to {target}")
 
 
+def openapi(config: Config, arguments: argparse.Namespace) -> None:
+    write_json(Path(arguments.path), create_app(Live(player_for(config))).openapi())
+
+
 def write_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
@@ -68,6 +72,7 @@ COMMANDS: Final[dict[str, Callable[[Config, argparse.Namespace], None]]] = {
     "serve": serve,
     "advance": advance,
     "export": export,
+    "openapi": openapi,
 }
 
 
@@ -80,6 +85,8 @@ def main() -> None:
     advance_parser.add_argument("--minutes", type=int)
     export_parser = commands.add_parser("export", help="write the scenario as JSON for inspection")
     export_parser.add_argument("directory")
+    openapi_parser = commands.add_parser("openapi", help="write the OpenAPI document of the control API")
+    openapi_parser.add_argument("path")
     arguments = parser.parse_args()
     COMMANDS[arguments.command](load_config(), arguments)
 

@@ -5,13 +5,17 @@ from typing import get_args
 
 from lookout.actions.messages import Message, MessageStatus
 from lookout.actions.plans import KeepPromise, Plan, PlanContent, Rebook, Reschedule, SplitDelivery
-from lookout.shared.database import closed_value
+from lookout.shared.database import Database, closed_value
 from lookout.shared.model import DeliveryWindow
 
 
 class PlanRepository:
-    def __init__(self, connection: sqlite3.Connection) -> None:
-        self.connection = connection
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self.database.connection()
 
     def plans(self) -> list[Plan]:
         rows = self.connection.execute("SELECT * FROM plans ORDER BY confirmed_at, plan_id").fetchall()

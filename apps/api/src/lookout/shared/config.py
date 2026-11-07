@@ -6,7 +6,7 @@ from typing import Final
 from lookout.shared.clock import ClockMode
 
 GEMINI_OPENAI_BASE_URL: Final = "https://generativelanguage.googleapis.com/v1beta/openai/"
-DEFAULT_LLM_MODEL: Final = "gemini-3.8-flash"
+DEFAULT_LLM_MODEL: Final = "gemini-2.5-flash"
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[5]
 
 

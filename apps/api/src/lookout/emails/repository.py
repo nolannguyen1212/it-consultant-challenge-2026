@@ -6,12 +6,16 @@ from typing import get_args
 from lookout.emails.checks import CheckName, CheckResult, Extraction
 from lookout.emails.extraction import AiStatus, ExtractedFields
 from lookout.emails.review import Decision, Review
-from lookout.shared.database import closed_value, optional_date, optional_int, optional_text
+from lookout.shared.database import Database, closed_value, optional_date, optional_int, optional_text
 
 
 class EmailRepository:
-    def __init__(self, connection: sqlite3.Connection) -> None:
-        self.connection = connection
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self.database.connection()
 
     def extractions(self) -> dict[str, Extraction]:
         rows = self.connection.execute("SELECT email_id, ai_status, fields, checks FROM extractions").fetchall()
