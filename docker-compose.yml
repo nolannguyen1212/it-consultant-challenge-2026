@@ -62,7 +62,7 @@ services:
       DEMO_BASE_URL: http://web:5173
       DEMO_OUTPUT_DIR: /out
     volumes:
-      - ./deliverables:/out
+      - ./docs/round-2:/out
     depends_on:
       web:
         condition: service_healthy

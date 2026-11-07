@@ -13,7 +13,7 @@ help:
 	@echo "  make down             Stop the containers and keep the data"
 	@echo "  make logs             Follow the logs of every container"
 	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
-	@echo "  make video            Reset, start everything and record deliverables/MVP.mp4 with captions"
+	@echo "  make video            Reset, start everything and record docs/round-2/MVP.mp4 with captions"
 	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
 	@echo "  make api-types        Regenerate the web app's TypeScript types from the OpenAPI documents"
 	@echo "  make export-scenario  Write every record the simulator sends to data/scenario/"

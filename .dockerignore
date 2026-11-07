@@ -9,5 +9,4 @@
 **/*.tsbuildinfo
 .git
 data
-deliverables
 .env
