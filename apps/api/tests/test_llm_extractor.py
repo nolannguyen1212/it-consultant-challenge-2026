@@ -4,7 +4,7 @@ from collections.abc import Callable
 import httpx2
 import openai
 
-from lookout.emails.extraction import EMPTY_FIELDS, EXTRACTION_INSTRUCTION, LlmExtractor, prompt_for
+from lookout.emails.extraction import EMPTY_FIELDS, EXTRACTION_INSTRUCTION, LLM_MAX_RETRIES, LlmExtractor, prompt_for
 from lookout.shared.model import SupplierEmail
 from tests.support import at
 
@@ -25,11 +25,11 @@ ANSWER = {
 Handler = Callable[[httpx2.Request], httpx2.Response]
 
 
-def extractor_with(handler: Handler) -> LlmExtractor:
+def extractor_with(handler: Handler, max_retries: int = 0) -> LlmExtractor:
     client = openai.OpenAI(
         api_key="test-key",
         base_url="https://llm.test/v1/",
-        max_retries=0,
+        max_retries=max_retries,
         http_client=httpx2.Client(transport=httpx2.MockTransport(handler)),
     )
     return LlmExtractor(client, "gemini-test")
@@ -112,3 +112,9 @@ def test_an_answer_that_is_not_the_schema_is_invalid_output() -> None:
 def test_a_date_that_is_not_iso_is_invalid_output() -> None:
     result = extractor_with(answering(json.dumps({**ANSWER, "deliveryDate": "Friday 20 November"})))(EMAIL)
     assert result.ai_status == "invalid_output"
+
+
+def test_a_busy_model_is_retried_before_giving_up() -> None:
+    answers = iter([httpx2.Response(503, json={"error": {"message": "overloaded"}}), completion(json.dumps(ANSWER))])
+    result = extractor_with(lambda _: next(answers), max_retries=LLM_MAX_RETRIES)(EMAIL)
+    assert result.ai_status == "ok"

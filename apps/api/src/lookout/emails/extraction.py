@@ -10,6 +10,7 @@ from lookout.shared.model import SupplierEmail
 
 AiStatus = Literal["ok", "unavailable", "invalid_output"]
 LLM_TIMEOUT_SECONDS: Final = 20.0
+LLM_MAX_RETRIES: Final = 3
 LOGGER: Final = logging.getLogger(__name__)
 EXTRACTION_INSTRUCTION: Final = (
     "You read supplier emails for a construction retailer. Extract the purchase order number, the confirmed "
@@ -93,7 +94,9 @@ class LlmExtractor:
 
     @classmethod
     def connect(cls, api_key: str, base_url: str, model: str) -> Self:
-        client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=LLM_TIMEOUT_SECONDS, max_retries=1)
+        client = openai.OpenAI(
+            api_key=api_key, base_url=base_url, timeout=LLM_TIMEOUT_SECONDS, max_retries=LLM_MAX_RETRIES
+        )
         return cls(client, model)
 
     def __call__(self, email: SupplierEmail) -> ExtractorResult:
