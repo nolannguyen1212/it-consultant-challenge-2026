@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from datetime import date
 from typing import Final, Literal, Protocol, Self
@@ -9,6 +10,7 @@ from lookout.shared.model import SupplierEmail
 
 AiStatus = Literal["ok", "unavailable", "invalid_output"]
 LLM_TIMEOUT_SECONDS: Final = 20.0
+LOGGER: Final = logging.getLogger(__name__)
 EXTRACTION_INSTRUCTION: Final = (
     "You read supplier emails for a construction retailer. Extract the purchase order number, the confirmed "
     "delivery date, the confirmed quantity and the exact sentence the date comes from. Return null for anything "
@@ -104,9 +106,11 @@ class LlmExtractor:
                 ],
                 response_format=ExtractionOutput,
             )
-        except openai.APIError:
+        except openai.APIError as error:
+            LOGGER.warning("LLM unavailable for %s: %s", email.email_id, type(error).__name__)
             return ExtractorResult("unavailable", EMPTY_FIELDS)
-        except (openai.OpenAIError, ValueError):
+        except (openai.OpenAIError, ValueError) as error:
+            LOGGER.warning("LLM answer for %s is not usable: %s", email.email_id, type(error).__name__)
             return ExtractorResult("invalid_output", EMPTY_FIELDS)
         parsed = completion.choices[0].message.parsed if completion.choices else None
         if parsed is None:
