@@ -64,11 +64,12 @@ export class Director {
 
   async highlight(target: Locator, label = ''): Promise<void> {
     await this.centre(target)
-    const box = await target.boundingBox()
-    if (box === null) {
-      throw new Error(`Cannot highlight an element that is not visible: ${target.toString()}`)
+    const handle = await target.elementHandle()
+    if (handle === null) {
+      throw new Error(`Cannot highlight an element that is not on the page: ${target.toString()}`)
     }
-    await this.page.evaluate(([area, tag]) => window.demo.highlight(area, tag), [box, label] as const)
+    await this.page.evaluate(([element, tag]) => window.demo.highlight(element, tag), [handle, label] as const)
+    await handle.dispose()
   }
 
   async clearHighlight(): Promise<void> {

@@ -1,15 +1,8 @@
-export type Box = {
-  readonly x: number
-  readonly y: number
-  readonly width: number
-  readonly height: number
-}
-
 export type DemoOverlay = {
   readonly caption: (text: string) => void
   readonly card: (title: string, lines: readonly string[]) => void
   readonly clearCard: () => void
-  readonly highlight: (box: Box, label: string) => void
+  readonly highlight: (target: Element, label: string) => void
   readonly clearHighlight: () => void
   readonly pointTo: (x: number, y: number) => void
   readonly ripple: () => void
@@ -35,8 +28,8 @@ export function installOverlay(): void {
     #demo-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
     #demo-card li { font-size: 26px; line-height: 1.4; padding-left: 22px; border-left: 4px solid #f59e0b; }
     #demo-highlight { position: fixed; z-index: 2147482900; border: 4px solid #f59e0b; border-radius: 10px;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32); pointer-events: none; transition: all 0.35s ease; }
-    #demo-highlight span { position: absolute; left: -4px; top: -40px; padding: 4px 12px; border-radius: 8px;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32); pointer-events: none; }
+    #demo-highlight span { position: absolute; right: -4px; top: -40px; padding: 4px 12px; border-radius: 8px;
       background: #f59e0b; color: #111827; font: 700 18px/1.4 Inter, system-ui, sans-serif; white-space: nowrap; }
     #demo-cursor { position: fixed; z-index: 2147483050; width: 22px; height: 22px; margin: -11px 0 0 -11px;
       border-radius: 50%; background: rgba(245, 158, 11, 0.55); border: 2px solid #f59e0b; pointer-events: none;
@@ -83,13 +76,21 @@ export function installOverlay(): void {
       card.append(heading, list)
     },
     clearCard: () => document.getElementById('demo-card')?.remove(),
-    highlight: (box, label) => {
+    highlight: (target, label) => {
       const highlight = element('demo-highlight')
       const padding = 6
-      highlight.style.left = `${box.x - padding}px`
-      highlight.style.top = `${box.y - padding}px`
-      highlight.style.width = `${box.width + padding * 2}px`
-      highlight.style.height = `${box.height + padding * 2}px`
+      const follow = () => {
+        if (!highlight.isConnected) {
+          return
+        }
+        const box = target.getBoundingClientRect()
+        highlight.style.left = `${box.left - padding}px`
+        highlight.style.top = `${box.top - padding}px`
+        highlight.style.width = `${box.width + padding * 2}px`
+        highlight.style.height = `${box.height + padding * 2}px`
+        window.requestAnimationFrame(follow)
+      }
+      follow()
       highlight.replaceChildren()
       if (label) {
         const tag = document.createElement('span')

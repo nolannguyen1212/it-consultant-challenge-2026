@@ -11,6 +11,7 @@ const BASE_URL = process.env['DEMO_BASE_URL'] ?? 'http://localhost:5173'
 const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../deliverables')
 const VIEWPORT = { width: 1440, height: 900 }
 const MAX_SECONDS = 7 * 60
+const DEMO_START = '2026-11-16T06:00:00+01:00'
 
 function timestamp(milliseconds: number): string {
   const clamped = Math.max(0, Math.round(milliseconds))
@@ -45,12 +46,20 @@ async function record(): Promise<void> {
   mkdirSync(OUTPUT_DIR, { recursive: true })
   const rawDir = mkdtempSync(join(tmpdir(), 'lookout-video-'))
   const browser = await chromium.launch()
-  const context = await browser.newContext({ viewport: VIEWPORT, recordVideo: { dir: rawDir, size: VIEWPORT } })
+  const context = await browser.newContext({
+    baseURL: BASE_URL,
+    viewport: VIEWPORT,
+    recordVideo: { dir: rawDir, size: VIEWPORT },
+  })
   await context.addInitScript(installOverlay)
   const page = await context.newPage()
   const director = new Director(page, Date.now())
   await page.goto(BASE_URL)
   await page.getByTestId('stores').waitFor()
+  const status: { now: string | null } = await (await page.request.get('/api/status')).json()
+  if (status.now !== DEMO_START) {
+    throw new Error(`The demo must start from Monday 06:00, but the sources are synced to ${status.now}. Run make video, which resets first.`)
+  }
   await tellStory(director, page)
   const video = page.video()
   await context.close()

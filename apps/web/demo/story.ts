@@ -74,8 +74,28 @@ async function dataQuality(director: Director, page: Page): Promise<void> {
   await director.clearHighlight()
 }
 
+type EmailStatus = { readonly emailId: string; readonly status: string; readonly aiStatus: string }
+const EXPECTED_EMAILS: Readonly<Record<string, string>> = {
+  'email-001': 'ready_to_approve',
+  'email-002': 'needs_manual_entry',
+}
+
+async function expectEmailsReadByAi(page: Page): Promise<void> {
+  const emails: EmailStatus[] = await (await page.request.get('/api/emails')).json()
+  for (const [emailId, expected] of Object.entries(EXPECTED_EMAILS)) {
+    const email = emails.find((candidate) => candidate.emailId === emailId)
+    if (email === undefined || email.aiStatus !== 'ok' || email.status !== expected) {
+      throw new Error(
+        `Gemini did not read ${emailId} as the captions describe (status ${email?.status ?? 'missing'}, ` +
+          `AI ${email?.aiStatus ?? 'missing'}). Check GEMINI_API_KEY and LLM_MODEL in .env, then run make video again.`,
+      )
+    }
+  }
+}
+
 async function supplierEmails(director: Director, page: Page): Promise<void> {
   director.startScene('Supplier emails')
+  await expectEmailsReadByAi(page)
   await director.navigate('Supplier emails')
   await director.say('Two supplier emails arrived. Gemini read each one as it came in.')
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1006-1/ }))
