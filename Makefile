@@ -1,25 +1,55 @@
--include .env
-export
-
 API := apps/api
 SIMULATOR := apps/simulator
 WEB := apps/web
-UV_API := uv --directory $(API) run
-UV_SIMULATOR := uv --directory $(SIMULATOR) run
+COMPOSE := docker compose
+APPS := api simulator web
 
-.PHONY: help install install-api install-simulator install-web migrate reset api simulator web dev test \
-	check check-api check-simulator check-web export-scenario api-types
+.PHONY: help up down logs reset video check api-types export-scenario \
+	install-api install-simulator install-web check-api check-simulator check-web
 
 help:
-	@echo "make install          Install api, simulator and web dependencies"
-	@echo "make reset            Delete the database and the simulator position, then apply migrations"
-	@echo "make dev              Run api (8000), simulator (8100) and web (5173); the simulator sends the week up to Monday 06:00"
-	@echo "make test             Run api and simulator tests"
-	@echo "make check            Lint, type check and test everything"
-	@echo "make export-scenario  Write every record the simulator sends to data/scenario/"
-	@echo "make api-types        Regenerate the web app's TypeScript types from the api and simulator OpenAPI documents"
+	@echo "Everything runs in Docker:"
+	@echo "  make up               Build and start api (8000), simulator (8100) and web (5173)"
+	@echo "  make down             Stop the containers and keep the data"
+	@echo "  make logs             Follow the logs of every container"
+	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
+	@echo "  make video            Reset, start everything and record deliverables/MVP.mp4 with captions"
+	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
+	@echo "  make api-types        Regenerate the web app's TypeScript types from the OpenAPI documents"
+	@echo "  make export-scenario  Write every record the simulator sends to data/scenario/"
+	@echo "Used by CI without Docker: install-api, install-simulator, install-web, check-api, check-simulator, check-web"
 
-install: install-api install-simulator install-web
+up:
+	$(COMPOSE) up --build --detach --wait $(APPS)
+	@echo "Web app: http://localhost:5173"
+
+down:
+	$(COMPOSE) down
+
+logs:
+	$(COMPOSE) logs --follow
+
+reset:
+	$(COMPOSE) down --volumes
+
+video: reset
+	$(COMPOSE) up --build --detach --wait $(APPS)
+	$(COMPOSE) --profile video run --rm --build recorder
+	$(COMPOSE) down
+
+check:
+	docker build --target check --file $(API)/Dockerfile .
+	docker build --target check --file $(SIMULATOR)/Dockerfile .
+	docker build --target check --file $(WEB)/Dockerfile .
+
+api-types:
+	$(COMPOSE) run --rm --no-deps --build --volume ./data:/out api lookout openapi /out/openapi/api.json
+	$(COMPOSE) run --rm --no-deps --build --volume ./data:/out simulator simulator openapi /out/openapi/simulator.json
+	docker run --rm --volume ./$(WEB):/repo/apps/web --volume ./data:/repo/data --workdir /repo/apps/web \
+		node:24-slim npm run generate:api
+
+export-scenario:
+	$(COMPOSE) run --rm --no-deps --build --volume ./data:/out simulator simulator export /out/scenario
 
 install-api:
 	uv --directory $(API) sync --locked
@@ -30,54 +60,18 @@ install-simulator:
 install-web:
 	npm --prefix $(WEB) ci
 
-migrate:
-	$(UV_API) lookout migrate
-
-reset:
-	rm -f data/lookout.db data/simulator.json
-	$(MAKE) migrate
-
-data/lookout.db:
-	$(MAKE) migrate
-
-api:
-	$(UV_API) uvicorn lookout.api.app:create_app --factory --reload --port 8000
-
-simulator:
-	$(UV_SIMULATOR) simulator serve
-
-web:
-	npm --prefix $(WEB) run dev
-
-dev: data/lookout.db
-	$(MAKE) -j 3 api simulator web
-
-api-types:
-	$(UV_API) lookout openapi ../../data/openapi/api.json
-	$(UV_SIMULATOR) simulator openapi ../../data/openapi/simulator.json
-	npm --prefix $(WEB) run generate:api
-
-export-scenario:
-	$(UV_SIMULATOR) simulator export ../../data/scenario
-
-test:
-	$(UV_API) pytest -q
-	$(UV_SIMULATOR) pytest -q
-
 check-api:
-	$(UV_API) ruff check src tests
-	$(UV_API) ruff format --check src tests
-	$(UV_API) mypy src tests
-	$(UV_API) pytest -q
+	uv --directory $(API) run ruff check src tests
+	uv --directory $(API) run ruff format --check src tests
+	uv --directory $(API) run mypy src tests
+	uv --directory $(API) run pytest -q
 
 check-simulator:
-	$(UV_SIMULATOR) ruff check src tests
-	$(UV_SIMULATOR) ruff format --check src tests
-	$(UV_SIMULATOR) mypy src tests
-	$(UV_SIMULATOR) pytest -q
+	uv --directory $(SIMULATOR) run ruff check src tests
+	uv --directory $(SIMULATOR) run ruff format --check src tests
+	uv --directory $(SIMULATOR) run mypy src tests
+	uv --directory $(SIMULATOR) run pytest -q
 
 check-web:
 	npm --prefix $(WEB) run lint
 	npm --prefix $(WEB) run typecheck
-
-check: check-api check-simulator check-web

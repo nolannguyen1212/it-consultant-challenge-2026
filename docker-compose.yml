@@ -1,0 +1,72 @@
+name: lookout
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_PATH: /data/lookout.db
+    volumes:
+      - api-data:/data
+    ports:
+      - "8000:8000"
+
+  simulator:
+    build:
+      context: .
+      dockerfile: apps/simulator/Dockerfile
+      target: runtime
+    environment:
+      LOOKOUT_API_URL: http://api:8000
+      SIMULATOR_STATE: /data/simulator.json
+    volumes:
+      - simulator-data:/data
+    ports:
+      - "8100:8100"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runtime
+    environment:
+      API_TARGET: http://api:8000
+      SIMULATOR_TARGET: http://simulator:8100
+      WEB_ALLOWED_HOSTS: web
+    ports:
+      - "5173:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    depends_on:
+      simulator:
+        condition: service_healthy
+
+  recorder:
+    profiles: ["video"]
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: recorder
+    environment:
+      DEMO_BASE_URL: http://web:5173
+      DEMO_OUTPUT_DIR: /out
+    volumes:
+      - ./deliverables:/out
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  api-data:
+  simulator-data:
