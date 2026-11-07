@@ -14,7 +14,7 @@ from lookout.ingest.service import IngestService
 from lookout.service import Lookout
 from lookout.shared.clock import Clock, SourceClock, SystemClock
 from lookout.shared.config import Config, load_config
-from lookout.shared.database import connect
+from lookout.shared.database import Database
 from lookout.shared.errors import ErrorCode, LookoutError
 
 ERROR_STATUS: dict[ErrorCode, int] = {"invalid_request": 400, "not_found": 404, "conflict": 409}
@@ -35,11 +35,11 @@ def error_response(_: Request, error: Exception) -> JSONResponse:
 
 def create_app(config: Config | None = None, extractor: Extractor | None = None) -> FastAPI:
     settings = config or load_config()
-    connection = connect(settings.database_path)
-    freshness = FreshnessRepository(connection)
+    database = Database(settings.database_path)
+    freshness = FreshnessRepository(database)
     clock: Clock = SystemClock() if settings.clock == "system" else SourceClock(freshness.synced_to)
-    service = Lookout(connection, clock)
-    ingest = IngestService(connection, clock, extractor or default_extractor(settings))
+    service = Lookout(database, clock)
+    ingest = IngestService(database, clock, extractor or default_extractor(settings))
     app = FastAPI(title="Lookout")
     app.add_exception_handler(LookoutError, error_response)
     for router in (

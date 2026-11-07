@@ -10,6 +10,7 @@ from lookout.ingest.adapter import CountryAdapter, Record
 from lookout.ingest.freshness import FreshnessRepository
 from lookout.ingest.source_repository import StoredBatch, load_source_data, store_batch, store_email
 from lookout.shared.clock import Clock
+from lookout.shared.database import Database
 from lookout.shared.errors import NotFound
 from lookout.shared.market import MARKETS
 from lookout.shared.model import SourceName, SupplierEmail
@@ -22,12 +23,16 @@ class StoredEmails:
 
 
 class IngestService:
-    def __init__(self, connection: sqlite3.Connection, clock: Clock, extractor: Extractor) -> None:
-        self.connection = connection
+    def __init__(self, database: Database, clock: Clock, extractor: Extractor) -> None:
+        self.database = database
         self.clock = clock
         self.extractor = extractor
-        self.email_repository = EmailRepository(connection)
-        self.freshness = FreshnessRepository(connection)
+        self.email_repository = EmailRepository(database)
+        self.freshness = FreshnessRepository(database)
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self.database.connection()
 
     def ingest_records(self, country: str, source: SourceName, records: Sequence[Record]) -> StoredBatch:
         market = next((market for code, market in MARKETS.items() if code == country), None)

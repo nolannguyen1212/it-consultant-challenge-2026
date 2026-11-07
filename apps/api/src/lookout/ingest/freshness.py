@@ -1,12 +1,17 @@
 import sqlite3
 from datetime import datetime
 
+from lookout.shared.database import Database
 from lookout.shared.errors import Conflict
 
 
 class FreshnessRepository:
-    def __init__(self, connection: sqlite3.Connection) -> None:
-        self.connection = connection
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self.database.connection()
 
     def synced_to(self) -> datetime | None:
         row = self.connection.execute("SELECT synced_to FROM data_freshness WHERE id = 1").fetchone()

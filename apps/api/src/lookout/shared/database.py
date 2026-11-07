@@ -1,4 +1,7 @@
 import sqlite3
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 
@@ -6,9 +9,36 @@ from pathlib import Path
 def connect(path: Path | str) -> sqlite3.Connection:
     if isinstance(path, Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-    connection = sqlite3.connect(path, check_same_thread=False)
+    connection = sqlite3.connect(path)
     connection.execute("PRAGMA foreign_keys = ON")
+    connection.execute("PRAGMA journal_mode = WAL")
     return connection
+
+
+class Database:
+    def __init__(self, path: Path | str) -> None:
+        self.path = path
+        self.local = threading.local()
+
+    def connection(self) -> sqlite3.Connection:
+        existing: object = getattr(self.local, "connection", None)
+        if isinstance(existing, sqlite3.Connection):
+            return existing
+        created = connect(self.path)
+        self.local.connection = created
+        return created
+
+
+@contextmanager
+def read_snapshot(connection: sqlite3.Connection) -> Iterator[None]:
+    if connection.in_transaction:
+        yield
+        return
+    connection.execute("BEGIN")
+    try:
+        yield
+    finally:
+        connection.commit()
 
 
 def migrate(connection: sqlite3.Connection, migrations_dir: Path) -> list[str]:

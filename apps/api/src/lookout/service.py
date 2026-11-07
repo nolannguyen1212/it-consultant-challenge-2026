@@ -1,4 +1,3 @@
-import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -17,6 +16,7 @@ from lookout.orders.timeline import OrderView, Snapshot, order_views
 from lookout.risk.flag import Flag
 from lookout.risk.rules import evaluate
 from lookout.shared.clock import Clock
+from lookout.shared.database import Database
 from lookout.shared.errors import InvalidRequest, NotFound
 from lookout.shared.market import MARKETS
 from lookout.shared.model import Country, QuarantinedRecord, SourceData, SupplierEmail
@@ -58,14 +58,14 @@ def in_scope(view: OrderView, country: Country | None, store_id: str | None) -> 
 
 
 class Lookout:
-    def __init__(self, connection: sqlite3.Connection, clock: Clock) -> None:
-        self.connection = connection
+    def __init__(self, database: Database, clock: Clock) -> None:
+        self.database = database
         self.clock = clock
-        self.email_repository = EmailRepository(connection)
-        self.plan_repository = PlanRepository(connection)
+        self.email_repository = EmailRepository(database)
+        self.plan_repository = PlanRepository(database)
 
     def source(self) -> SourceData:
-        return load_source_data(self.connection)
+        return load_source_data(self.database.connection())
 
     def now(self) -> datetime:
         return self.clock.now()
