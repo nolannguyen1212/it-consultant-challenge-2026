@@ -16,8 +16,8 @@ async function expectEmailsReadByAi(page: Page): Promise<void> {
     const email = emails.find((candidate) => candidate.emailId === emailId)
     if (email === undefined || email.aiStatus !== 'ok' || email.status !== expected) {
       throw new Error(
-        `Gemini did not read ${emailId} as the captions describe (status ${email?.status ?? 'missing'}, ` +
-          `AI ${email?.aiStatus ?? 'missing'}). Check GEMINI_API_KEY and LLM_MODEL in .env, then run make video again.`,
+        `Claude did not read ${emailId} as the captions describe (status ${email?.status ?? 'missing'}, ` +
+          `AI ${email?.aiStatus ?? 'missing'}). Check LLM_API_KEY and LLM_MODEL in .env, then run make video again.`,
       )
     }
   }
@@ -92,7 +92,7 @@ async function supplierEmails(director: Director, page: Page): Promise<void> {
   director.chapter('Supplier emails and AI')
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1006-1/ }))
   const roofTiles = page.getByTestId('email-email-001')
-  await director.say('Gemini reads each supplier email.')
+  await director.say('Claude reads each supplier email.')
   await director.highlight(roofTiles.getByTestId('evidence'))
   await director.pause(2500)
   await director.highlight(roofTiles.getByTestId('checks'))

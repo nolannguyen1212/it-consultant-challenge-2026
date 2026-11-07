@@ -122,7 +122,7 @@ Recorded by a script (`apps/web/demo/`, `make video`) against the running app in
 4. Data coming in: live mode sends the week.
 5. Order 1001: alert on Monday, reason and fix, timeline from four systems, prefilled split, read-only checklist, customer SMS.
 6. Data quality: untrusted records set aside.
-7. Supplier emails and AI: Gemini reads, every answer checked, a person approves and order 1006 is flagged; a vague email raises nothing.
+7. Supplier emails and AI: Claude reads, every answer checked, a person approves and order 1006 is flagged; a vague email raises nothing.
 8. The other rules: by Tuesday every rule has fired.
 9. Three countries: Norway's 36-hour setting, Denmark's order lookup and the same task list.
 10. Results: Round 1 go / no-go and stores compared.
