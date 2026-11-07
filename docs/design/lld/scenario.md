@@ -57,7 +57,7 @@ The full pilot: one order per rule, plus two for supplier emails.
 
 ## Denmark
 
-Round 1 priority: manual processes. The demo shows staff answering a customer from one timeline instead of several systems, and a failed delivery handled from the same task list as in Sweden. Departure is 06:00 and the cut-off 06:30.
+Priority: manual processes. The demo shows staff answering a customer from one timeline instead of several systems, and a failed delivery handled from the same task list as in Sweden. Departure is 06:00 and the cut-off 06:30.
 
 | Order | Store | Customer | Promised | Lines | What happens |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ Round 1 priority: manual processes. The demo shows staff answering a customer fr
 
 ## Norway
 
-Round 1 priority: store operations. The demo shows a Norwegian store handling a stock problem exactly as a Swedish store does. Norway reserves stock 36 hours before departure (longer distances to the stores).
+Priority: store operations. The demo shows a Norwegian store handling a stock problem exactly as a Swedish store does. Norway reserves stock 36 hours before departure (longer distances to the stores).
 
 | Order | Store | Customer | Promised | Lines | What happens |
 |---|---|---|---|---|---|

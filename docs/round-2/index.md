@@ -6,15 +6,14 @@ Everything for Round 2 in one place. The solution these documents build on is `.
 
 1. [Brief](brief.md): what the organisers ask for, the deliverables and how they are assessed.
 2. [Plan](plan.md): goal, scope, scenario, demo video storyboard, decisions and assumptions.
-3. [High-level design](design/hld.md): system context, architecture, markets, time, data, AI design, trade-offs.
-4. [Low-level design](design/lld/index.md): every module in detail, precise enough to build it.
+3. [High-level design](../design/hld.md): system context, architecture, markets, time, data, AI design, trade-offs.
+4. [Low-level design](../design/lld/index.md): every module in detail, precise enough to build it.
 
 ## Folders
 
 | Folder | Content |
 |---|---|
 | `./` | Brief and plan |
-| `design/` | High-level design (`design/hld.md`) and low-level design (`design/lld/`) |
 | `deliverables/` | What is submitted to the organisers, and the sources they are made from |
 
 ## Deliverables

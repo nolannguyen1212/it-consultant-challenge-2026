@@ -1,6 +1,6 @@
-# Round 2: High-Level Design
+# High-Level Design
 
-High-level design of the Round 2 MVP: what the system is made of, how the parts work together, and why. Scope and scenarios come from `../plan.md`; the solution comes from `../../solution.md`. Detailed design is in [the low-level design](lld/index.md).
+High-level design of the Lookout MVP: what the system is made of, how the parts work together, and why. The solution it implements is `../solution.md`; the demo scenario is in `lld/scenario.md`. Detailed design is in [the low-level design](lld/index.md).
 
 The MVP runs locally for a demo and is kept as simple as the problem allows:
 
@@ -160,7 +160,7 @@ flowchart LR
 | 4. Actions | Act | Tasks derived from flags; plans chosen by the coordinator; customer message built from a template | Plans, messages |
 | Routes | Screens | JSON API for the web app; KPIs | Nothing |
 
-**Risk rules** (from Round 1)
+**Risk rules** (from the solution)
 
 | Rule | Raised when |
 |---|---|
@@ -176,7 +176,7 @@ flowchart LR
 
 One strategic solution, not one identical implementation: the order model, rules and screens are the same everywhere; each country has its own adapter configuration and settings.
 
-| Market | Round 1 priority | What the demo shows | Data |
+| Market | Priority | What the demo shows | Data |
 |---|---|---|---|
 | Sweden | Delivery and fulfilment | The full pilot: all five rules, supplier emails, customer updates | 4 stores, 7 scenario orders, 10 normal orders |
 | Denmark | Manual processes | Order lookup answers "where is my order?" from one timeline; one failed delivery handled from the task list | 2 stores, 2 scenario orders, 6 normal orders |
@@ -221,7 +221,7 @@ flowchart LR
 
 ### Flow 1: a problem is caught and handled
 
-Order 1001, the Round 1 worked example: promised Wednesday, the supplier confirms one item for Thursday.
+Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Thursday.
 
 ```mermaid
 sequenceDiagram
@@ -353,13 +353,13 @@ erDiagram
 | The simulator is a separate server that pushes data over HTTP | The API stays the product: no demo code or state. It also shows how real connectors would feed the layer |
 | "Now" comes from a configured clock; the demo uses data freshness | Rules need time to pass without new data; the API stays free of a demo clock |
 | Time only moves forward | Matches how real data arrives; starting over is a reset and replay |
-| Denmark and Norway are connected with small data sets | Round 1 asks for a solution that scales across markets; the demo shows country differences as settings, while the pilot depth stays in Sweden |
+| Denmark and Norway are connected with small data sets | The solution has to scale across markets; the demo shows country differences as settings, while the pilot depth stays in Sweden |
 | One ingest contract for every country | Keeps the data flow easy to follow; a real country adapter would translate each system's own format into this contract |
 | One application with four modules, not services | Small data; the module boundaries still show Join, Check, Act |
 | Compute flags and tasks on read | Fewer moving parts; nothing can get out of sync |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
-| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. Round 1 said "later than"; this is the stricter version |
+| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. The solution said "later than"; this is the stricter version |
 
 ---
 

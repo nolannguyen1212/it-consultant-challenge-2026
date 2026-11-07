@@ -89,7 +89,7 @@ Every source maps into it; nothing above the adapter reads source files.
 
 ## Scenario
 
-The demo week is played by the simulator; it is code, not committed data. Everything is fictional and in English: names, companies and addresses are invented, Swedish phone numbers use the range Sweden reserves for fiction, Danish and Norwegian numbers are deliberately invalid. Details are in `design/lld/scenario.md`.
+The demo week is played by the simulator; it is code, not committed data. Everything is fictional and in English: names, companies and addresses are invented, Swedish phone numbers use the range Sweden reserves for fiction, Danish and Norwegian numbers are deliberately invalid. Details are in `../design/lld/scenario.md`.
 
 Every source system sends the same simple shape: one order record, then events that point to it. Every record carries the time it became known; the API shows only what was known at "now".
 

@@ -154,7 +154,7 @@ A **problem order** is a due order that is not on time and complete, or any orde
 
 Each is shown as a percent with its counts. A zero denominator shows "no data". Every KPI can be filtered by country; every KPI except data quality also by store.
 
-**Go / no-go** (Round 1 criteria to scale beyond the pilot)
+**Go / no-go** (criteria to scale beyond the pilot)
 
 | Criterion | Threshold | KPI |
 |---|---|---|

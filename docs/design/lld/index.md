@@ -1,4 +1,4 @@
-# Round 2: Low-Level Design
+# Low-Level Design
 
 Low-level design of `../hld.md`, precise enough to build it. The MVP has three apps: the **API** (the product; Python packages of plain functions and one SQLite file, the shared order database), the **simulator** (plays the source systems for the demo) and the **web app**.
 
