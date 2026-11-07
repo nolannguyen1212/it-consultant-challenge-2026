@@ -25,7 +25,7 @@ Names and limits follow the brief.
 | MVP video | `deliverables/MVP.mp4`, with `MVP.srt` and `MVP transcript.md` | Recorded with `make video` |
 | User Journey | `deliverables/User Journey.pdf`, from `deliverables/sources/user-journey.html` | Rendered with `make pdf` |
 | System Context Diagram | `deliverables/System Context Diagram.pdf`, from `deliverables/sources/system-context.html` | Rendered with `make pdf` |
-| AI Journal | `deliverables/AI Journal.pdf`, from `deliverables/sources/ai-journal.html` | Rendered with `make pdf` |
+| AI Journal | `deliverables/AI Journal.pdf`, the organiser template `deliverables/sources/journal/template.docx` filled in by `journal/fill.py` | Rendered with `make pdf` |
 
 ## Running the MVP
 
@@ -37,4 +37,4 @@ Everything runs in Docker from the repository root:
 | `make reset` | Deletes the data; the next start replays the demo week |
 | `make check` | Lint, type check and tests of every app |
 | `make video` | Records the demo video into `deliverables/` |
-| `make pdf` | Renders the three PDF deliverables from `deliverables/sources/`, and fails if one is longer than 2 pages |
+| `make pdf` | Renders the User Journey and System Context Diagram (fails above 2 pages each), fills the AI Journal template and saves all three as PDF |
