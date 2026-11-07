@@ -1,0 +1,40 @@
+# Round 2: Build-a-thon
+
+Everything for Round 2 in one place. The solution these documents build on is `../solution.md`.
+
+## Reading order
+
+1. [Brief](brief.md): what the organisers ask for, the deliverables and how they are assessed.
+2. [Plan](plan.md): goal, scope, scenario, demo video storyboard, decisions and assumptions.
+3. [High-level design](design/hld.md): system context, architecture, markets, time, data, AI design, trade-offs.
+4. [Low-level design](design/lld/index.md): every module in detail, precise enough to build it.
+
+## Folders
+
+| Folder | Content |
+|---|---|
+| `./` | Brief and plan |
+| `design/` | High-level design (`design/hld.md`) and low-level design (`design/lld/`) |
+| `deliverables/` | What is submitted to the organisers, and the sources they are made from |
+
+## Deliverables
+
+Names and limits follow the brief.
+
+| Deliverable | File | Status |
+|---|---|---|
+| MVP video | `deliverables/MVP.mp4`, with `MVP.srt` and `MVP transcript.md` | Recorded with `make video` |
+| User Journey | `deliverables/User Journey.pdf` | To do |
+| System Context Diagram | `deliverables/System Context Diagram.pdf` | To do |
+| AI Journal | `deliverables/AI Journal.pdf`, exported from `deliverables/ai-journal.md` | To do |
+
+## Running the MVP
+
+Everything runs in Docker from the repository root:
+
+| Command | Does |
+|---|---|
+| `make up` | Starts the API, the simulator and the web app on http://localhost:5173 |
+| `make reset` | Deletes the data; the next start replays the demo week |
+| `make check` | Lint, type check and tests of every app |
+| `make video` | Records the demo video into `deliverables/` |
