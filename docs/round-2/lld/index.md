@@ -50,6 +50,7 @@ Dependencies inside the API only point backwards (Routes, Actions, Risk, Orders,
 - Every fact carries one time, `at`: when the layer could first know it. Rules and screens use only facts with `at` at or before now.
 - For a supplier email confirmation, `at` is the time a person approved it, not the time the email arrived.
 - Every time carries an offset; timestamps are compared as instants, not as text.
+- The API opens one SQLite connection per thread in WAL mode, and reads all source data inside one transaction, so a screen never sees a batch that is half written.
 
 ---
 

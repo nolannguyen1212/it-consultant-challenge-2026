@@ -2,6 +2,8 @@
 
 The backend serves a JSON API (FastAPI); the frontend is a React and TypeScript single-page app that calls it. Routes call module functions and add no business logic. KPIs are computed on request.
 
+The web app's TypeScript types are generated from the OpenAPI documents of the API and the simulator (`make api-types`), and every call goes through a typed client (`openapi-fetch`), so a change in a response shape fails the type check instead of the screen.
+
 ## Index
 
 - [API routes](#api-routes)
@@ -48,7 +50,7 @@ POST /api/tasks/1001/plan
 
 ## Screens
 
-Top bar on every screen: product name, country selector (Sweden, Denmark, Norway), menu (Overview, Tasks, Orders, Supplier emails, Outbox, KPIs) and "now".
+Top bar on every screen: product name, country selector (Sweden, Denmark, Norway), menu (Overview, Tasks, Orders, Supplier emails, Outbox, KPIs, Data quality, Architecture) and "now". Important elements carry a `data-testid` so the demo recording can find and highlight them.
 
 ### Overview
 
@@ -115,6 +117,14 @@ User: delivery coordinator.
 | `ready_to_approve` | Fields prefilled; actions approve, edit (switches to correct), reject |
 | `needs_manual_entry` | Fields editable, failed checks shown; actions save and approve, reject |
 
+### Data quality
+
+User: management and the central team. The share of records accepted and every record the adapter set aside, with its system, key, reason and the record as received.
+
+### Architecture
+
+User: presenter. The simulator, the four modules of the API, the shared order database, the users and the outside services on one screen, with the three principles: no demo logic in the API, AI assists and rules decide, settings per country.
+
 ### Customer outbox
 
 User: presenter. Messages with time, order, phone, text, status.
@@ -157,13 +167,13 @@ Each is shown as met, not met, or not enough data (fewer than five problem order
 
 ## Navigation
 
-Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs. Task detail links to order lookup and back; a reviewed email links to its order.
+Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs, Data quality, Architecture. Task detail links to order lookup and back; a reviewed email links to its order.
 
 ---
 
 ## Behaviour
 
-- After every action the current screen reloads. While the demo bar is shown, the screen also reloads after each simulator step. While the simulator is live, the web app reads `/api/status` every 2 seconds and reloads the screen when "now" changes. No other polling.
+- After every action the current screen reloads. The web app reads `/api/status` every 2 seconds and reloads the screen when "now" changes, so simulator steps and live mode appear without a manual refresh. The demo bar reads the simulator state on the same interval.
 - Times are shown in market local time with weekday (`Mon 16 Nov 07:45`).
 - All text, including customer messages, is in English.
 - Each rule has a readable name and a consistent colour; every badge also has a word.

@@ -182,7 +182,7 @@ An approved or corrected review joins the timeline as a `supplier_confirmed` eve
 
 The extractor receives an OpenAI SDK client, so tests pass a client whose transport is a local fake and never call the network.
 
-**Configuration**: `GEMINI_API_KEY`, `LLM_MODEL` and `LLM_BASE_URL`. Without a key, or when the model does not answer, the AI status is `unavailable`: the email goes to manual entry, as staff work today. There is no recorded or offline mode in the API; tests replace the extractor with a fake.
+**Configuration**: `GEMINI_API_KEY`, `LLM_MODEL` (default `gemini-2.5-flash`) and `LLM_BASE_URL`. Every failed call is logged with the email id and the error type. Without a key, or when the model does not answer, the AI status is `unavailable`: the email goes to manual entry, as staff work today. There is no recorded or offline mode in the API; tests replace the extractor with a fake.
 
 **Expected extractions for the scenario emails**
 
