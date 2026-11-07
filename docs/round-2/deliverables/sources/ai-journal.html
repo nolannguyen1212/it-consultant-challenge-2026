@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Journal</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  @page { size: A4 portrait; margin: 12mm 13mm; }
+  body { font-size: 9pt; }
+  .page { gap: 4.5mm; }
+  section.part { display: flex; flex-direction: column; gap: 1.5mm; }
+  section.part > .note { margin-bottom: 1mm; }
+  table { font-size: 8.2pt; }
+  th, td { padding: 1.4mm 1.6mm; }
+  .log td:nth-child(1) { width: 14mm; font-weight: 600; }
+  .log td:nth-child(3), .log td:nth-child(4) { width: 19mm; }
+  .decisions td:nth-child(1) { width: 25mm; font-weight: 600; }
+  .question { display: flex; flex-direction: column; gap: 1mm; }
+  .question h3 { font-size: 9.5pt; }
+  tr, .question { break-inside: avoid; }
+  h2 { break-after: avoid; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <h1>AI Engineering Journal</h1>
+  </header>
+
+  <div class="meta">
+    <span><b>Team name</b>Old Men</span>
+    <span><b>AI tools used</b>Claude Code (Claude Opus) for engineering; Gemini 2.5 Flash inside the product, to read supplier emails</span>
+  </div>
+
+  <section class="part">
+    <h2>1. AI Strategy</h2>
+    <p>We used AI in two separate roles. As an engineering assistant, Claude Code worked inside our repository: it turned our Round 1 proposal into a plan and design documents, wrote the typed code and its tests, ran every check in Docker and scripted the demo video. We kept the decisions: scope, data flow, which market gets the full pilot and what the video shows. Every change passed lint, strict typing, tests and CI, and we reviewed each pull request. Inside the product, Gemini 2.5 Flash reads supplier emails. There, AI only assists: it extracts the order, date and quantity and quotes its evidence, eight rule-based checks test the answer, and a person approves before any date reaches the risk rules. If the model fails, the email falls back to manual entry, as staff work today.</p>
+  </section>
+
+  <section class="part">
+    <h2>2. AI Usage log</h2>
+    <p class="note">Original estimates are the team's estimates without AI. Actual times are taken from our commit history.</p>
+    <table class="log">
+      <thead><tr><th>Stage</th><th>Purpose of using AI</th><th>Original time estimate</th><th>Actual time with AI</th><th>Human Validation</th><th>Outcome</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Design</td>
+          <td>Turn the Round 1 proposal into an MVP plan, a demo scenario, a high-level design and a low-level design per module</td>
+          <td>3 days</td>
+          <td>1 evening, plus a simplification pass</td>
+          <td>Checked every section against the brief and the proposal; cut the first design down to one app with four modules</td>
+          <td>Plan, HLD and LLD that the code follows; every choice traced to a problem in the proposal</td>
+        </tr>
+        <tr>
+          <td>Build</td>
+          <td>Write the API: ingest per country, one order timeline, five risk rules, tasks, plans, customer outbox and KPIs, with tests</td>
+          <td>5 days</td>
+          <td>About 1 day</td>
+          <td>Compared rule results with the expected-results table; strict type checks, lint and 52 tests in CI; reviewed the pull requests</td>
+          <td>Typed FastAPI service with no demo logic or demo state</td>
+        </tr>
+        <tr>
+          <td>Build</td>
+          <td>Write a simulator that plays the source systems of Sweden, Denmark and Norway into the API, step by step</td>
+          <td>3 days</td>
+          <td>1 night</td>
+          <td>An end-to-end test plays the whole week and checks every expected alert in all three countries</td>
+          <td>Reproducible demo week; country differences shown as settings, not code</td>
+        </tr>
+        <tr>
+          <td>AI feature</td>
+          <td>Design the supplier email reader: structured output from Gemini, eight checks, human review, and handling of every failure</td>
+          <td>3 days</td>
+          <td>Half a day</td>
+          <td>Ran both scenario emails through live Gemini and compared the result with the expected outcome; one test per check and per failure</td>
+          <td>Clear email ready to approve with its quoted sentence; unclear email sent to manual entry</td>
+        </tr>
+        <tr>
+          <td>Demo</td>
+          <td>Build the web screens, run everything in Docker and record the captioned MVP video from a script</td>
+          <td>5 days</td>
+          <td>About 1 day</td>
+          <td>Clicked through every screen, watched each recording and asked for shorter captions; a bug found while clicking got a regression test</td>
+          <td>3:35 video re-recorded with one command after every change</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="part">
+    <h2>3. Key AI Decisions</h2>
+    <table class="decisions">
+      <thead><tr><th>Task</th><th>AI suggestion</th><th>What your team did</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Architecture and data flow</td>
+          <td>One service per module, with seed data and a demo clock inside the API so the demo could jump between moments</td>
+          <td>Asked for one Python app with four modules and an API with no demo state. A separate simulator now pushes data through the same ingest endpoints a real connector would use, and time only moves forward, as real data does.</td>
+        </tr>
+        <tr>
+          <td>Testing the email AI</td>
+          <td>Mock the LLM inside the simulator so the demo always gets the same answer</td>
+          <td>Rejected: the simulator only sends emails, and reading them is the product's job. Tests use a fake extractor, the demo uses real Gemini, and the recorder stops if Gemini did not read the emails as the captions describe.</td>
+        </tr>
+        <tr>
+          <td>Model choice</td>
+          <td>Use the newest Gemini Flash model as the default</td>
+          <td>It returned 503 errors when busy, so we chose gemini-2.5-flash for stability and required every failure to be logged, retried up to three times and sent to manual entry.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="part">
+    <h2>4. Reflection</h2>
+
+    <div class="question">
+      <h3>1. Where did AI help your team the most?</h3>
+      <p>In going from design to working, tested code: a typed API, a simulator for three markets and a web app took days instead of the weeks we estimated. It also did the careful work we would have cut under time pressure: a test for every email check and every model failure, the Docker setup, and a scripted video we can re-record with one command after each change.</p>
+    </div>
+
+    <div class="question">
+      <h3>2. What AI output did you reject or modify, and why?</h3>
+      <p>We rejected the split into several services and the demo state inside the API, because they added moving parts the problem did not need. The first scenario used Swedish field names and a long data set that even we found hard to follow, so we asked for English everywhere and a shorter story. The first video had too much text on screen and a planned voice-over; we kept short subtitles only.</p>
+    </div>
+
+    <div class="question">
+      <h3>3. What engineering or business decisions required human judgment?</h3>
+      <p>Choosing what the MVP must prove (problem orders are caught early) and giving Sweden the full pilot while Denmark and Norway show their differences as settings. Keeping Lookout read-only, telling the customer only after a plan is confirmed, and requiring a person to approve every AI extraction. Reporting the KPI as it came out, 3 of 6 problems caught a day early against a 60% target, instead of tuning the scenario to pass.</p>
+    </div>
+
+    <div class="question">
+      <h3>4. Are there any obstacles when using AI?</h3>
+      <p>Code that passed its tests still failed in use: a database connection shared between threads broke when the web app sent parallel requests, and only running the app found it; we fixed it and added a regression test. The model service was sometimes busy or cut answers short, which needed explicit handling. In long sessions the assistant lost earlier context, so we kept every decision in the design documents it reads again, and it tended to add more than we asked for, so we trimmed.</p>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>

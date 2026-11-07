@@ -62,9 +62,9 @@ How each assessment criterion is met:
 | Deliverable | Content | Limit |
 |---|---|---|
 | `MVP.mp4` | Demo following [Demo video](#demo-video); in `deliverables/` | Per brief |
-| `User Journey.pdf` | Delivery coordinator journey for Order 1001, with a customer lane | Per brief |
+| `User Journey.pdf` | Delivery coordinator journey for Order 1001, end to end, then the supporting journeys: supplier email read by AI, order lookup across countries, KPIs for management. Screens are stills from the video | Per brief |
 | `System Context Diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems per country, supplier mailbox, SMS gateway, LLM provider, users. The simulator is labelled as standing in for the source systems | Per brief |
-| `AI Journal.pdf` | Exported from `deliverables/ai-journal.md`, filled in during the build | Per template |
+| `AI Journal.pdf` | Rendered from `deliverables/sources/ai-journal.html` with `make pdf` | Per template |
 
 ---
 
