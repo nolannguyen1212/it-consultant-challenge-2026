@@ -29,17 +29,30 @@ function subtitles(cues: readonly Cue[], offset: number): string {
     .join('\n')
 }
 
-function transcript(cues: readonly Cue[], offset: number): string {
-  const lines = ['# MVP video transcript', '', 'On-screen English captions, in order. Times are from the start of the video.', '']
-  let scene = ''
-  for (const cue of cues) {
-    if (cue.scene !== scene) {
-      scene = cue.scene
-      lines.push('', `## ${scene}`, '')
+function transcript(director: Director, offset: number): string {
+  const lines = [
+    '# MVP video transcript',
+    '',
+    'English captions shown on screen, in order. Times are from the start of the video.',
+    '',
+    '## Chapters',
+    '',
+    '00:00 Intro',
+    ...director.chapters.map((chapter) => `${minutes(chapter.start - offset)} ${chapter.title}`),
+  ]
+  let chapter = ''
+  for (const cue of director.cues) {
+    if (cue.chapter !== chapter) {
+      chapter = cue.chapter
+      lines.push('', `## ${chapter}`, '')
     }
-    lines.push(`- ${timestamp(cue.start - offset).slice(3, 8)} ${cue.text}`)
+    lines.push(`- ${minutes(cue.start - offset)} ${cue.text}`)
   }
   return `${lines.join('\n')}\n`
+}
+
+function minutes(milliseconds: number): string {
+  return timestamp(milliseconds).slice(3, 8)
 }
 
 async function record(): Promise<void> {
@@ -48,6 +61,7 @@ async function record(): Promise<void> {
   const browser = await chromium.launch()
   const context = await browser.newContext({
     baseURL: BASE_URL,
+    locale: 'en-US',
     viewport: VIEWPORT,
     recordVideo: { dir: rawDir, size: VIEWPORT },
   })
@@ -75,7 +89,7 @@ async function record(): Promise<void> {
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4,
   ])
   writeFileSync(join(OUTPUT_DIR, 'MVP.srt'), subtitles(director.cues, offset))
-  writeFileSync(join(OUTPUT_DIR, 'MVP transcript.md'), transcript(director.cues, offset))
+  writeFileSync(join(OUTPUT_DIR, 'MVP transcript.md'), transcript(director, offset))
   const seconds = Number(
     execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).toString().trim(),
   )
