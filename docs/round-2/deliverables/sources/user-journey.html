@@ -52,7 +52,7 @@
     <table class="overview">
       <tbody>
         <tr><th>Primary user</th><td>Store delivery coordinator, Uppsala Store, Sweden</td><th>Goal</th><td>Keep the delivery promise, or tell the customer early when it cannot be kept</td></tr>
-        <tr><th>Scenario</th><td>Order 1001, Berglund Groundworks Ltd: cement, rebar and a concrete mixer, promised Wed 18 Nov, 08:00 to 12:00</td><th>Trigger</th><td>Mon 16 Nov 07:45: the supplier confirms the mixer for Thursday. Today this is found on Wednesday, when the truck arrives without it</td></tr>
+        <tr><th>Scenario</th><td>Order 1001, Berglund Groundworks Ltd: cement, rebar and a concrete mixer, promised Wed 18 Nov, 08:00 to 12:00</td><th>Trigger</th><td>Mon 16 Nov 07:45: the supplier confirms the mixer for Wednesday, after the truck leaves. Today this is found on Wednesday, when the truck arrives without it</td></tr>
       </tbody>
     </table>
   </section>
@@ -63,7 +63,7 @@
       <article class="step">
         <div class="head"><span class="actor">Lookout</span><span class="time">Mon 07:45</span></div>
         <h3><span class="number">2.1</span>The supplier slips</h3>
-        <p>The supplier confirms the concrete mixer for <b>Thursday</b> in the purchasing system. Nobody is looking at it.</p>
+        <p>The supplier confirms the concrete mixer for <b>Wednesday</b>, the delivery day itself: it reaches the store after the truck leaves. Nobody is looking at it.</p>
         <p class="system"><b>Lookout</b> joins it into the order's timeline; the rule <i>Supplier late</i> fires on line 3 and creates a task for the store.</p>
       </article>
 
@@ -78,7 +78,7 @@
         <div class="head"><span class="actor">Coordinator</span><span class="time">Mon 08:01</span></div>
         <h3><span class="number">2.3</span>Understands why</h3>
         <img class="screen" src="screens/task.png" alt="Task with the reason and the suggested fix">
-        <p class="system">The <b>reason</b> (line 3 on Thursday, promised Wednesday) and a <b>suggested fix</b>.</p>
+        <p class="system">The <b>reason</b> (line 3 arrives Wednesday, too late for the 06:30 truck) and a <b>suggested fix</b>.</p>
       </article>
 
       <article class="step">
@@ -105,7 +105,7 @@
       <article class="step">
         <div class="head"><span class="actor">Coordinator</span><span class="time">Wed 18 and Thu 19</span></div>
         <h3><span class="number">2.7</span>The plan holds</h3>
-        <p>Wed 09:15: the truck delivers the cement and rebar on time. Thu 10:00: the mixer reaches the store for the second delivery.</p>
+        <p>Wed 09:15: the truck delivers the cement and rebar on time. Wed 10:00: the mixer reaches the store, ready for Thursday's second delivery.</p>
         <p class="system">The order counts as a problem <b>caught a day early</b> in the KPIs management sees.</p>
       </article>
 

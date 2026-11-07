@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import time, timedelta, timezone
+from datetime import date, time, timedelta, timezone
 from typing import Final, Literal
 
 from lookout.shared.model import Country, DeliveryWindow
@@ -11,6 +11,7 @@ DELIVERY_WINDOWS: Final[Mapping[WindowCode, DeliveryWindow]] = {
     "12-16": DeliveryWindow(time(12), time(16)),
 }
 CENTRAL_EUROPEAN_TIME: Final = timezone(timedelta(hours=1))
+SATURDAY: Final = 5
 
 
 @dataclass(frozen=True)
@@ -88,3 +89,11 @@ def find_supplier(supplier_id: str | None) -> Supplier | None:
 
 def window_code(window: DeliveryWindow) -> str:
     return f"{window.start:%H}-{window.end:%H}"
+
+
+def next_delivery_day(day: date) -> date:
+    """The first weekday after `day`. Trucks leave in the morning, so goods that reach the store on `day` go next."""
+    following = day + timedelta(days=1)
+    while following.weekday() >= SATURDAY:
+        following += timedelta(days=1)
+    return following

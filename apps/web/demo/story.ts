@@ -61,7 +61,7 @@ async function dataComingIn(director: Director, page: Page): Promise<void> {
 async function order1001(director: Director, page: Page): Promise<void> {
   director.chapter('Order 1001')
   await director.highlight(page.getByTestId('alert-1001'))
-  await director.say('The supplier confirms the mixer for Thursday. It was promised for Wednesday.')
+  await director.say('The supplier confirms the mixer for Wednesday, after the truck leaves.')
   await director.click(page.getByTestId('alert-1001').getByRole('link'))
   await director.highlight(page.getByTestId('flag-SUPPLIER_LATE'))
   await director.say('The coordinator sees why, with a suggested fix.')

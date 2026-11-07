@@ -221,7 +221,7 @@ flowchart LR
 
 ### Flow 1: a problem is caught and handled
 
-Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Thursday.
+Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Wednesday itself, so it reaches the store after the truck has left and can go on Thursday.
 
 ```mermaid
 sequenceDiagram
@@ -233,7 +233,7 @@ sequenceDiagram
     actor CU as Customer
 
     P->>SIM: Move forward to Monday 08:00
-    SIM->>API: Purchasing: supplier confirmed line 3 for Thursday (Mon 07:45)
+    SIM->>API: Purchasing: supplier confirmed line 3 for Wednesday (Mon 07:45)
     SIM->>API: Synced to Monday 08:00
     API->>API: Rule Supplier late fires on line 3
     API->>C: Task with reason and suggested split
@@ -359,7 +359,7 @@ erDiagram
 | Compute flags and tasks on read | Fewer moving parts; nothing can get out of sync |
 | One module decides risk | Every alert has one source and one clear reason |
 | Customer told only after a confirmed plan | The customer gets a decision, not an alarm |
-| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. The solution said "later than"; this is the stricter version |
+| Supplier late when the date is on or after the promise | The truck leaves on the morning of the promised date, so an item arriving that day is already late. The solution said "later than"; this is the stricter version. For the same reason the suggested fix plans the line for the first weekday after the supplier date, not the supplier date itself |
 
 ---
 

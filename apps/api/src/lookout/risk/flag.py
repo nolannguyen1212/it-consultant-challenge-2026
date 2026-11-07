@@ -26,6 +26,7 @@ class Flag:
     reason: str
     suggested_fix: str
     confirmed_date: date | None = None
+    suggested_date: date | None = None
 
     @property
     def active(self) -> bool:

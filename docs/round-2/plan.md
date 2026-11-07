@@ -97,7 +97,7 @@ Every source system sends the same simple shape: one order record, then events t
 
 | Order | Country | Rule | What happens |
 |---|---|---|---|
-| 1001 | SE | Supplier late | Promised Wednesday; the supplier confirms the concrete mixer for Thursday (the Round 1 worked example) |
+| 1001 | SE | Supplier late | Promised Wednesday; the supplier confirms the concrete mixer for Wednesday itself, after the truck leaves, so it goes on Thursday (the Round 1 worked example) |
 | 1002 | SE | Stock not reserved | Warehouse line still unreserved one day before departure |
 | 1003 | SE | Picking not started | Picking has not started 12 hours before departure |
 | 1004 | SE | Not dispatched | Shipment not dispatched by the 07:00 cut-off |
