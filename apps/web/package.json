@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc -b",
-    "generate:api": "npx --yes openapi-typescript@7.13.0 --default-non-nullable false ../../data/openapi/api.json -o src/api/lookout.generated.ts && npx --yes openapi-typescript@7.13.0 --default-non-nullable false ../../data/openapi/simulator.json -o src/api/simulator.generated.ts"
+    "generate:api": "npx --yes openapi-typescript@7.13.0 --default-non-nullable false ../../data/openapi/api.json -o src/api/lookout.generated.ts && npx --yes openapi-typescript@7.13.0 --default-non-nullable false ../../data/openapi/simulator.json -o src/api/simulator.generated.ts",
+    "record:demo": "node demo/record.ts"
   },
   "dependencies": {
     "openapi-fetch": "^0.17.0",
