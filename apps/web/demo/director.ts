@@ -158,6 +158,16 @@ export class Director {
     await this.page.waitForTimeout(SETTLE_MILLISECONDS)
   }
 
+  // Typing into a date field depends on which part the click lands on, so the date is set whole after the click.
+  async pickDate(target: Locator, isoDate: string): Promise<void> {
+    await this.click(target)
+    await target.fill(isoDate)
+    if ((await target.inputValue()) !== isoDate) {
+      throw new Error(`The date field did not take ${isoDate}`)
+    }
+    await this.page.waitForTimeout(SETTLE_MILLISECONDS)
+  }
+
   // A menu item may carry a count after its label, such as the emails waiting for a person.
   async navigate(label: string): Promise<void> {
     const name = new RegExp(`^${label}(?: [0-9]+)?$`)

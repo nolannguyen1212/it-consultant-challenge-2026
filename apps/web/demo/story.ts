@@ -23,6 +23,16 @@ async function expectEmailsReadByAi(page: Page): Promise<void> {
   }
 }
 
+async function expectTask(page: Page, orderId: string): Promise<void> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    if ((await page.request.get(`/api/tasks/${orderId}`)).ok()) {
+      return
+    }
+    await page.waitForTimeout(250)
+  }
+  throw new Error(`No task for order ${orderId}: the date entered for its email did not reach the rules`)
+}
+
 async function ratioOn(page: Page, testId: string): Promise<[string, string]> {
   const match = /(\d+) of (\d+)/.exec(await page.getByTestId(testId).innerText())
   return [match?.[1] ?? '0', match?.[2] ?? '0']
@@ -124,8 +134,9 @@ async function supplierEmails(director: Director, page: Page): Promise<void> {
   await director.highlight(windows.getByTestId('checks'))
   await director.say('"Early next week" is not a date, so the AI does not guess one.')
   await director.say('The coordinator asks the supplier and enters Tuesday the 24th.')
-  await director.type(windows.getByLabel('Delivery date'), '11242026')
+  await director.pickDate(windows.getByLabel('Delivery date'), '2026-11-24')
   await director.click(windows.getByTestId('save-approve'))
+  await expectTask(page, '1007')
   await director.navigate('Tasks')
   await director.highlight(page.getByTestId('task-1007'))
   await director.say('Order 1007 is flagged on Monday, four days before its Friday delivery.')
