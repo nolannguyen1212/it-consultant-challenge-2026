@@ -1,21 +1,13 @@
 :root {
-  --ink: #111827;
-  --muted: #4b5563;
-  --faint: #6b7280;
-  --line: #d1d5db;
-  --panel: #f9fafb;
+  --ink: #0f172a;
+  --body: #1f2937;
+  --muted: #475569;
+  --faint: #64748b;
+  --line: #cbd5e1;
+  --rule: #0f172a;
+  --panel: #f8fafc;
   --brand: #1d4ed8;
-  --brand-soft: #e8efff;
-  --join: #e0f2fe;
-  --join-edge: #0284c7;
-  --check: #fef3c7;
-  --check-edge: #d97706;
-  --act: #dcfce7;
-  --act-edge: #16a34a;
-  --ai: #ede9fe;
-  --ai-edge: #7c3aed;
-  --external: #f3f4f6;
-  --external-edge: #6b7280;
+  --brand-soft: #eff4ff;
 }
 
 * {
@@ -30,115 +22,165 @@ html {
 body {
   margin: 0;
   background: #ffffff;
-  color: var(--ink);
-  font: 400 9.5pt/1.4 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+  color: var(--body);
+  font: 400 9pt/1.42 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
 }
 
 .page {
   break-after: page;
   display: flex;
   flex-direction: column;
-  gap: 4mm;
+  gap: 3.2mm;
 }
 
 .page:last-child {
   break-after: auto;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 17pt;
-  line-height: 1.2;
+.doc {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1mm 8mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.6mm solid var(--rule);
 }
 
-header p {
-  margin: 1.5mm 0 0;
+.doc .kicker {
+  grid-column: 1 / -1;
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.doc h1 {
+  margin: 0;
+  font-size: 19pt;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.doc .summary {
+  grid-column: 1;
+  margin: 0;
   color: var(--muted);
+  max-width: 175mm;
+}
+
+.doc dl {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.6mm 4mm;
+  margin: 0;
+  font-size: 7.8pt;
+}
+
+.doc dt {
+  color: var(--faint);
+}
+
+.doc dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
 }
 
 h2 {
-  margin: 0 0 2mm;
+  display: flex;
+  align-items: baseline;
+  gap: 2.5mm;
+  margin: 0;
+  padding-bottom: 1mm;
   font-size: 11.5pt;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 0.25mm solid var(--line);
+}
+
+h2 .number,
+h3 .number {
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
 }
 
 h3 {
+  display: flex;
+  gap: 2mm;
   margin: 0;
   font-size: 9.5pt;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 p {
   margin: 0;
 }
 
-.meta {
+section.block {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2mm 6mm;
-  padding: 2.5mm 3.5mm;
-  background: var(--panel);
-  border: 0.3mm solid var(--line);
-  border-radius: 1.5mm;
+  flex-direction: column;
+  gap: 2mm;
 }
 
-.meta b {
-  color: var(--faint);
-  font-weight: 600;
-  margin-right: 1.5mm;
-}
-
-.tag {
-  display: inline-block;
-  padding: 0.3mm 1.8mm;
-  border-radius: 1mm;
-  font-size: 7.5pt;
-  font-weight: 600;
-  background: var(--external);
+.caption {
+  font-size: 7.8pt;
   color: var(--muted);
 }
 
-.tag.person {
-  background: var(--brand-soft);
-  color: var(--brand);
-}
-
-.tag.system {
-  background: var(--brand);
-  color: #ffffff;
-}
-
-.tag.ai {
-  background: var(--ai);
-  color: var(--ai-edge);
+.caption b {
+  color: var(--ink);
+  font-weight: 600;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 8.2pt;
 }
 
 th,
 td {
   text-align: left;
   vertical-align: top;
-  padding: 1.6mm 2mm;
-  border-bottom: 0.3mm solid var(--line);
+  padding: 1.2mm 2mm;
+  border-bottom: 0.25mm solid var(--line);
 }
 
-th {
-  font-size: 8pt;
-  color: var(--faint);
+thead th {
+  font-size: 7.5pt;
   font-weight: 600;
-  background: var(--panel);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 0.4mm solid var(--rule);
 }
 
-.note {
-  color: var(--muted);
-  font-size: 8.5pt;
+tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  width: 32mm;
+}
+
+code {
+  font-family: 'IBM Plex Mono', Menlo, monospace;
+  font-size: 0.92em;
 }
 
 img.screen {
   display: block;
   width: 100%;
-  border: 0.3mm solid var(--line);
-  border-radius: 1mm;
+  border: 0.25mm solid var(--line);
+}
+
+.actor {
+  font-size: 7.3pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
