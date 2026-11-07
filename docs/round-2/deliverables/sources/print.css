@@ -1,0 +1,186 @@
+:root {
+  --ink: #0f172a;
+  --body: #1f2937;
+  --muted: #475569;
+  --faint: #64748b;
+  --line: #cbd5e1;
+  --rule: #0f172a;
+  --panel: #f8fafc;
+  --brand: #1d4ed8;
+  --brand-soft: #eff4ff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--body);
+  font: 400 9pt/1.42 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.page {
+  break-after: page;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+}
+
+.page:last-child {
+  break-after: auto;
+}
+
+.doc {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1mm 8mm;
+  padding-bottom: 2.5mm;
+  border-bottom: 0.6mm solid var(--rule);
+}
+
+.doc .kicker {
+  grid-column: 1 / -1;
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.doc h1 {
+  margin: 0;
+  font-size: 19pt;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.doc .summary {
+  grid-column: 1;
+  margin: 0;
+  color: var(--muted);
+  max-width: 175mm;
+}
+
+.doc dl {
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.6mm 4mm;
+  margin: 0;
+  font-size: 7.8pt;
+}
+
+.doc dt {
+  color: var(--faint);
+}
+
+.doc dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 2.5mm;
+  margin: 0;
+  padding-bottom: 1mm;
+  font-size: 11.5pt;
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 0.25mm solid var(--line);
+}
+
+h2 .number,
+h3 .number {
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+h3 {
+  display: flex;
+  gap: 2mm;
+  margin: 0;
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+p {
+  margin: 0;
+}
+
+section.block {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+}
+
+.caption {
+  font-size: 7.8pt;
+  color: var(--muted);
+}
+
+.caption b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.2pt;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 1.2mm 2mm;
+  border-bottom: 0.25mm solid var(--line);
+}
+
+thead th {
+  font-size: 7.5pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+  border-bottom: 0.4mm solid var(--rule);
+}
+
+tbody th {
+  font-weight: 600;
+  color: var(--ink);
+  width: 32mm;
+}
+
+code {
+  font-family: 'IBM Plex Mono', Menlo, monospace;
+  font-size: 0.92em;
+}
+
+img.screen {
+  display: block;
+  width: 100%;
+  border: 0.25mm solid var(--line);
+}
+
+.actor {
+  font-size: 7.3pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
