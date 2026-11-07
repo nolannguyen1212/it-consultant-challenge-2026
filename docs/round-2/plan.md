@@ -114,7 +114,7 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-Recorded by a script (`apps/web/demo/`, `make video`) against the running app in Docker: English captions on screen, no voice-over, highlighted elements, under the limit set by the brief. The script also writes the captions as `MVP.srt` and `MVP transcript.md`.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app in Docker: English captions on screen, no voice-over, highlighted elements, under the limit set by the brief. The script writes `MVP.mp4`, the captions as `MVP.srt` and `MVP transcript.md` into `docs/round-2/`.
 
 1. Opening: the problem and the Round 1 promise for order 1001.
 2. Architecture: the simulator plays three countries' systems; the API joins, checks and acts; principles.
