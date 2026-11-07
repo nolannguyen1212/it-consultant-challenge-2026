@@ -114,14 +114,19 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-1. Problem: order data sits in four systems; late orders are found when the truck arrives.
-2. Architecture: the simulator plays the source systems of three countries; adapters and the shared core are the product.
-3. Order 1001 is flagged on Monday; the coordinator opens its timeline in order lookup and splits the delivery.
-4. The customer receives an update, built from timeline facts only.
-5. Supplier emails: AI extraction, approval for 1006, manual entry for 1007.
-6. Denmark and Norway: order lookup for 2001, the failed delivery 2002, the Norwegian setting behind 3001.
-7. Overview and KPIs by store and country across the demo week.
-8. Changes since Round 1 and why.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app in Docker: English captions on screen, no voice-over, highlighted elements, under the limit set by the brief. The script also writes the captions as `MVP.srt` and `MVP transcript.md`.
+
+1. Opening: the problem and the Round 1 promise for order 1001.
+2. Architecture: the simulator plays three countries' systems; the API joins, checks and acts; principles.
+3. Data flowing in: live mode sends the week; records are checked as they arrive.
+4. Order 1001: alert on Monday, reason and timeline from four systems, prefilled split, read-only checklist, customer SMS.
+5. Data quality: two untrusted records set aside.
+6. Supplier emails: AI reading with evidence and checks, approval raises order 1006; a vague email goes to manual entry.
+7. Other rules: by Tuesday morning every rule has fired; problems fixed in time resolve themselves.
+8. Three markets: Norway's 36-hour setting, Denmark's order lookup and failed delivery in the same task list.
+9. Results: Round 1 KPIs and go / no-go, stores compared.
+10. Changes since Round 1 and why.
+11. Closing: Join, Check, Act.
 
 ---
 
