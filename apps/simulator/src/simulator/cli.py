@@ -31,7 +31,7 @@ def serve(config: Config, arguments: argparse.Namespace) -> None:
     if not player.started():
         player.advance_to(DEMO_START)
         print(f"Sent everything known before {DEMO_START.isoformat()}")
-    uvicorn.run(create_app(Live(player)), host="127.0.0.1", port=config.port)
+    uvicorn.run(create_app(Live(player)), host=config.host, port=config.port)
 
 
 def advance(config: Config, arguments: argparse.Namespace) -> None:

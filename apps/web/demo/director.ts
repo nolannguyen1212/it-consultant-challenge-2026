@@ -1,0 +1,169 @@
+import type { Locator, Page } from '@playwright/test'
+
+export type Cue = {
+  readonly chapter: string
+  readonly text: string
+  readonly start: number
+  readonly end: number
+}
+
+export type Chapter = {
+  readonly title: string
+  readonly start: number
+}
+
+const MILLISECONDS_PER_WORD = 290
+const MINIMUM_CAPTION_MILLISECONDS = 1900
+const EXTRA_CAPTION_MILLISECONDS = 900
+const MAXIMUM_CAPTION_CHARACTERS = 78
+const SETTLE_MILLISECONDS = 1200
+const SCROLL_MILLISECONDS = 700
+const PIXELS_PER_MOUSE_STEP = 18
+
+export function readingTime(text: string): number {
+  const words = text.split(/\s+/).filter(Boolean).length
+  return Math.max(MINIMUM_CAPTION_MILLISECONDS, words * MILLISECONDS_PER_WORD + EXTRA_CAPTION_MILLISECONDS)
+}
+
+export function captionLines(text: string): string[] {
+  const sentences = text.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) ?? [text]
+  return sentences.flatMap((sentence) => splitLong(sentence.trim())).filter(Boolean)
+}
+
+function splitLong(sentence: string): string[] {
+  if (sentence.length <= MAXIMUM_CAPTION_CHARACTERS) {
+    return [sentence]
+  }
+  const middle = sentence.length / 2
+  const breaks = [...sentence.matchAll(/[,;:] | (?:but|so|and|which|because) /g)]
+    .map((match) => (match.index ?? 0) + (match[0].startsWith(' ') ? 0 : 1))
+    .filter((index) => index > 20 && index < sentence.length - 20)
+  const split = breaks.sort((left, right) => Math.abs(left - middle) - Math.abs(right - middle))[0]
+  if (split === undefined) {
+    return [sentence]
+  }
+  return [...splitLong(sentence.slice(0, split).trim()), ...splitLong(sentence.slice(split).trim())]
+}
+
+export class Director {
+  readonly page: Page
+  readonly startedAt: number
+  readonly cues: Cue[] = []
+  readonly chapters: Chapter[] = []
+  firstFrameAt: number | null = null
+  private chapterTitle = ''
+  private mouse = { x: 720, y: 450 }
+
+  constructor(page: Page, startedAt: number) {
+    this.page = page
+    this.startedAt = startedAt
+  }
+
+  elapsed(): number {
+    return Date.now() - this.startedAt
+  }
+
+  chapter(title: string): void {
+    this.chapterTitle = title
+    this.chapters.push({ title, start: this.elapsed() })
+  }
+
+  async pause(milliseconds: number): Promise<void> {
+    await this.page.waitForTimeout(milliseconds)
+  }
+
+  async say(text: string, extraMilliseconds = 0): Promise<void> {
+    const lines = captionLines(text)
+    for (const [index, line] of lines.entries()) {
+      await this.page.evaluate((caption) => window.demo.caption(caption), line)
+      const start = this.elapsed()
+      const pause = readingTime(line) + (index === lines.length - 1 ? extraMilliseconds : 0)
+      await this.page.waitForTimeout(pause)
+      this.cues.push({ chapter: this.chapterTitle, text: line, start, end: this.elapsed() })
+    }
+    await this.page.evaluate(() => window.demo.caption(''))
+  }
+
+  async card(title: string, lines: readonly string[], milliseconds: number): Promise<void> {
+    await this.page.evaluate(([heading, items]) => window.demo.card(heading, items), [title, lines] as const)
+    this.firstFrameAt ??= this.elapsed()
+    await this.page.waitForTimeout(milliseconds)
+    await this.page.evaluate(() => window.demo.clearCard())
+  }
+
+  async highlight(target: Locator): Promise<void> {
+    await this.bringIntoView(target)
+    const handle = await target.elementHandle()
+    if (handle === null) {
+      throw new Error(`Cannot highlight an element that is not on the page: ${target.toString()}`)
+    }
+    await this.page.evaluate((element) => window.demo.highlight(element), handle)
+    await handle.dispose()
+  }
+
+  async clearHighlight(): Promise<void> {
+    await this.page.evaluate(() => window.demo.clearHighlight())
+  }
+
+  async click(target: Locator): Promise<void> {
+    await this.clearHighlight()
+    await this.moveTo(target)
+    await target.click()
+    await this.page.waitForTimeout(SETTLE_MILLISECONDS)
+  }
+
+  async type(target: Locator, text: string): Promise<void> {
+    await this.click(target)
+    await target.pressSequentially(text, { delay: 140 })
+    await this.page.waitForTimeout(SETTLE_MILLISECONDS)
+  }
+
+  async navigate(label: string): Promise<void> {
+    await this.click(this.page.getByRole('navigation').getByRole('link', { name: label, exact: true }))
+  }
+
+  async advance(preset: string, expectedPosition: string): Promise<void> {
+    const button = this.page.getByTestId(`preset-${preset}`)
+    if ((await button.count()) === 0) {
+      return
+    }
+    await this.click(button)
+    await this.page.getByTestId('simulator-position').getByText(expectedPosition).waitFor({ timeout: 90_000 })
+    await this.page.waitForTimeout(SETTLE_MILLISECONDS)
+  }
+
+  async selectCountry(name: string): Promise<void> {
+    const select = this.page.getByTestId('country-select')
+    await this.clearHighlight()
+    await this.moveTo(select)
+    await this.page.mouse.down()
+    await this.page.mouse.up()
+    await select.selectOption({ label: name })
+    await this.page.waitForTimeout(SETTLE_MILLISECONDS)
+  }
+
+  private async bringIntoView(target: Locator): Promise<void> {
+    const inView = await target.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      return box.top >= 60 && box.bottom <= window.innerHeight - 170
+    })
+    if (!inView) {
+      await target.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+      await this.page.waitForTimeout(SCROLL_MILLISECONDS)
+    }
+  }
+
+  private async moveTo(target: Locator): Promise<void> {
+    await this.bringIntoView(target)
+    const box = await target.boundingBox()
+    if (box === null) {
+      throw new Error(`Cannot reach an element that is not visible: ${target.toString()}`)
+    }
+    const destination = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+    const distance = Math.hypot(destination.x - this.mouse.x, destination.y - this.mouse.y)
+    const steps = Math.max(8, Math.round(distance / PIXELS_PER_MOUSE_STEP))
+    await this.page.mouse.move(destination.x, destination.y, { steps })
+    this.mouse = destination
+    await this.page.waitForTimeout(250)
+  }
+}

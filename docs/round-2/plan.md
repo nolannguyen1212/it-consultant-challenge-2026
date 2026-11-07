@@ -61,10 +61,10 @@ How each assessment criterion is met:
 
 | Deliverable | Content | Limit |
 |---|---|---|
-| `MVP.mp4` | Demo following [Demo video](#demo-video) | Per brief |
+| `MVP.mp4` | Demo following [Demo video](#demo-video); in `deliverables/` | Per brief |
 | `User Journey.pdf` | Delivery coordinator journey for Order 1001, with a customer lane | Per brief |
 | `System Context Diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems per country, supplier mailbox, SMS gateway, LLM provider, users. The simulator is labelled as standing in for the source systems | Per brief |
-| `AI Journal.pdf` | Exported from `ai-journal.md`, filled in during the build | Per template |
+| `AI Journal.pdf` | Exported from `deliverables/ai-journal.md`, filled in during the build | Per template |
 
 ---
 
@@ -89,7 +89,7 @@ Every source maps into it; nothing above the adapter reads source files.
 
 ## Scenario
 
-The demo week is played by the simulator; it is code, not committed data. Everything is fictional and in English: names, companies and addresses are invented, Swedish phone numbers use the range Sweden reserves for fiction, Danish and Norwegian numbers are deliberately invalid. Details are in `lld/scenario.md`.
+The demo week is played by the simulator; it is code, not committed data. Everything is fictional and in English: names, companies and addresses are invented, Swedish phone numbers use the range Sweden reserves for fiction, Danish and Norwegian numbers are deliberately invalid. Details are in `../design/lld/scenario.md`.
 
 Every source system sends the same simple shape: one order record, then events that point to it. Every record carries the time it became known; the API shows only what was known at "now".
 
@@ -114,14 +114,19 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-1. Problem: order data sits in four systems; late orders are found when the truck arrives.
-2. Architecture: the simulator plays the source systems of three countries; adapters and the shared core are the product.
-3. Order 1001 is flagged on Monday; the coordinator opens its timeline in order lookup and splits the delivery.
-4. The customer receives an update, built from timeline facts only.
-5. Supplier emails: AI extraction, approval for 1006, manual entry for 1007.
-6. Denmark and Norway: order lookup for 2001, the failed delivery 2002, the Norwegian setting behind 3001.
-7. Overview and KPIs by store and country across the demo week.
-8. Changes since Round 1 and why.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app in Docker, in the style of a short screen recording: short English captions at the bottom, no voice-over, a real cursor, a thin outline on the element being discussed. Where the screen speaks for itself, there is no caption. The script writes `MVP.mp4`, `MVP.srt` and `MVP transcript.md` (with chapter times) into `deliverables/`.
+
+1. Intro: product name and one line.
+2. The problem: data in separate systems, late deliveries found at the truck.
+3. How it works: the simulator plays three countries' systems; Lookout joins, checks and creates tasks.
+4. Data coming in: live mode sends the week.
+5. Order 1001: alert on Monday, reason and fix, timeline from four systems, prefilled split, read-only checklist, customer SMS.
+6. Data quality: untrusted records set aside.
+7. Supplier emails and AI: Gemini reads, every answer checked, a person approves and order 1006 is flagged; a vague email raises nothing.
+8. The other rules: by Tuesday every rule has fired.
+9. Three countries: Norway's 36-hour setting, Denmark's order lookup and the same task list.
+10. Results: Round 1 go / no-go and stores compared.
+11. What changed since Round 1, then "Join. Check. Act."
 
 ---
 

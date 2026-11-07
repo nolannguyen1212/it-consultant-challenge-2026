@@ -1,8 +1,6 @@
 # Solution: Fulfilment Control Layer
 
-The team's chosen solution for the IT Consultant Challenge 2026. It is shared across all rounds: each round's deliverables live in `round-N/` and build on this document.
-
-Round 1 deliverables: the deck `round-1/deck.pptx` and its script `round-1/script.md`. Every choice is reasoned from the Round 1 brief (`round-1/brief.md`). The brief gives no figures, so every number in this document and in the deck is an assumption: each one is listed under [Assumptions](#assumptions) with its reason and how it would be tested. The brief allows this: "You may make reasonable assumptions where information is not provided. Clearly state and justify your assumptions."
+The fulfilment control layer: the problem it solves, the proposed solution and the reasoning behind it. The brief gives no figures, so every number in this document is an assumption: each one is listed under [Assumptions](#assumptions) with its reason and how it would be tested. The brief allows this: "You may make reasonable assumptions where information is not provided. Clearly state and justify your assumptions."
 
 ## Index
 
@@ -25,7 +23,6 @@ Round 1 deliverables: the deck `round-1/deck.pptx` and its script `round-1/scrip
 - [Risks and responses](#risks-and-responses)
 - [Anticipated questions](#anticipated-questions)
 - [Open questions](#open-questions)
-- [Deck map](#deck-map)
 
 ---
 
@@ -410,22 +407,3 @@ If the organisers answer any of these, replace the matching assumption with the 
 - Number of stores and deliveries per country
 - Baseline delivery performance and cost of a failed delivery
 - Budget and timeline expectations
-
----
-
-## Deck map
-
-The deck shows the claims; the explanation of every figure is in the speaker notes (`round-1/script.md`) and in this document.
-
-| Slide | Title | Brief question it answers | Section here |
-|---|---|---|---|
-| 1 | Keeping the delivery promise across three markets | — | — |
-| 2 | Fix the delivery promise first, on top of today's systems | All six, in one page | [Answer on one page](#answer-on-one-page) |
-| 3 | All four challenges end in one place: the delivery | Which problem? Who experiences it? | [Why this comes first](#why-this-comes-first), [Who experiences it](#who-experiences-it) |
-| 4 | Fulfilment scores highest on impact and on speed to results | Why is it important? | [Why this comes first](#why-this-comes-first) |
-| 5 | A control layer that joins, checks and acts | What solution do you propose? | [Proposed solution](#proposed-solution), [Why this architecture](#why-this-architecture) |
-| 6 | Order 1001: found on Monday, not on Wednesday | What solution do you propose? | [Worked example](#worked-example-one-order) |
-| 7 | AI only where fixed rules fall short | Where and how could AI create value? | [Where AI creates value](#where-ai-creates-value) |
-| 8 | Prove one thing first: problem orders are caught early | What is the scope of your MVP? | [MVP scope](#mvp-scope) |
-| 9 | One core, adapted to each country | Scale, local differences, impact on employees | [Rollout](#rollout-across-markets), [Risks](#risks-and-responses) |
-| 10 | Small pilot to prove it, large value at scale | Measurable business impact | [Business impact](#business-impact) |

@@ -160,7 +160,7 @@ An approved or corrected review joins the timeline as a `supplier_confirmed` eve
 | Input | Email subject, body and received time only. No customer data |
 | Instruction | Extract the purchase order number, the confirmed delivery date, the confirmed quantity and the exact sentence the date comes from. Return null for anything not stated. Set `dateIsExplicit` to false for vague phrases |
 | Output | Structured output matching the schema below; every field is required and may be null |
-| Timeout | 20 seconds, one retry |
+| Timeout | 20 seconds per attempt; a busy model or a network error is retried up to 3 times with growing waits |
 
 **Output schema**
 
