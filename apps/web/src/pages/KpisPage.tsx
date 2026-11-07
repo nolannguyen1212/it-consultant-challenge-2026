@@ -34,7 +34,7 @@ export function KpisPage() {
             <div className="kpis">
               <KpiCard label="On time and complete" ratio={kpis.onTimeComplete} testId="kpi-on-time" />
               <KpiCard label="Problems caught a day early" ratio={kpis.caughtDayEarly} testId="kpi-caught-early" />
-              <KpiCard label="Customers informed" ratio={kpis.customersInformed} testId="kpi-informed" />
+              <KpiCard label="Affected customers informed" ratio={kpis.customersInformed} testId="kpi-informed" />
               <KpiCard label="Data quality" ratio={kpis.dataQuality} testId="kpi-data-quality" />
             </div>
             <div className="columns">

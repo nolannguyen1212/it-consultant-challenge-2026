@@ -34,6 +34,8 @@ def test_order_1001_journey(loaded: TestClient) -> None:
         "Questions? Call 070-174 06 90."
     )
     assert len(loaded.get("/api/outbox").json()) == 1
+    informed = loaded.get("/api/kpis", params={"country": "SE"}).json()["customersInformed"]
+    assert (informed["numerator"], informed["denominator"]) == (1, 1)
 
 
 def test_emails_need_review_before_they_count(loaded: TestClient) -> None:

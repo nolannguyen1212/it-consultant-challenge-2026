@@ -88,6 +88,8 @@ def test_the_demo_week_gives_exactly_the_expected_results(api: TestClient, tmp_p
         ("NOT_DISPATCHED", 2),
         ("DELIVERY_FAILED", 1),
     ]
+    # 1001 (mixer missing), 1004 (late), 1005 (failed), 1006 (tiles missing) and 1007 (not sent): nobody was told.
+    assert kpis["customersInformed"] == {"numerator": 0, "denominator": 5, "value": 0.0}
 
 
 def test_a_date_entered_for_a_vague_email_flags_the_order_on_monday(api: TestClient, tmp_path: Path) -> None:
