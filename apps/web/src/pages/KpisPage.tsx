@@ -1,9 +1,19 @@
 import { lookout, unwrap } from '../api/client.ts'
+import type { NotCaughtEarly } from '../api/types.ts'
 import { CountCard, KpiCard } from '../components/KpiCard.tsx'
 import { Show } from '../components/state.tsx'
 import { formatRatio, humanize } from '../format.ts'
 import { useLoad } from '../hooks/useLoad.ts'
 import { useMarket } from '../state/useMarket.ts'
+
+// Why a problem could not be seen a day before the truck left. Every market checks picking 12 h before departure.
+const WHY_NOT_EARLY: Record<NonNullable<NotCaughtEarly['ruleId']>, string> = {
+  SUPPLIER_LATE: 'the supplier date came in less than a day before departure',
+  STOCK_NOT_RESERVED: 'the stock check fired less than a day before departure',
+  PICK_NOT_STARTED: 'picking is checked 12 h before departure',
+  NOT_DISPATCHED: 'it happens on the delivery day',
+  DELIVERY_FAILED: 'it happens on the delivery day',
+}
 
 export function KpisPage() {
   const { country, market } = useMarket()
@@ -38,6 +48,29 @@ export function KpisPage() {
                     </li>
                   ))}
                 </ul>
+                {kpis.notCaughtEarly.length > 0 && (
+                  <>
+                    <h2>Not caught a day early, and why</h2>
+                    <table data-testid="not-caught-early">
+                      <thead>
+                        <tr>
+                          <th>First alert</th>
+                          <th>Orders</th>
+                          <th>Why</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {kpis.notCaughtEarly.map((item) => (
+                          <tr key={item.ruleId ?? 'none'}>
+                            <td>{item.name}</td>
+                            <td>{item.orders}</td>
+                            <td>{item.ruleId === null ? 'no rule saw it' : WHY_NOT_EARLY[item.ruleId]}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </>
+                )}
                 <h2>Alerts by rule</h2>
                 <table>
                   <thead>

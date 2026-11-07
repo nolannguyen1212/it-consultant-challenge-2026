@@ -37,6 +37,15 @@ class RuleCount:
 
 
 @dataclass(frozen=True)
+class NotCaughtEarly:
+    """Problem orders not caught a day early, by the rule that saw them first (None: no rule saw them)."""
+
+    rule_id: RuleId | None
+    name: str
+    orders: int
+
+
+@dataclass(frozen=True)
 class GoNoGo:
     criterion: str
     threshold: float
@@ -49,6 +58,7 @@ class Kpis:
     store_id: str | None
     on_time_complete: Ratio
     caught_day_early: Ratio
+    not_caught_early: tuple[NotCaughtEarly, ...]
     flags_by_rule: tuple[RuleCount, ...]
     tasks_by_status: Mapping[TaskStatus, int]
     customers_informed: Ratio
@@ -77,6 +87,27 @@ def caught_early(view: OrderView, flags: Sequence[Flag]) -> bool:
         return False
     first_detected = min(flag.detected_at for flag in flags)
     return first_detected <= view.shipment.shipment.planned_departure - timedelta(hours=CAUGHT_EARLY_HOURS)
+
+
+def first_rule(flags: Sequence[Flag]) -> RuleId | None:
+    first = min(flags, key=lambda flag: (flag.detected_at, flag.flag_id), default=None)
+    return None if first is None else first.rule_id
+
+
+def not_caught_early(
+    problems: Sequence[OrderView], flags_by_order: Mapping[str, Sequence[Flag]]
+) -> tuple[NotCaughtEarly, ...]:
+    missed = Counter(
+        first_rule(flags)
+        for view in problems
+        if not caught_early(view, flags := flags_by_order.get(view.order.order_id, []))
+    )
+    rules: list[RuleId | None] = [*RULE_NAMES, None]
+    return tuple(
+        NotCaughtEarly(rule_id, "No alert" if rule_id is None else RULE_NAMES[rule_id], missed[rule_id])
+        for rule_id in rules
+        if missed[rule_id]
+    )
 
 
 def compute_kpis(
@@ -119,6 +150,7 @@ def compute_kpis(
         store_id=store_id,
         on_time_complete=Ratio(sum(map(is_on_time_and_complete, due)), len(due)),
         caught_day_early=caught,
+        not_caught_early=not_caught_early(problems, flags_by_order),
         flags_by_rule=tuple(
             RuleCount(
                 rule_id,

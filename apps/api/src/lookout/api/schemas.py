@@ -483,6 +483,12 @@ class RuleCountSchema(Schema):
     cleared: int
 
 
+class NotCaughtEarlySchema(Schema):
+    rule_id: RuleId | None
+    name: str
+    orders: int
+
+
 class GoNoGoSchema(Schema):
     criterion: str
     threshold: float
@@ -500,6 +506,7 @@ class KpisSchema(Schema):
     store_id: str | None
     on_time_complete: RatioSchema
     caught_day_early: RatioSchema
+    not_caught_early: list[NotCaughtEarlySchema]
     flags_by_rule: list[RuleCountSchema]
     tasks_by_status: TasksByStatusSchema
     customers_informed: RatioSchema
@@ -513,6 +520,10 @@ class KpisSchema(Schema):
             store_id=kpis.store_id,
             on_time_complete=RatioSchema.of(kpis.on_time_complete),
             caught_day_early=RatioSchema.of(kpis.caught_day_early),
+            not_caught_early=[
+                NotCaughtEarlySchema(rule_id=item.rule_id, name=item.name, orders=item.orders)
+                for item in kpis.not_caught_early
+            ],
             flags_by_rule=[
                 RuleCountSchema(rule_id=count.rule_id, name=count.name, active=count.active, cleared=count.cleared)
                 for count in kpis.flags_by_rule

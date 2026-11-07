@@ -79,6 +79,14 @@ def test_the_demo_week_gives_exactly_the_expected_results(api: TestClient, tmp_p
     quarantine = [(record["country"], record["reason"]) for record in api.get("/api/quarantine").json()]
     assert quarantine == [("SE", "unknown_order"), ("SE", "unknown_event")]
     assert [market["country"] for market in api.get("/api/markets").json()] == ["SE", "DK", "NO"]
+    kpis = api.get("/api/kpis", params={"country": "SE"}).json()
+    assert kpis["caughtDayEarly"] == {"numerator": 3, "denominator": 6, "value": 0.5}
+    # The other three could not be seen a day before the truck left: the reason is shown next to the figure.
+    assert [(item["ruleId"], item["orders"]) for item in kpis["notCaughtEarly"]] == [
+        ("PICK_NOT_STARTED", 1),
+        ("NOT_DISPATCHED", 1),
+        ("DELIVERY_FAILED", 1),
+    ]
 
 
 def test_replaying_a_step_changes_nothing(api: TestClient, tmp_path: Path) -> None:
