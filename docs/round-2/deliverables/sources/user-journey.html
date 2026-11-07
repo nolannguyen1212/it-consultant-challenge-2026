@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>User Journey</title>
+<link rel="stylesheet" href="print.css">
+<style>
+  @page { size: A4 landscape; margin: 9mm 10mm; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .step { display: flex; flex-direction: column; gap: 1.4mm; padding: 2.5mm; border: 0.3mm solid var(--line);
+    border-radius: 1.5mm; background: #ffffff; }
+  .step .top { display: flex; align-items: center; gap: 1.5mm; }
+  .step .number { display: inline-flex; align-items: center; justify-content: center; width: 5mm; height: 5mm;
+    border-radius: 50%; background: var(--brand); color: #ffffff; font-size: 8pt; font-weight: 700; flex: none; }
+  .step .time { margin-left: auto; color: var(--faint); font-size: 8pt; }
+  .step p { font-size: 8.5pt; }
+  .step .does b { color: var(--brand); }
+  .step .why { color: var(--muted); font-size: 8pt; }
+  .step.outcome { background: var(--brand-soft); border-color: var(--brand); justify-content: center; }
+  .step.outcome h3 { font-size: 11pt; color: var(--brand); }
+  .step.outcome p { font-size: 9pt; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .compare div { padding: 2.5mm 3.5mm; border-radius: 1.5mm; font-size: 8.5pt; }
+  .compare .before { background: var(--external); }
+  .compare .after { background: var(--act); }
+  .lanes { display: flex; flex-direction: column; gap: 3mm; }
+  .lane { display: grid; grid-template-columns: 50mm 1fr; gap: 3mm; padding: 2.5mm; border: 0.3mm solid var(--line);
+    border-radius: 1.5mm; }
+  .lane .who p { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  .lane .who h2 { margin-bottom: 1mm; }
+  .lane .row { display: grid; gap: 3mm; }
+  .lane .row.three { grid-template-columns: repeat(3, 1fr); }
+  .lane .row.halves { grid-template-columns: 1fr 1fr; }
+  .pair { display: grid; grid-template-columns: 2fr 1fr; gap: 3mm; }
+  .lane.stack { display: flex; flex-direction: column; }
+  .lane.stack .who p { margin-top: 1mm; }
+  .lane figure { margin: 0; display: flex; flex-direction: column; gap: 1.2mm; }
+  .lane figcaption { font-size: 8.5pt; }
+  .lane figcaption b { color: var(--brand); }
+  .principles { font-size: 8.5pt; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; padding: 2.5mm 3mm;
+    background: var(--panel); border-radius: 1.5mm; }
+  .principles b { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<section class="page">
+  <header>
+    <h1>User Journey: a late delivery caught two days before the truck leaves</h1>
+    <p>The core journey of the MVP, end to end: one order, one coordinator, from the moment a supplier slips to the customer being told. Screens are taken from the MVP.</p>
+  </header>
+
+  <div class="meta">
+    <span><b>User</b>Store delivery coordinator, Uppsala Store, Sweden</span>
+    <span><b>Order</b>1001, Berglund Groundworks Ltd (business customer)</span>
+    <span><b>Promised</b>Wed 18 Nov, 08:00 to 12:00: cement, rebar and a concrete mixer</span>
+    <span><b>Truck leaves</b>Wed 18 Nov, 06:30</span>
+  </div>
+
+  <div class="steps">
+    <article class="step">
+      <div class="top"><span class="number">1</span><span class="tag system">Lookout</span><span class="time">Mon 16 Nov 07:45</span></div>
+      <h3>The supplier slips</h3>
+      <p>The supplier confirms the concrete mixer for <b>Thursday</b> in the purchasing system. Nobody is looking at it.</p>
+      <p class="does"><b>Lookout</b> joins the confirmation into the order's timeline. The rule <i>Supplier late</i> fires on line 3 and creates a task for the store.</p>
+      <p class="why">The order, warehouse, purchasing and carrier systems are read together; none of them is changed.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">2</span><span class="tag person">Coordinator</span><span class="time">Mon 08:00</span></div>
+      <h3>Sees the risk on the overview</h3>
+      <img class="screen" src="screens/overview.png" alt="Overview with the alert for order 1001">
+      <p class="does">One open task for Uppsala Store and the alert <b>Order 1001: Supplier late</b>.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">3</span><span class="tag person">Coordinator</span><span class="time">Mon 08:01</span></div>
+      <h3>Understands why</h3>
+      <img class="screen" src="screens/task.png" alt="Task with the reason and the suggested fix">
+      <p class="does">The task gives the <b>reason</b> (line 3 confirmed for Thu, promised Wed) and a <b>suggested fix</b>: split the delivery or move it.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">4</span><span class="tag person">Coordinator</span><span class="time">Mon 08:02</span></div>
+      <h3>Decides the new plan</h3>
+      <img class="screen" src="screens/plan.png" alt="Plan form with the split already filled in">
+      <p class="does">The split is <b>prefilled</b>: lines 1 and 2 keep Wednesday, line 3 comes Thursday 08:00 to 12:00. One click confirms it.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">5</span><span class="tag person">Coordinator</span><span class="time">Mon 08:03</span></div>
+      <h3>Updates the existing systems</h3>
+      <img class="screen" src="screens/checklist.png" alt="Checklist of changes in the existing systems">
+      <p class="does">Lookout is read-only, so it lists <b>what to change</b>: book a second shipment for line 3, keep the first for lines 1 and 2.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">6</span><span class="tag">Customer</span><span class="time">Mon 08:03</span></div>
+      <h3>The customer is told</h3>
+      <img class="screen" src="screens/sms.png" alt="SMS to the customer with the new plan">
+      <p class="does">An <b>SMS</b> with the confirmed plan goes to the customer, built only from timeline facts. In the MVP it lands in an outbox.</p>
+    </article>
+
+    <article class="step">
+      <div class="top"><span class="number">7</span><span class="tag person">Coordinator</span><span class="time">Wed 18 and Thu 19</span></div>
+      <h3>The plan holds</h3>
+      <p>Wed 09:15: the truck delivers the cement and rebar on time. Thu 10:00: the mixer reaches the store for the second delivery the customer was told about on Monday.</p>
+      <p class="does">The order counts as a problem <b>caught a day early</b> in the KPIs management sees.</p>
+    </article>
+
+    <article class="step outcome">
+      <h3>Two days to act instead of none</h3>
+      <p>Without Lookout, the gap is found on Wednesday when the truck arrives without the mixer and the crew stops work. With Lookout, it is found on Monday at 07:45, with the reason, the fix and the customer message ready.</p>
+    </article>
+  </div>
+
+  <div class="compare">
+    <div class="before"><b>Today:</b> four systems per country, nobody sees the whole order, late lines are found on the delivery day, staff chase status by phone and the customer hears last.</div>
+    <div class="after"><b>With Lookout:</b> one timeline per order, five clear rules check every line, the store gets a task with a reason and a fix, and the customer gets a decision instead of an alarm.</div>
+  </div>
+</section>
+
+<section class="page">
+  <header>
+    <h1>Supporting journeys that complete the core value</h1>
+    <p>The same layer serves the people around the coordinator. Each journey below is shown in the MVP.</p>
+  </header>
+
+  <div class="lanes">
+    <div class="lane">
+      <div class="who">
+        <h2>Supplier email, read by AI</h2>
+        <span class="tag person">Purchasing coordinator</span> <span class="tag ai">Gemini 2.5 Flash</span>
+        <p>Order 1006: the supplier writes that roof tiles promised for Thursday will come on Friday. The purchasing system still shows no date.</p>
+      </div>
+      <div class="row three">
+        <figure>
+          <img class="screen" src="screens/email.png" alt="Supplier email with the evidence sentence highlighted">
+          <figcaption><b>1. AI reads.</b> Gemini extracts the order, date and quantity, and quotes the sentence it used, highlighted in the email.</figcaption>
+        </figure>
+        <figure>
+          <img class="screen" src="screens/checks.png" alt="Eight checks against known orders">
+          <figcaption><b>2. Rules check the AI.</b> Eight checks against known orders: the order exists, the sender is the line's supplier, the date is explicit and plausible, the quantity matches.</figcaption>
+        </figure>
+        <figure>
+          <img class="screen" src="screens/flagged.png" alt="Task list with order 1006 flagged">
+          <figcaption><b>3. A person approves.</b> Only then does the date count: order 1006 gets a <i>Supplier late</i> task. An email without a clear date goes to manual entry and raises nothing.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="pair">
+      <div class="lane stack">
+        <div class="who">
+          <h2>Where is my order?</h2>
+          <span class="tag person">Customer-facing staff</span> <span class="tag">Denmark and Norway</span>
+          <p>A customer calls a Danish store about order 2001. A Norwegian store faces a stock problem on order 3001.</p>
+        </div>
+        <div class="row halves">
+          <figure>
+            <img class="screen" src="screens/lookup.png" alt="Order 2001 with one timeline from every system">
+            <figcaption><b>Search and answer.</b> Staff search "Hansen" and answer from one timeline across order, warehouse, purchasing and carrier, instead of four systems.</figcaption>
+          </figure>
+          <figure>
+            <img class="screen" src="screens/norway.png" alt="Norway overview with a stock alert for order 3001">
+            <figcaption><b>Same screens, local settings.</b> Norway reserves stock 36 hours before departure instead of 24, so order 3001 is flagged where Sweden's setting would not.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="lane stack">
+        <div class="who">
+          <h2>Is it working?</h2>
+          <span class="tag person">Management</span>
+          <p>At the end of the week, management checks the pilot against the go / no-go criteria and compares stores.</p>
+        </div>
+        <figure>
+          <img class="screen" src="screens/kpis.png" alt="KPI screen with go / no-go and stores compared">
+          <figcaption><b>Measured, not claimed.</b> 3 of 6 problems were caught a day early, below the 60% target, so the criterion shows as not met. Order data accuracy meets its 98% target.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="principles">
+      <span><b>Every alert</b> comes from a rule, with a visible reason.</span>
+      <span><b>AI assists:</b> a person approves before its output counts.</span>
+      <span><b>Read-only:</b> Lookout never writes to the existing systems.</span>
+      <span><b>Customers</b> are told only after a plan is confirmed.</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
