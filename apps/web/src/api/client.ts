@@ -1,14 +1,9 @@
-export type ClockPreset = {
-  readonly name: string
-  readonly at: string
-}
+import createClient from 'openapi-fetch'
+import type { paths as LookoutPaths } from './lookout.generated.ts'
+import type { paths as SimulatorPaths } from './simulator.generated.ts'
 
-export type Clock = {
-  readonly now: string
-  readonly start: string
-  readonly end: string
-  readonly presets: readonly ClockPreset[]
-}
+export const lookout = createClient<LookoutPaths>({ baseUrl: '' })
+export const simulator = createClient<SimulatorPaths>({ baseUrl: '' })
 
 export class ApiError extends Error {
   readonly status: number
@@ -19,20 +14,27 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  })
-  if (!response.ok) {
-    throw new ApiError(response.status, await response.text())
+type Result<T> =
+  | { readonly data: T; readonly error?: never; readonly response: Response }
+  | { readonly data?: never; readonly error: unknown; readonly response: Response }
+
+function errorMessage(error: unknown, status: number): string {
+  if (typeof error === 'object' && error !== null && 'error' in error) {
+    const detail = error.error
+    if (typeof detail === 'object' && detail !== null && 'message' in detail && typeof detail.message === 'string') {
+      return detail.message
+    }
   }
-  return (await response.json()) as T
+  if (typeof error === 'object' && error !== null && 'detail' in error) {
+    return 'The request was not valid'
+  }
+  return `Request failed with status ${status}`
 }
 
-export const api = {
-  clock: (): Promise<Clock> => request<Clock>('/api/clock'),
-  moveClock: (preset: string): Promise<Clock> =>
-    request<Clock>('/api/clock', { method: 'POST', body: JSON.stringify({ preset }) }),
-  reset: (): Promise<Clock> => request<Clock>('/api/reset', { method: 'POST' }),
+export async function unwrap<T>(request: Promise<Result<T>>): Promise<T> {
+  const result = await request
+  if (result.data === undefined) {
+    throw new ApiError(result.response.status, errorMessage(result.error, result.response.status))
+  }
+  return result.data
 }
