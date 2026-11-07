@@ -103,7 +103,7 @@ Every source system sends the same simple shape: one order record, then events t
 | 1004 | SE | Not dispatched | Shipment not dispatched by the 07:00 cut-off |
 | 1005 | SE | Delivery failed | Carrier reports a failed delivery: nobody on site to receive |
 | 1006 | SE | Supplier late, from email | A supplier email gives a date after the promise; the rule fires once a person approves the extraction |
-| 1007 | SE | Review needed | A supplier email gives no clear date; it goes to a person, no alert is raised from it |
+| 1007 | SE | Review needed | A supplier email reports a delay without a clear date; it waits for a person, who asks the supplier and enters the date, and only then is the order flagged. The AI never guesses the date |
 | 2001 | DK | none | A customer asks where the order is; staff answer from one timeline (Denmark: less manual searching) |
 | 2002 | DK | Delivery failed | Handled from the same task list as in Sweden |
 | 3001 | NO | Stock not reserved | Norway's 36-hour setting raises an alert the Swedish setting would not (Norway: one way for every store) |

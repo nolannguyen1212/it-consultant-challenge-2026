@@ -171,6 +171,7 @@ The denominator is every problem order, as in the solution: the 60% target is th
 ## Navigation
 
 Top menu: Overview, Tasks, Orders, Supplier emails, Outbox, KPIs, Data quality, Architecture. Task detail links to order lookup and back; a reviewed email links to its order.
+"Supplier emails" shows how many emails wait for a person (ready to approve or needing manual entry). A task comes only from a flag, and an email changes nothing until a person reviews it, so this count is what asks someone to act on an email such as "we expect to ship early next week".
 
 ---
 

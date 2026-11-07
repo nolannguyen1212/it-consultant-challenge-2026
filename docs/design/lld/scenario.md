@@ -51,7 +51,7 @@ The full pilot: one order per rule, plus two for supplier emails.
 | 1004 | SE-104 | Strand Contractors Ltd | Tue 17, 08-12 | OSB board (warehouse) | Dispatched Tue 09:30. **Not dispatched** from Tue 07:00 to 09:30 |
 | 1005 | SE-101 | Per Lund | Mon 16, 08-12 | Decking boards (warehouse) | Delivery fails Mon 11:20: nobody on site. **Delivery failed** |
 | 1006 | SE-102 | Oak Property Services Ltd | Thu 19, 08-12 | Roof tiles (supplier SUP-202), timber studs (store) | No confirmation in purchasing; email-001 says Fri 20. **Supplier late** once a person approves |
-| 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 gives no date. Goes to **manual entry**; no flag |
+| 1007 | SE-103 | Sara Nystrom | Fri 20, 12-16 | Windows (supplier SUP-203) | No confirmation in purchasing; email-002 says the windows ship early next week but gives no date, so it goes to **manual entry** and waits in the menu. The windows reach the store Tue 24, so Friday's truck leaves without them: **Not dispatched** Fri 07:00. If a person asks the supplier and enters Tue 24 on Monday, **Supplier late** is raised then instead, four days ahead |
 
 ---
 
@@ -142,7 +142,7 @@ Store, promised date (Mon 16 to Fri 20), window, 1 to 3 products and customer ar
 | 1004 | NOT_DISPATCHED | SHP-1004 | Tue 17 07:00 | Tue 17 09:30 |
 | 1005 | DELIVERY_FAILED | SHP-1005 | Mon 16 11:20 | never |
 | 1006 | SUPPLIER_LATE | 1006-1 | when email-001 is approved | never |
-| 1007 | none; email-002 needs manual entry | | | |
+| 1007 | NOT_DISPATCHED (SUPPLIER_LATE first if a date is entered for email-002) | SHP-1007 | Fri 20 07:00 | never |
 | 2001 | none | | | |
 | 2002 | DELIVERY_FAILED | SHP-2002 | Tue 17 10:40 | never |
 | 3001 | STOCK_NOT_RESERVED | 3001-1 | Tue 17 18:30 | Tue 17 22:00 |

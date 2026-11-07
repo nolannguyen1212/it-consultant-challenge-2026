@@ -105,8 +105,9 @@ def sweden_orders() -> list[OrderSpec]:
             nov(20),
             "12-16",
             "17 Sample Street, Orebro",
-            (Line(1, "10009", 4, supplied(at(14, "12:15"), at(19, "15:00"))),),
+            # As email-002 says, the windows ship next week: they miss Friday's truck, which leaves without them.
+            (Line(1, "10009", 4, supplied(at(14, "12:15"), at(24, "10:00"))),),
             "Nordfrakt",
-            delivered(at(14, "12:20"), at(20, "06:45"), at(20, "13:30")),
+            (("shipment_booked", at(14, "12:20")),),
         ),
     ]

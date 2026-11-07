@@ -34,6 +34,7 @@ EXPECTED_FLAGS = {
     ("1004", "NOT_DISPATCHED", "SHP-1004", at(17, "07:00"), at(17, "09:30")),
     ("1005", "DELIVERY_FAILED", "SHP-1005", at(16, "11:20"), None),
     ("1006", "SUPPLIER_LATE", "1006-1", at(16, "12:00"), None),
+    ("1007", "NOT_DISPATCHED", "SHP-1007", at(20, "07:00"), None),
     ("2002", "DELIVERY_FAILED", "SHP-2002", at(17, "10:40"), None),
     ("3001", "STOCK_NOT_RESERVED", "3001-1", at(17, "18:30"), at(17, "22:00")),
 }
@@ -80,13 +81,26 @@ def test_the_demo_week_gives_exactly_the_expected_results(api: TestClient, tmp_p
     assert quarantine == [("SE", "unknown_order"), ("SE", "unknown_event")]
     assert [market["country"] for market in api.get("/api/markets").json()] == ["SE", "DK", "NO"]
     kpis = api.get("/api/kpis", params={"country": "SE"}).json()
-    assert kpis["caughtDayEarly"] == {"numerator": 3, "denominator": 6, "value": 0.5}
-    # The other three could not be seen a day before the truck left: the reason is shown next to the figure.
+    # Nobody entered a date for email-002 here, so order 1007 is only seen when Friday's truck leaves without it.
+    assert kpis["caughtDayEarly"] == {"numerator": 3, "denominator": 7, "value": 3 / 7}
     assert [(item["ruleId"], item["orders"]) for item in kpis["notCaughtEarly"]] == [
         ("PICK_NOT_STARTED", 1),
-        ("NOT_DISPATCHED", 1),
+        ("NOT_DISPATCHED", 2),
         ("DELIVERY_FAILED", 1),
     ]
+
+
+def test_a_date_entered_for_a_vague_email_flags_the_order_on_monday(api: TestClient, tmp_path: Path) -> None:
+    player = Player(build_scenario(), LookoutClient(api), PositionStore(tmp_path / "simulator.json"))
+    player.advance("Monday noon", None)
+    corrected = api.post(
+        "/api/emails/email-002/correct",
+        json={"reviewedBy": "Coordinator Orebro", "purchaseOrderId": "PO-1007-1", "deliveryDate": "2026-11-24"},
+    )
+    assert corrected.status_code == 200, corrected.text
+    task = api.get("/api/tasks/1007").json()
+    assert task["rules"] == ["Supplier late"]
+    assert task["prefill"]["newDate"] == "2026-11-25"
 
 
 def test_replaying_a_step_changes_nothing(api: TestClient, tmp_path: Path) -> None:
