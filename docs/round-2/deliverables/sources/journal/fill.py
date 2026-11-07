@@ -36,7 +36,9 @@ class Decision:
 
 TEAM = "Old Men"
 TOOLS = (
-    "Claude Code (Claude Opus): design documents, code, tests, Docker setup and the scripted demo video",
+    "Claude Code (Claude Opus): design documents, code, tests, Docker setup and the scripted demo video; it also "
+    "edited the video in FilmCraft through the editor's command-line control",
+    "Google Translate text-to-speech: the narration voice of the demo video",
     "Claude Haiku 5.5: inside the product, reads supplier emails for a person to approve (Gemini 2.5 Flash "
     "during the build)",
 )
@@ -44,7 +46,7 @@ LANGUAGE = "English"
 STRATEGY = (
     "We used AI in two separate roles. As an engineering assistant, Claude Code worked inside our repository: "
     "it turned our Round 1 proposal into a plan and design documents, wrote the typed code and its tests, ran "
-    "every check in Docker and scripted the demo video. We kept the decisions: scope, data flow, which market "
+    "every check in Docker, and scripted, narrated and edited the demo video. We kept the decisions: scope, data flow, which market "
     "gets the full pilot and what the video shows. Every change passed lint, strict typing, tests and CI, and we "
     "reviewed each pull request. Inside the product, Claude Haiku 5.5 reads supplier emails. There, AI only "
     "assists: it extracts the order, date and quantity and quotes its evidence, eight rule-based checks test the "
@@ -66,7 +68,7 @@ USAGE = (
         "Write the API: ingest per country, order timeline, five risk rules, tasks, plans, outbox, KPIs",
         "5 days",
         "About 1 day",
-        "Compared rule results with the expected-results table; strict typing, lint and 52 tests in CI; "
+        "Compared rule results with the expected-results table; strict typing, lint and 54 tests in CI; "
         "reviewed every pull request",
         "Typed FastAPI service with no demo logic or demo state",
     ),
@@ -89,12 +91,13 @@ USAGE = (
     ),
     Usage(
         "Demo",
-        "Build the web screens, run everything in Docker and record the captioned video from a script",
+        "Build the web screens, run everything in Docker, record the narrated video from a script and edit it "
+        "in FilmCraft",
         "5 days",
-        "About 1 day",
-        "Clicked through every screen and watched each recording; a bug found while clicking got a "
-        "regression test",
-        "3:32 video, re-recorded with one command after every change",
+        "About 1.5 days",
+        "Clicked through every screen; checked frames, captions and voice timing of every cut. Recording found "
+        "bugs the tests missed, each fixed with a test",
+        "5:05 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
     ),
 )
 DECISIONS = (
@@ -127,16 +130,20 @@ REFLECTION = (
     "We rejected the split into several services and the demo state inside the API, because they added moving "
     "parts the problem did not need. The first scenario used Swedish field names and a long data set that even "
     "we found hard to follow, so we asked for English everywhere and a shorter story. The first video had too "
-    "much text on screen and a planned voice-over; we kept short subtitles only.",
+    "much text on screen and a planned human voice-over; we kept short subtitles, and later added a synthetic "
+    "voice that reads them, which the team agreed was enough.",
     "Choosing what the MVP must prove (problem orders are caught early) and giving Sweden the full pilot while "
     "Denmark and Norway show their differences as settings. Keeping Lookout read-only, telling the customer only "
     "after a plan is confirmed, and requiring a person to approve every AI extraction. Reporting the KPI as it "
-    "came out, 3 of 6 problems caught a day early against a 60% target, instead of tuning the scenario to pass.",
+    "came out, 4 of 7 problems caught a day early against a 60% target, with the reason for each miss, instead "
+    "of tuning the scenario to pass.",
     "Code that passed its tests still failed in use: a database connection shared between threads broke when "
     "the web app sent parallel requests, and only running the app found it, so we added a regression test. The "
     "model service was sometimes busy or cut answers short, which needed explicit handling. In long sessions the "
     "assistant lost earlier context and tended to add more than we asked for, so we kept every decision in the "
-    "design documents and trimmed its output.",
+    "design documents and trimmed its output. Recording the final video against the deployed app found three "
+    "more: the model sometimes wrote 'early next week' in the date field, a menu count did not refresh, and a "
+    "typed date landed in the wrong part of the field.",
 )
 
 

@@ -114,7 +114,12 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-Recorded by a script (`apps/web/demo/`, `make video`) against the running app in Docker, in the style of a short screen recording: short English captions at the bottom, no voice-over, a real cursor, a thin outline on the element being discussed. Where the screen speaks for itself, there is no caption. The script writes `MVP.mp4`, `MVP.srt` and `MVP transcript.md` (with chapter times) into `deliverables/`.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app, in the style of a short screen recording: short English captions at the bottom, a real cursor, a thin outline on the element being discussed. Where the screen speaks for itself, there is no caption. The script writes `MVP.mp4`, `MVP.srt` and `MVP transcript.md` (with chapter times) into `deliverables/`.
+
+The delivered video adds a synthetic voice and an edit; the team agreed a Google Translate voice is enough, so there is no human voice-over:
+
+- `DEMO_NARRATION=on` reads every caption in the Google Translate voice and lays it on the video; the wait on each line is the longer of reading time and spoken time. `DEMO_CAPTIONS=off` leaves captions out of the picture, and `DEMO_VIDEO_NAME` names the files, which also include the narration track and a cue sheet (`<name> cues.json`) for the edit.
+- The delivered cut was recorded on the deployed app with `DEMO_CAPTIONS=off DEMO_NARRATION=on DEMO_VIDEO_NAME=MVP-raw`, then edited in FilmCraft by `deliverables/sources/video/edit.py` through FilmCraft's command-line control: captions from the subtitles file, a chapter label at each chapter, fades, loudness at -16 LUFS, H.264 small enough to email. `screens.py` takes the User Journey screenshots from the same recording.
 
 1. Intro: product name and one line.
 2. The problem: data in separate systems, late deliveries found at the truck.
@@ -122,11 +127,11 @@ Recorded by a script (`apps/web/demo/`, `make video`) against the running app in
 4. Data coming in: live mode sends the week.
 5. Order 1001: alert on Monday, reason and fix, timeline from four systems, prefilled split, read-only checklist, customer SMS.
 6. Data quality: untrusted records set aside.
-7. Supplier emails and AI: Claude reads, every answer checked, a person approves and order 1006 is flagged; a vague email raises nothing.
+7. Supplier emails and AI: Claude reads, every answer checked, a person approves and order 1006 is flagged; the vague email waits in the menu until the coordinator enters the date the supplier gives, and order 1007 is flagged on Monday.
 8. The other rules: by Tuesday every rule has fired.
 9. Three countries: Norway's 36-hour setting, Denmark's order lookup and the same task list.
-10. Results: Round 1 go / no-go and stores compared.
-11. What changed since Round 1, then "Join. Check. Act."
+10. Results: problems caught a day early against the 60% target, why the rest were missed, affected customers told, stores compared.
+11. What changed since Round 1, each with its reason, then "Join. Check. Act."
 
 ---
 

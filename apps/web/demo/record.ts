@@ -50,8 +50,9 @@ function transcript(director: Director, offset: number): string {
   ]
   let chapter = ''
   for (const cue of director.cues) {
-    if (cue.chapter !== chapter) {
-      chapter = cue.chapter
+    const title = cue.chapter === '' ? 'Intro' : cue.chapter
+    if (title !== chapter) {
+      chapter = title
       lines.push('', `## ${chapter}`, '')
     }
     lines.push(`- ${minutes(cue.start - offset)} ${cue.text}`)
