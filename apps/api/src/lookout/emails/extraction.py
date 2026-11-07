@@ -15,8 +15,9 @@ LOGGER: Final = logging.getLogger(__name__)
 EXTRACTION_INSTRUCTION: Final = (
     "You read supplier emails for a construction retailer. Extract the purchase order number, the confirmed "
     "delivery date, the confirmed quantity and the exact sentence the date comes from. Return null for anything "
-    "not stated. Set dateIsExplicit to false when the date is vague, such as 'early next week'. Resolve relative "
-    "dates against the received date given. Do not guess."
+    "not stated. Give deliveryDate as YYYY-MM-DD, or null when no exact date is stated. Set dateIsExplicit to "
+    "false when the date is vague, such as 'early next week'. Resolve relative dates against the received date "
+    "given. Do not guess."
 )
 
 
@@ -61,7 +62,11 @@ def parse_fields(raw: object) -> ExtractedFields | None:
     try:
         parsed_date = None if delivery_date is None else date.fromisoformat(delivery_date)
     except ValueError:
-        return None
+        # A model sometimes copies a vague phrase such as "early next week" into the date. It said the date is not
+        # explicit, so there is no date to keep. A non-ISO date it calls explicit is still a broken answer.
+        if date_is_explicit:
+            return None
+        parsed_date = None
     return ExtractedFields(purchase_order_id, parsed_date, quantity, date_is_explicit, evidence)
 
 

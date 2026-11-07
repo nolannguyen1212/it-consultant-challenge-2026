@@ -114,6 +114,13 @@ def test_a_date_that_is_not_iso_is_invalid_output() -> None:
     assert result.ai_status == "invalid_output"
 
 
+def test_a_vague_phrase_in_the_date_of_a_vague_answer_means_no_date() -> None:
+    vague = {**ANSWER, "deliveryDate": "early next week", "dateIsExplicit": False, "evidence": "early next week"}
+    result = extractor_with(answering(json.dumps(vague)))(EMAIL)
+    assert (result.ai_status, result.fields.delivery_date, result.fields.date_is_explicit) == ("ok", None, False)
+    assert result.fields.purchase_order_id == "PO-1006-1"
+
+
 def test_a_busy_model_is_retried_before_giving_up() -> None:
     answers = iter([httpx2.Response(503, json={"error": {"message": "overloaded"}}), completion(json.dumps(ANSWER))])
     result = extractor_with(lambda _: next(answers), max_retries=LLM_MAX_RETRIES)(EMAIL)
