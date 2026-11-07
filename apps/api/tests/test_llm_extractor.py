@@ -32,7 +32,7 @@ def extractor_with(handler: Handler, max_retries: int = 0) -> LlmExtractor:
         max_retries=max_retries,
         http_client=httpx2.Client(transport=httpx2.MockTransport(handler)),
     )
-    return LlmExtractor(client, "gemini-test")
+    return LlmExtractor(client, "claude-test")
 
 
 def completion(content: str, finish_reason: str = "stop") -> httpx2.Response:
@@ -41,7 +41,7 @@ def completion(content: str, finish_reason: str = "stop") -> httpx2.Response:
         "id": "chatcmpl-test",
         "object": "chat.completion",
         "created": 0,
-        "model": "gemini-test",
+        "model": "claude-test",
         "choices": [choice],
     }
     return httpx2.Response(200, json=body)
@@ -72,7 +72,7 @@ def test_only_the_email_is_sent_with_a_structured_output_schema() -> None:
     extractor_with(handler)(EMAIL)
     [body] = bodies
     assert isinstance(body, dict)
-    assert body["model"] == "gemini-test"
+    assert body["model"] == "claude-test"
     assert body["messages"] == [
         {"role": "system", "content": EXTRACTION_INSTRUCTION},
         {"role": "user", "content": prompt_for(EMAIL)},

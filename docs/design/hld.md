@@ -340,7 +340,7 @@ erDiagram
 | Web app | React with TypeScript (Vite) | Standard, typed, fast to build screens |
 | Storage | SQLite, one file, SQL migrations | No server to install; easy to reset |
 | Tests | pytest | The seed scenarios double as expected results |
-| LLM | Gemini through the OpenAI SDK (OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
+| LLM | Claude (Anthropic) through the OpenAI SDK (Anthropic's OpenAI-compatible endpoint), structured output from a schema | One standard SDK; model and endpoint are settings |
 | Repository | Monorepo: `apps/api`, `apps/simulator`, `apps/web`, `migrations/` (schema only), one `Makefile` | One command per task: `make up`, `make reset`, `make check`, `make video` |
 | Runtime | Docker Compose: one image per app, plus a recorder image (Playwright and ffmpeg) for the demo video | Nothing to install on the machine but Docker; lint, type check and tests also run in Docker |
 
