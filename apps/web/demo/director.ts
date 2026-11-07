@@ -1,10 +1,25 @@
+import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Locator, Page } from '@playwright/test'
+import { duration, speak } from './voice.ts'
 
 export type Cue = {
   readonly chapter: string
   readonly text: string
   readonly start: number
   readonly end: number
+  // The spoken line for this caption, when the video is narrated.
+  readonly audio: string | null
+  // Spoken over a title card, which already shows the words, so it is left out of the subtitles.
+  readonly onCard: boolean
+}
+
+export type DirectorOptions = {
+  // Burn captions into the picture. Off when an editor adds them afterwards from the subtitles file.
+  readonly captions: boolean
+  // Where narration clips go, or null for a silent video.
+  readonly narrationDir: string | null
 }
 
 export type Chapter = {
@@ -19,6 +34,8 @@ const MAXIMUM_CAPTION_CHARACTERS = 78
 const SETTLE_MILLISECONDS = 1200
 const SCROLL_MILLISECONDS = 700
 const PIXELS_PER_MOUSE_STEP = 18
+// A short breath after each spoken line, so lines do not run into each other.
+const NARRATION_GAP_MILLISECONDS = 350
 
 export function readingTime(text: string): number {
   const words = text.split(/\s+/).filter(Boolean).length
@@ -48,15 +65,17 @@ function splitLong(sentence: string): string[] {
 export class Director {
   readonly page: Page
   readonly startedAt: number
+  readonly options: DirectorOptions
   readonly cues: Cue[] = []
   readonly chapters: Chapter[] = []
   firstFrameAt: number | null = null
   private chapterTitle = ''
   private mouse = { x: 720, y: 450 }
 
-  constructor(page: Page, startedAt: number) {
+  constructor(page: Page, startedAt: number, options: DirectorOptions) {
     this.page = page
     this.startedAt = startedAt
+    this.options = options
   }
 
   elapsed(): number {
@@ -75,19 +94,40 @@ export class Director {
   async say(text: string, extraMilliseconds = 0): Promise<void> {
     const lines = captionLines(text)
     for (const [index, line] of lines.entries()) {
-      await this.page.evaluate((caption) => window.demo.caption(caption), line)
+      const voice = await this.voice(line)
+      if (this.options.captions) {
+        await this.page.evaluate((caption) => window.demo.caption(caption), line)
+      }
       const start = this.elapsed()
-      const pause = readingTime(line) + (index === lines.length - 1 ? extraMilliseconds : 0)
+      const spoken = voice === null ? 0 : voice.milliseconds + NARRATION_GAP_MILLISECONDS
+      const pause = Math.max(readingTime(line), spoken) + (index === lines.length - 1 ? extraMilliseconds : 0)
       await this.page.waitForTimeout(pause)
-      this.cues.push({ chapter: this.chapterTitle, text: line, start, end: this.elapsed() })
+      this.cues.push({ chapter: this.chapterTitle, text: line, start, end: this.elapsed(), audio: voice?.path ?? null, onCard: false })
     }
-    await this.page.evaluate(() => window.demo.caption(''))
+    if (this.options.captions) {
+      await this.page.evaluate(() => window.demo.caption(''))
+    }
   }
 
-  async card(title: string, lines: readonly string[], milliseconds: number): Promise<void> {
+  // Fetched before the caption shows, so the wait matches the spoken length. Clips are kept by text between runs.
+  private async voice(line: string): Promise<{ path: string; milliseconds: number } | null> {
+    const directory = this.options.narrationDir
+    if (directory === null) {
+      return null
+    }
+    const path = join(directory, `${createHash('sha1').update(line).digest('hex').slice(0, 16)}.mp3`)
+    return existsSync(path) ? { path, milliseconds: duration(path) } : speak(line, path)
+  }
+
+  async card(title: string, lines: readonly string[], milliseconds: number, spoken = ''): Promise<void> {
+    const voice = spoken === '' ? null : await this.voice(spoken)
     await this.page.evaluate(([heading, items]) => window.demo.card(heading, items), [title, lines] as const)
-    this.firstFrameAt ??= this.elapsed()
-    await this.page.waitForTimeout(milliseconds)
+    const start = this.elapsed()
+    this.firstFrameAt ??= start
+    await this.page.waitForTimeout(Math.max(milliseconds, voice === null ? 0 : voice.milliseconds + NARRATION_GAP_MILLISECONDS))
+    if (spoken !== '') {
+      this.cues.push({ chapter: this.chapterTitle, text: spoken, start, end: this.elapsed(), audio: voice?.path ?? null, onCard: true })
+    }
     await this.page.evaluate(() => window.demo.clearCard())
   }
 
