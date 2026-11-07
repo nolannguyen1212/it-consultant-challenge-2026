@@ -26,7 +26,7 @@ async function expectEmailsReadByAi(page: Page): Promise<void> {
 async function caughtEarlyCaption(page: Page): Promise<string> {
   const text = await page.getByTestId('kpi-caught-early').innerText()
   const match = /(\d+) of (\d+)/.exec(text)
-  return `${match?.[1] ?? 0} of ${match?.[2] ?? 0} problems caught a day early. The Round 1 target is 60%.`
+  return `${match?.[1] ?? 0} of ${match?.[2] ?? 0} problems caught a day early. The target is 60%.`
 }
 
 async function problem(director: Director): Promise<void> {
@@ -155,9 +155,9 @@ async function results(director: Director, page: Page): Promise<void> {
 }
 
 async function changes(director: Director): Promise<void> {
-  director.chapter('What changed since Round 1')
+  director.chapter('What changed from the proposal')
   await director.card(
-    'What changed since Round 1',
+    'What changed from the proposal',
     [
       'AI email reading added, with human approval',
       'Denmark and Norway connected, with local settings',

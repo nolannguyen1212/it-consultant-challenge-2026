@@ -29,7 +29,7 @@ export function KpisPage() {
             </div>
             <div className="columns">
               <div>
-                <h2>Go / no-go to scale (Round 1 criteria)</h2>
+                <h2>Go / no-go to scale beyond the pilot</h2>
                 <ul className="checks" data-testid="go-no-go">
                   {kpis.goNoGo.map((item) => (
                     <li key={item.criterion} className={item.status === 'met' ? 'pass' : item.status === 'not_met' ? 'fail' : ''}>
