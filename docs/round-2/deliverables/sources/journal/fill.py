@@ -37,7 +37,8 @@ class Decision:
 TEAM = "Old Men"
 TOOLS = (
     "Claude Code (Claude Opus): design documents, code, tests, Docker setup and the scripted demo video",
-    "Gemini 2.5 Flash: inside the product, reads supplier emails for a person to approve",
+    "Claude Haiku 5.5: inside the product, reads supplier emails for a person to approve (Gemini 2.5 Flash "
+    "during the build)",
 )
 LANGUAGE = "English"
 STRATEGY = (
@@ -45,7 +46,7 @@ STRATEGY = (
     "it turned our Round 1 proposal into a plan and design documents, wrote the typed code and its tests, ran "
     "every check in Docker and scripted the demo video. We kept the decisions: scope, data flow, which market "
     "gets the full pilot and what the video shows. Every change passed lint, strict typing, tests and CI, and we "
-    "reviewed each pull request. Inside the product, Gemini 2.5 Flash reads supplier emails. There, AI only "
+    "reviewed each pull request. Inside the product, Claude Haiku 5.5 reads supplier emails. There, AI only "
     "assists: it extracts the order, date and quantity and quotes its evidence, eight rule-based checks test the "
     "answer, and a person approves before any date reaches the risk rules. If the model fails, the email falls "
     "back to manual entry, as staff work today."
@@ -82,8 +83,8 @@ USAGE = (
         "Design the supplier email reader: structured output, eight checks, human review, failure handling",
         "3 days",
         "Half a day",
-        "Ran both scenario emails through live Gemini and compared with the expected outcome; one test per "
-        "check and per failure",
+        "Ran both scenario emails through live Gemini, and again through Claude after the switch, and compared "
+        "with the expected outcome; one test per check and per failure",
         "Clear email ready to approve with its quoted sentence; unclear email sent to manual entry",
     ),
     Usage(
@@ -93,7 +94,7 @@ USAGE = (
         "About 1 day",
         "Clicked through every screen and watched each recording; a bug found while clicking got a "
         "regression test",
-        "3:35 video, re-recorded with one command after every change",
+        "3:32 video, re-recorded with one command after every change",
     ),
 )
 DECISIONS = (
@@ -108,13 +109,14 @@ DECISIONS = (
         "Testing the email AI",
         "Mock the LLM inside the simulator so the demo always gets the same answer",
         "Rejected: reading emails is the product's job, not the simulator's. Tests use a fake extractor, the "
-        "demo uses real Gemini, and the recorder stops if Gemini did not read the emails as the captions say.",
+        "demo uses a real model, and the recorder stops if it did not read the emails as the captions say.",
     ),
     Decision(
         "Model choice",
         "Use the newest Gemini Flash model as the default",
-        "It returned 503 errors when busy, so we chose gemini-2.5-flash for stability and required every failure "
-        "to be logged, retried up to three times and sent to manual entry.",
+        "It returned 503 errors when busy, so we chose gemini-2.5-flash, then moved the demo to Claude Haiku 5.5. "
+        "Model and endpoint are settings, so the switch needed no code change; every failure is logged, retried up "
+        "to three times and sent to manual entry.",
     ),
 )
 REFLECTION = (

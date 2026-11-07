@@ -98,8 +98,8 @@
     <text class="small" x="884" y="173">MVP: played by the simulator</text>
 
     <rect class="box external" x="870" y="200" width="210" height="64" rx="8"/>
-    <text class="title" x="884" y="222">Google Gemini API</text>
-    <text class="text" x="884" y="239">LLM, gemini-2.5-flash</text>
+    <text class="title" x="884" y="222">Anthropic Claude API</text>
+    <text class="text" x="884" y="239">LLM, claude-haiku-5-5</text>
     <text class="small" x="884" y="255">Real in the MVP</text>
 
     <rect class="box person" x="870" y="300" width="210" height="58" rx="10"/>
@@ -168,7 +168,7 @@
       <thead><tr><th>No.</th><th>From and to</th><th>What flows</th></tr></thead>
       <tbody>
         <tr><td>5</td><td>Supplier mailbox to Lookout</td><td>Supplier emails with sender, subject and body</td></tr>
-        <tr><td>6, 7</td><td>Lookout and Gemini</td><td>Only the email text goes out; structured fields and the quoted evidence sentence come back</td></tr>
+        <tr><td>6, 7</td><td>Lookout and Claude</td><td>Only the email text goes out; structured fields and the quoted evidence sentence come back</td></tr>
         <tr><td>8, 9</td><td>Lookout to customer</td><td>One SMS per confirmed plan, built from timeline facts only; no AI text</td></tr>
       </tbody>
     </table>
@@ -245,8 +245,8 @@
     <text class="small" x="34" y="334">mailbox; time only moves forward</text>
 
     <rect class="box external" x="870" y="104" width="210" height="64" rx="8"/>
-    <text class="title" x="884" y="128">Google Gemini API</text>
-    <text class="text" x="884" y="146">gemini-2.5-flash, through the</text>
+    <text class="title" x="884" y="128">Anthropic Claude API</text>
+    <text class="text" x="884" y="146">claude-haiku-5-5, through the</text>
     <text class="text" x="884" y="160">OpenAI-compatible endpoint</text>
 
     <path class="flow2" d="M240 62 L316 80"/>
@@ -274,7 +274,7 @@
         <tr><td>11</td><td>Web app to API</td><td>JSON over HTTP at <code>/api</code>, typed from the OpenAPI document</td></tr>
         <tr><td>12</td><td>Simulator to API</td><td>JSON over HTTP, one endpoint per country and source system; idempotent; bad records are quarantined</td></tr>
         <tr><td>13</td><td>Web app to simulator</td><td>Demo controls only (dashed): move the week forward</td></tr>
-        <tr><td>14</td><td>Ingest to Gemini</td><td>HTTPS, structured output; 3 retries; without an answer the email goes to manual entry</td></tr>
+        <tr><td>14</td><td>Ingest to Claude</td><td>HTTPS, structured output; 3 retries; without an answer the email goes to manual entry</td></tr>
         <tr><td>15</td><td>Modules and database</td><td>Plain function calls inside one process; flags and tasks are computed on read</td></tr>
       </tbody>
     </table>
