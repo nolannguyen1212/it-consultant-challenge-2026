@@ -4,7 +4,7 @@ WEB := apps/web
 COMPOSE := docker compose
 APPS := api simulator web
 
-.PHONY: help up down logs reset video check api-types export-scenario \
+.PHONY: help up down logs reset video pdf check api-types export-scenario \
 	install-api install-simulator install-web check-api check-simulator check-web
 
 help:
@@ -14,6 +14,7 @@ help:
 	@echo "  make logs             Follow the logs of every container"
 	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
 	@echo "  make video            Reset, start everything and record docs/round-2/deliverables/MVP.mp4 with captions"
+	@echo "  make pdf              Render the User Journey, System Context Diagram and AI Journal PDFs into docs/round-2/deliverables"
 	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
 	@echo "  make api-types        Regenerate the web app's TypeScript types from the OpenAPI documents"
 	@echo "  make export-scenario  Write every record the simulator sends to data/scenario/"
@@ -36,6 +37,9 @@ video: reset
 	$(COMPOSE) up --build --detach --wait $(APPS)
 	$(COMPOSE) --profile video run --rm --build recorder
 	$(COMPOSE) down
+
+pdf:
+	$(COMPOSE) --profile video run --rm --build --no-deps recorder node --experimental-strip-types demo/pdf.ts
 
 check:
 	docker build --target check --file $(API)/Dockerfile .
