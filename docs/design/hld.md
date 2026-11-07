@@ -180,7 +180,7 @@ One strategic solution, not one identical implementation: the order model, rules
 |---|---|---|---|
 | Sweden | Delivery and fulfilment | The full pilot: all five rules, supplier emails, customer updates | 4 stores, 7 scenario orders, 10 normal orders |
 | Denmark | Manual processes | Order lookup answers "where is my order?" from one timeline; one failed delivery handled from the task list | 2 stores, 2 scenario orders, 6 normal orders |
-| Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list | 2 stores, 1 scenario order, 6 normal orders |
+| Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list, under Norway's own setting: stock is reserved 36 hours before departure, not 24 | 2 stores, 1 scenario order, 6 normal orders |
 
 Settings per market (departure time, cut-off, lead times, delivery windows) are listed in the [low-level design](lld/index.md#market-settings).
 
@@ -370,7 +370,7 @@ erDiagram
 | Demo depends on an external AI service | Manual entry always works; API tests use a fake extractor |
 | AI extraction is unreliable | Checks and human review catch errors |
 | Simulated data looks too clean | Two records are deliberately invalid to show the adapter setting them aside |
-| Three processes to run | `make dev` starts all of them; `make reset` starts the demo over |
+| Three processes to run | `make up` starts all of them in Docker; `make reset` starts the demo over |
 
 ---
 
