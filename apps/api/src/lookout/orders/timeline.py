@@ -89,13 +89,6 @@ def order_views(snapshot: Snapshot) -> list[OrderView]:
     ]
 
 
-def order_view(snapshot: Snapshot, order_id: str) -> OrderView | None:
-    order = snapshot.source.orders.get(order_id)
-    if order is None or order.created_at > snapshot.now:
-        return None
-    return build_view(snapshot, order, known_events_by_order(snapshot).get(order_id, []))
-
-
 def known_events_by_order(snapshot: Snapshot) -> dict[str, list[TimelineEvent]]:
     grouped: dict[str, list[TimelineEvent]] = defaultdict(list)
     for event in [*snapshot.source.events, *snapshot.email_confirmations]:

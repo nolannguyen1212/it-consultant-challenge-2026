@@ -19,7 +19,6 @@ class MarketSettings:
     country: Country
     name: str
     utc_offset: timezone
-    planned_departure_time: time
     dispatch_cutoff_time: time
     reserve_lead_hours: int
     pick_lead_hours: int
@@ -45,15 +44,9 @@ class Supplier:
 MARKETS: Final[Mapping[Country, MarketSettings]] = {
     market.country: market
     for market in (
-        MarketSettings(
-            "SE", "Sweden", CENTRAL_EUROPEAN_TIME, time(6, 30), time(7, 0), 24, 12, tuple(DELIVERY_WINDOWS.values())
-        ),
-        MarketSettings(
-            "DK", "Denmark", CENTRAL_EUROPEAN_TIME, time(6, 0), time(6, 30), 24, 12, tuple(DELIVERY_WINDOWS.values())
-        ),
-        MarketSettings(
-            "NO", "Norway", CENTRAL_EUROPEAN_TIME, time(6, 30), time(7, 0), 36, 12, tuple(DELIVERY_WINDOWS.values())
-        ),
+        MarketSettings("SE", "Sweden", CENTRAL_EUROPEAN_TIME, time(7, 0), 24, 12, tuple(DELIVERY_WINDOWS.values())),
+        MarketSettings("DK", "Denmark", CENTRAL_EUROPEAN_TIME, time(6, 30), 24, 12, tuple(DELIVERY_WINDOWS.values())),
+        MarketSettings("NO", "Norway", CENTRAL_EUROPEAN_TIME, time(7, 0), 36, 12, tuple(DELIVERY_WINDOWS.values())),
     )
 }
 STORES: Final[Mapping[str, Store]] = {

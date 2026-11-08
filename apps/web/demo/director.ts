@@ -27,12 +27,12 @@ const HOVER_MILLISECONDS = 450
 const DROPDOWN_OPEN_MILLISECONDS = 1600
 const NARRATION_GAP_MILLISECONDS = 350
 
-export function readingTime(text: string): number {
+function readingTime(text: string): number {
   const words = text.split(/\s+/).filter(Boolean).length
   return Math.max(MINIMUM_CAPTION_MILLISECONDS, words * MILLISECONDS_PER_WORD + EXTRA_CAPTION_MILLISECONDS)
 }
 
-export function captionLines(text: string): string[] {
+function captionLines(text: string): string[] {
   const sentences = text.match(/[^.!?]+[.!?]+["')]*\s*|[^.!?]+$/g) ?? [text]
   return sentences.flatMap((sentence) => splitLong(sentence.trim())).filter(Boolean)
 }

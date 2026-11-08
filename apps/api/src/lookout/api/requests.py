@@ -7,11 +7,6 @@ from lookout.shared.errors import InvalidRequest
 from lookout.shared.market import DELIVERY_WINDOWS, WindowCode
 
 
-class ClockRequest(Schema):
-    preset: str | None = None
-    minutes: int | None = None
-
-
 class PlanRequest(Schema):
     type: PlanType
     confirmed_by: str
