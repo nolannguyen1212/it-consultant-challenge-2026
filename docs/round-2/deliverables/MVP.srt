@@ -1,132 +1,131 @@
 1
-00:00:04,880 --> 00:00:11,120
+00:00:04,805 --> 00:00:11,014
 Order, stock, purchasing and transport data sit in separate systems.
 
 2
-00:00:11,200 --> 00:00:15,120
+00:00:11,060 --> 00:00:14,966
 So late deliveries are found when the truck arrives.
 
 3
-00:00:15,200 --> 00:00:20,240
+00:00:15,053 --> 00:00:20,062
 Lookout joins those systems, checks every order and acts early.
 
 4
-00:00:25,600 --> 00:00:30,040
+00:00:23,643 --> 00:00:28,074
 A simulator plays the source systems of three countries.
 
 5
-00:00:30,200 --> 00:00:36,080
+00:00:28,121 --> 00:00:34,017
 Lookout joins the data, checks it with five rules and creates tasks.
 
 6
-00:00:40,840 --> 00:00:44,040
+00:00:37,648 --> 00:00:40,855
 Monday, 6 am in Sweden.
 
 7
-00:00:49,720 --> 00:00:55,760
+00:00:44,909 --> 00:00:50,925
 Data arrives as the week runs.
 
 8
-00:01:06,120 --> 00:01:11,840
+00:00:59,412 --> 00:01:05,142
 The supplier confirms the mixer for Wednesday, after the truck leaves.
 
 9
-00:01:15,800 --> 00:01:20,200
+00:01:07,777 --> 00:01:12,162
 The coordinator sees why, with a suggested fix.
 
 10
-00:01:23,760 --> 00:01:26,560
+00:01:15,697 --> 00:01:18,474
 The split is already filled in.
 
 11
-00:01:29,480 --> 00:01:31,800
+00:01:21,053 --> 00:01:23,349
 Lookout only reads.
 
 12
-00:01:31,880 --> 00:01:35,520
+00:01:23,385 --> 00:01:27,025
 It tells staff what to change in their systems.
 
 13
-00:01:35,600 --> 00:01:38,200
+00:01:27,113 --> 00:01:29,674
 The customer gets a text.
 
 14
-00:01:38,280 --> 00:01:41,200
+00:01:29,707 --> 00:01:32,637
 Two days to act instead of none.
 
 15
-00:01:57,760 --> 00:02:01,440
+00:01:45,764 --> 00:01:49,430
 Records that cannot be trusted are set aside.
 
 16
-00:02:10,000 --> 00:02:13,000
+00:01:56,518 --> 00:01:59,538
 Claude reads each supplier email.
 
 17
-00:02:16,600 --> 00:02:19,760
+00:02:03,482 --> 00:02:06,666
 Every answer is checked against the order.
 
 18
-00:02:24,120 --> 00:02:27,600
+00:02:10,641 --> 00:02:14,115
 A person approves before the date counts.
 
 19
-00:02:34,080 --> 00:02:37,520
+00:02:18,201 --> 00:02:21,626
 Order 1006 is now flagged.
 
 20
-00:02:38,560 --> 00:02:41,760
+00:02:23,293 --> 00:02:26,502
 One email still waits for a person.
 
 21
-00:02:50,080 --> 00:02:55,280
+00:02:33,756 --> 00:02:38,956
 "Early next week" is not a date, so the AI does not guess one.
 
 22
-00:02:55,360 --> 00:03:00,440
+00:02:39,470 --> 00:02:44,549
 The coordinator asks the supplier and enters Tuesday the 24th.
 
 23
-00:03:15,840 --> 00:03:22,360
+00:02:57,348 --> 00:03:03,891
 Order 1007 is flagged on Monday, four days before its Friday delivery.
 
 24
-00:03:39,440 --> 00:03:42,880
+00:03:18,505 --> 00:03:21,953
 By Tuesday, the other rules have fired.
 
 25
-00:04:01,520 --> 00:04:07,480
+00:03:37,976 --> 00:03:43,941
 Norway uses its own setting: 36 hours instead of 24.
 
 26
-00:04:18,200 --> 00:04:22,200
+00:03:54,165 --> 00:03:58,140
 In Denmark, staff find an order in seconds.
 
 27
-00:04:36,920 --> 00:04:40,080
+00:04:11,906 --> 00:04:15,094
 The same task list in every country.
 
 28
-00:04:59,040 --> 00:05:02,560
+00:04:31,699 --> 00:04:35,243
 4 of 7 problems were caught a day early.
 
 29
-00:05:02,680 --> 00:05:05,400
+00:04:35,443 --> 00:04:38,171
 The target is 60%.
 
 30
-00:05:05,520 --> 00:05:10,200
+00:04:38,491 --> 00:04:43,164
 This table shows why the rest could not be seen a day ahead.
 
 31
-00:05:10,400 --> 00:05:13,800
+00:04:43,556 --> 00:04:46,980
 1 of 5 affected customers were told.
 
 32
-00:05:13,920 --> 00:05:20,160
+00:04:47,287 --> 00:04:53,546
 Each confirmed plan sends a text, so this grows as staff work the tasks.
 
 33
-00:05:20,320 --> 00:05:23,320
+00:04:53,912 --> 00:04:56,930
 Stores compared side by side.
-
