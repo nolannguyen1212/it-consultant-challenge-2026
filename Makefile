@@ -15,7 +15,7 @@ help:
 	@echo "  make down             Stop the containers and keep the data"
 	@echo "  make logs             Follow the logs of every container"
 	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
-	@echo "  make video            Reset, start everything and record docs/round-2/deliverables/MVP.mp4 with captions and narration"
+	@echo "  make video            Reset, start everything and record docs/round-2/deliverables/mvp.mp4 with captions and narration"
 	@echo "  make pdf              Render the User Journey, System Context Diagram and AI Journal (from the organiser template) PDFs"
 	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
 	@echo "  make api-types        Regenerate the web app's TypeScript types from the OpenAPI documents"

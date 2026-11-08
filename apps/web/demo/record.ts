@@ -14,7 +14,7 @@ const VIEWPORT = { width: 1440, height: 900 }
 const MAX_SECONDS = 7 * 60
 const DEMO_START = '2026-11-16T06:00:00+01:00'
 const FADE_SECONDS = 0.5
-const NAME = 'MVP'
+const NAME = 'mvp'
 
 function timestamp(milliseconds: number): string {
   const clamped = Math.max(0, Math.round(milliseconds))
@@ -104,7 +104,7 @@ async function record(): Promise<void> {
     '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', mp4,
   ])
   writeFileSync(join(OUTPUT_DIR, `${NAME}.srt`), subtitles(director.cues, offset))
-  writeFileSync(join(OUTPUT_DIR, `${NAME} transcript.md`), transcript(director, offset))
+  writeFileSync(join(OUTPUT_DIR, `${NAME}-transcript.md`), transcript(director, offset))
   const seconds = durationSeconds(mp4)
   console.log(`Video written to ${mp4} (${seconds.toFixed(0)} seconds, ${director.cues.length} captions)`)
   if (seconds > MAX_SECONDS) {
