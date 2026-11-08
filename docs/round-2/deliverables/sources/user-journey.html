@@ -3,155 +3,214 @@
 <head>
 <meta charset="utf-8">
 <title>User Journey</title>
-<link rel="stylesheet" href="print.css">
 <style>
-  @page { size: A4 landscape; margin: 9mm 12mm 13mm; }
-  .page { gap: 3mm; }
-  .facts { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 3mm; }
-  .facts .card { padding: 1.8mm 3.5mm; }
-  .facts .kicker { display: block; margin-bottom: 0.4mm; }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
-  .step { display: flex; flex-direction: column; gap: 1.3mm; background: var(--panel); border-radius: 1.6mm;
-    padding: 2.2mm 3mm 2.6mm; border-top: 0.8mm solid var(--orange); }
-  .step .when { display: flex; align-items: center; gap: 2mm; font-size: 8pt; color: var(--muted); }
-  .step .n { display: inline-grid; place-items: center; width: 5mm; height: 5mm; border-radius: 50%;
-    background: var(--orange); color: #ffffff; font-size: 8pt; font-weight: 600; }
-  .step .who { margin-left: auto; font-size: 7.4pt; font-weight: 600; letter-spacing: 0.06em;
-    text-transform: uppercase; color: var(--navy-2); }
-  .step p { font-size: 9pt; }
-  .step.text { justify-content: flex-start; }
-  .step.text ul { margin: 0; padding-left: 4mm; display: grid; gap: 1.2mm; font-size: 9pt; }
-  .result { display: flex; flex-direction: column; gap: 2.2mm; border-radius: 1.6mm; padding: 3.5mm 4mm; }
-  .result h3 { font: 600 14pt/1.2 'IBM Plex Serif', Georgia, serif; }
-  .compare { display: grid; gap: 2mm; }
-  .compare div { border-left: 0.8mm solid #5a6785; padding-left: 2.5mm; }
-  .compare div.with { border-left-color: var(--orange-line); }
-  .lane { display: flex; flex-direction: column; gap: 2mm; }
-  .lane-head { display: flex; align-items: baseline; gap: 3mm; }
-  .lane-head .kicker { white-space: nowrap; }
-  .lane-head p { color: var(--muted); }
-  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
-  .trio figure { margin: 0; display: flex; flex-direction: column; gap: 1.5mm; background: var(--panel);
-    border-radius: 1.6mm; padding: 2.6mm 3mm 3mm; }
-  .trio figcaption { font-size: 9pt; }
-  .principles { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 5mm; align-items: center; }
-  .principles h3 { font: 600 11pt/1.2 'IBM Plex Serif', Georgia, serif; }
-  .principles p { font-size: 8.8pt; border-left: 0.6mm solid var(--orange-line); padding-left: 2.5mm; }
+  @page { size: A4 landscape; margin: 9mm 11mm 13mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: #222222; font: 8.6pt/1.35 Arial, FreeSans, Helvetica, sans-serif; }
+  .page { break-after: page; display: flex; flex-direction: column; gap: 2.6mm; }
+  .page:last-child { break-after: auto; }
+  h1 { margin: 0; font-size: 15pt; }
+  h2 { margin: 0; font-size: 11pt; }
+  p { margin: 0; }
+  .sub { color: #555555; margin-top: 0.4mm; }
+
+  .top { display: grid; grid-template-columns: 72mm 1fr 1fr; gap: 2.5mm; }
+  .box { border: 0.3mm solid #c9c9c9; border-radius: 1.5mm; padding: 2mm 2.6mm; }
+  .box h3 { margin: 0 0 0.8mm; font-size: 8.4pt; text-transform: uppercase; letter-spacing: 0.03em; color: #555555; }
+  .box ul { margin: 0; padding-left: 3.6mm; }
+  .persona { display: grid; grid-template-columns: 13mm 1fr; gap: 2.5mm; align-items: start; }
+  .avatar { width: 13mm; height: 13mm; border-radius: 50%; background: #dbe7f5; color: #0b4f9c; display: grid;
+    place-items: center; font-weight: bold; font-size: 11pt; }
+  .persona b { font-size: 9.6pt; }
+
+  .map { display: grid; grid-template-columns: 25mm repeat(6, 1fr); border: 0.3mm solid #c9c9c9; border-radius: 1.5mm;
+    overflow: hidden; }
+  .map > div { padding: 1.6mm 2mm; border-top: 0.3mm solid #e2e2e2; border-left: 0.3mm solid #e2e2e2; }
+  .map .row { background: #f3f3f3; font-weight: bold; border-left: 0; color: #333333; }
+  .map .row small { display: block; font-weight: normal; color: #666666; }
+  .map .phase { border-top: 0; background: #1168bd; color: #ffffff; padding: 1.4mm 2mm; }
+  .map .phase b { display: block; font-size: 9.2pt; }
+  .map .phase span { font-size: 7.6pt; color: #d6e6f8; }
+  .map .phase.blank { background: #0b4f9c; }
+  .map img { display: block; width: 100%; border: 0.3mm solid #d0d0d0; border-radius: 0.8mm; margin-bottom: 0.8mm; }
+  .map .tp { font-size: 7.6pt; color: #555555; }
+  .map .quote { font-style: italic; color: #333333; }
+  .map .today { background: #fdf0ef; }
+  .map .row.today-head { background: #f6dcda; }
+  .map .feel { grid-column: 2 / -1; padding: 0; }
+  .map .feel svg { display: block; width: 100%; height: 22mm; }
+  .map .none { color: #888888; }
+
+  .strips { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .strip { border: 0.3mm solid #c9c9c9; border-radius: 1.5mm; padding: 2.2mm 2.6mm; display: flex; flex-direction: column; gap: 1.6mm; }
+  .who { display: flex; align-items: center; gap: 2mm; }
+  .who .avatar { width: 8mm; height: 8mm; font-size: 7.5pt; }
+  .who p { color: #555555; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; }
+  .step { position: relative; background: #eef4fb; border-radius: 1mm; padding: 1.4mm 1.8mm; font-size: 8pt; }
+  .step b { display: block; color: #0b4f9c; }
+  .step:not(:last-child)::after { content: ''; position: absolute; right: -3mm; top: 50%; margin-top: -1.2mm;
+    border: 1.2mm solid transparent; border-left: 1.8mm solid #8aaed6; }
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2mm; }
+  .shots.one { grid-template-columns: 1fr 1fr; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; border: 0.3mm solid #d0d0d0; border-radius: 0.8mm; }
+  .shots figcaption { font-size: 7.6pt; color: #555555; margin-top: 0.6mm; }
+  .note { font-size: 8pt; color: #444444; }
+  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .summary div { border-left: 0.8mm solid #1168bd; padding-left: 2mm; }
 </style>
 </head>
 <body>
 
 <div class="page">
-  <div class="title">
-    <span class="kicker">User journey &middot; store delivery coordinator</span>
-    <h1>Order 1001: found on Monday, not on Wednesday</h1>
-    <p>One line of a building order will reach the store too late for the truck. This is how the coordinator handles it in Lookout. Every screen is from the MVP.</p>
+  <div>
+    <h1>User Journey Map: a late supplier delivery is caught on Monday</h1>
+    <p class="sub">Lookout, Round 2 MVP. Persona: store delivery coordinator. Every screen below is taken from the MVP.</p>
   </div>
 
-  <div class="facts">
-    <div class="card"><span class="kicker">Who</span>Delivery coordinator, Uppsala Store, Sweden</div>
-    <div class="card"><span class="kicker">Goal</span>Keep the delivery promise, or tell the customer early</div>
-    <div class="card"><span class="kicker">The order</span>Berglund Groundworks: cement, rebar and a concrete mixer, promised <b>Wed 18 Nov, 08:00&ndash;12:00</b></div>
-  </div>
-
-  <div class="steps">
-    <article class="step">
-      <div class="when"><span class="n">1</span>Mon 07:45<span class="who">Lookout</span></div>
-      <h3>The supplier slips, and Lookout sees it</h3>
-      <img class="screen" src="screens/overview.png" alt="Overview with the alert for order 1001">
-      <p>The mixer will arrive on Wednesday, after the 06:30 truck leaves. The <b>Supplier late</b> rule fires and a task appears.</p>
-    </article>
-
-    <article class="step">
-      <div class="when"><span class="n">2</span>Mon 08:01<span class="who">Coordinator</span></div>
-      <h3>Sees why</h3>
-      <img class="screen" src="screens/task.png" alt="Task with the reason and the suggested fix">
-      <p>The task gives the <b>reason</b> and a <b>suggested fix</b>: split the delivery.</p>
-    </article>
-
-    <article class="step">
-      <div class="when"><span class="n">3</span>Mon 08:02<span class="who">Coordinator</span></div>
-      <h3>Decides the new plan</h3>
-      <img class="screen" src="screens/plan.png" alt="Plan form with the split already filled in">
-      <p>The split is <b>already filled in</b>: cement and rebar on Wednesday, the mixer on Thursday.</p>
-    </article>
-
-    <article class="step">
-      <div class="when"><span class="n">4</span>Mon 08:03<span class="who">Coordinator, customer</span></div>
-      <h3>Updates the systems, tells the customer</h3>
-      <img class="screen" src="screens/checklist.png" alt="Checklist of changes and the SMS to the customer">
-      <p>Lookout never writes to the systems, so it lists <b>what to change</b>. The customer gets an <b>SMS</b>.</p>
-    </article>
-
-    <article class="step text">
-      <div class="when"><span class="n">5</span>Wed 18 and Thu 19<span class="who">Store</span></div>
-      <h3>The plan holds</h3>
-      <ul>
-        <li><b>Wed 09:15</b> the truck delivers the cement and rebar on time.</li>
-        <li><b>Wed 10:00</b> the mixer reaches the store, ready for Thursday's second delivery, as the SMS said.</li>
-      </ul>
-      <p class="small">In the KPIs, order 1001 counts as a problem caught a day early.</p>
-    </article>
-
-    <article class="result navy card">
-      <span class="kicker">Result</span>
-      <h3>Two days to act instead of none</h3>
-      <div class="compare">
-        <div><b>Today:</b> found on Wednesday morning, when the truck arrives without the mixer and the crew is waiting.</div>
-        <div class="with"><b>With Lookout:</b> found on Monday at 07:45 and handled in three minutes, with the reason, the fix and the customer message ready.</div>
+  <div class="top">
+    <div class="box persona">
+      <div class="avatar">MS</div>
+      <div>
+        <b>Maja Svensson</b> (persona)<br>
+        Delivery coordinator, Uppsala Store, Sweden. Also handles purchasing for the store.
       </div>
-    </article>
+    </div>
+    <div class="box">
+      <h3>Scenario</h3>
+      <p>Order 1001 for Berglund Groundworks: cement, rebar and a concrete mixer, promised <b>Wed 18 Nov, 08:00&ndash;12:00</b>. On Monday at 07:45 the supplier confirms the mixer for Wednesday, too late for the 06:30 truck.</p>
+    </div>
+    <div class="box">
+      <h3>Goals and pains today</h3>
+      <ul>
+        <li>Wants to keep the promise, or warn the customer early.</li>
+        <li>Today she checks four systems and hears about problems when the truck arrives.</li>
+      </ul>
+    </div>
   </div>
+
+  <div class="map">
+    <div class="row phase blank">Stage</div>
+    <div class="phase"><b>1. Problem starts</b><span>Mon 07:45</span></div>
+    <div class="phase"><b>2. Notice</b><span>Mon 08:00</span></div>
+    <div class="phase"><b>3. Understand</b><span>Mon 08:01</span></div>
+    <div class="phase"><b>4. Decide</b><span>Mon 08:02</span></div>
+    <div class="phase"><b>5. Act and inform</b><span>Mon 08:03</span></div>
+    <div class="phase"><b>6. Delivery</b><span>Wed 18 to Thu 19</span></div>
+
+    <div class="row">Doing<small>what Maja does</small></div>
+    <div class="none">Nothing yet. The supplier's date lands in the purchasing system; Lookout's <i>Supplier late</i> rule flags line 3.</div>
+    <div>Opens Lookout and sees one open task: order 1001, supplier late.</div>
+    <div>Opens the task. The reason: the mixer arrives Wednesday, after the truck leaves.</div>
+    <div>Takes the suggested fix: cement and rebar on Wednesday, the mixer on Thursday.</div>
+    <div>Books a second shipment as the checklist says. Confirms, and the customer gets an SMS.</div>
+    <div>Cement and rebar arrive Wed 09:15. The mixer reaches the store at 10:00, ready for Thursday.</div>
+
+    <div class="row">Touchpoint<small>screen used</small></div>
+    <div class="tp">No screen: a rule runs on every new event</div>
+    <div><img src="screens/overview.png" alt="Overview with the alert for order 1001"><span class="tp">Overview: latest alerts</span></div>
+    <div><img src="screens/task.png" alt="Task with the reason and the suggested fix"><span class="tp">Task: reason and suggested fix</span></div>
+    <div><img src="screens/plan.png" alt="Plan form with the split filled in"><span class="tp">New plan form, prefilled</span></div>
+    <div><img src="screens/checklist.png" alt="Checklist and customer SMS"><span class="tp">Checklist and SMS outbox</span></div>
+    <div><img src="screens/kpis.png" alt="KPI screen"><span class="tp">KPIs: counted as caught a day early</span></div>
+
+    <div class="row">Thinking</div>
+    <div class="quote none">Busy with today's deliveries.</div>
+    <div class="quote">"Something is wrong with 1001."</div>
+    <div class="quote">"Only the mixer is late, and I still have two days."</div>
+    <div class="quote">"That split is what I would have done."</div>
+    <div class="quote">"The customer hears it from us, not from the crew on site."</div>
+    <div class="quote">"Nobody stood waiting for a mixer."</div>
+
+    <div class="row">Feeling</div>
+    <div class="feel">
+      <svg viewBox="0 0 1140 100" aria-label="Emotion curve">
+        <line x1="0" y1="50" x2="1140" y2="50" stroke="#dddddd" stroke-dasharray="6 4"/>
+        <polyline points="95,50 285,78 475,46 665,34 855,26 1045,20" fill="none" stroke="#1168bd" stroke-width="2.5"/>
+        <g fill="#ffffff" stroke="#1168bd" stroke-width="2.5">
+          <circle cx="95" cy="50" r="6"/><circle cx="285" cy="78" r="6" stroke="#c0392b"/><circle cx="475" cy="46" r="6"/>
+          <circle cx="665" cy="34" r="6"/><circle cx="855" cy="26" r="6"/><circle cx="1045" cy="20" r="6" fill="#1168bd"/>
+        </g>
+        <g font-size="17" fill="#333333" text-anchor="middle" font-family="Arial, FreeSans, sans-serif">
+          <text x="95" y="80">unaware</text><text x="285" y="62" fill="#c0392b">worried</text><text x="475" y="74">relieved</text>
+          <text x="665" y="62">in control</text><text x="855" y="54">confident</text><text x="1045" y="50">satisfied</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="row today-head">Today<small>without Lookout</small></div>
+    <div class="today">The date sits unread in the purchasing system.</div>
+    <div class="today">No alert. Order 1001 looks fine.</div>
+    <div class="today">Would need four systems and phone calls to find out.</div>
+    <div class="today">No time left to plan a split.</div>
+    <div class="today">The customer is not told.</div>
+    <div class="today"><b>Wed 09:15:</b> the truck arrives without the mixer, the crew waits and the customer calls the store.</div>
+  </div>
+  <p class="note"><b>Result:</b> the problem is found on Monday at 07:45 instead of Wednesday at the building site. Maja handles it in three minutes, and the customer knows the new plan two days ahead.</p>
 </div>
 
 <div class="page">
-  <div class="title">
-    <span class="kicker">Supporting journeys</span>
-    <h1>The same screens serve everyone around the coordinator</h1>
+  <div>
+    <h2>Supporting journeys</h2>
+    <p class="sub">The same screens serve the people around the coordinator. Each one is shown in the MVP video.</p>
   </div>
 
-  <section class="lane">
-    <div class="lane-head"><span class="kicker">Purchasing coordinator</span><p>A supplier email: the AI reads it, rules check it, a person decides.</p></div>
-    <div class="trio">
-      <figure>
-        <img class="screen" src="screens/email.png" alt="Supplier email with the sentence the AI used highlighted">
-        <figcaption><b>The AI reads.</b> Claude takes the order, date and quantity from the email and shows the sentence it used.</figcaption>
-      </figure>
-      <figure>
-        <img class="screen" src="screens/checks.png" alt="Eight checks against known orders">
-        <figcaption><b>Rules check the AI.</b> Eight checks against known orders, such as: the sender is the line's supplier and the date is exact.</figcaption>
-      </figure>
-      <figure>
-        <img class="screen" src="screens/flagged.png" alt="Task list with order 1006 flagged">
-        <figcaption><b>A person approves.</b> Only then does the date count: order 1006 gets a task. An email with no exact date waits for a person to enter one.</figcaption>
-      </figure>
-    </div>
-  </section>
+  <div class="strips">
+    <section class="strip">
+      <div class="who"><div class="avatar">MS</div><div><b>Purchasing coordinator</b> (Maja's second role)<p>Order 1006: the supplier writes that roof tiles will come on Friday.</p></div></div>
+      <div class="steps">
+        <div class="step"><b>Email arrives</b>The supplier writes; no date is in the purchasing system yet.</div>
+        <div class="step"><b>AI reads</b>Claude takes the order, date and quantity and quotes its sentence.</div>
+        <div class="step"><b>Rules check</b>Eight checks against known orders, such as the sender and the date.</div>
+        <div class="step"><b>Person approves</b>Only then does the date count: order 1006 gets a task.</div>
+      </div>
+      <div class="shots">
+        <figure><img src="screens/email.png" alt="Supplier email with the quoted sentence highlighted"><figcaption>The email with the sentence the AI used</figcaption></figure>
+        <figure><img src="screens/checks.png" alt="Eight checks against known orders"><figcaption>All eight checks passed; a person approves</figcaption></figure>
+      </div>
+      <p class="note">An email with no exact date ("early next week") is not guessed. It waits for a person to ask the supplier and enter the date.</p>
+    </section>
 
-  <section class="lane">
-    <div class="lane-head"><span class="kicker">Staff, other markets, management</span><p>One timeline per order, settings per country, results as measured.</p></div>
-    <div class="trio">
-      <figure>
-        <img class="screen" src="screens/lookup.png" alt="Order 2001 with one timeline from every system">
-        <figcaption><b>Denmark, &ldquo;where is my order?&rdquo;</b> Staff search &ldquo;Hansen&rdquo; and answer from one timeline instead of four systems.</figcaption>
-      </figure>
-      <figure>
-        <img class="screen" src="screens/norway.png" alt="Norway overview with a stock alert for order 3001">
-        <figcaption><b>Norway, its own setting.</b> Stock must be reserved 36 hours before the truck leaves, not 24, so order 3001 is flagged.</figcaption>
-      </figure>
-      <figure>
-        <img class="screen" src="screens/kpis.png" alt="KPI screen with go / no-go and the misses explained">
-        <figcaption><b>Management, the pilot result.</b> 4 of 7 problems caught a day early, below the 60% target, so it shows as not met, with a reason for each miss.</figcaption>
-      </figure>
-    </div>
-  </section>
+    <section class="strip">
+      <div class="who"><div class="avatar">CS</div><div><b>Customer-facing staff, Denmark</b><p>A customer calls: "Where is my order?"</p></div></div>
+      <div class="steps">
+        <div class="step"><b>Customer calls</b>Asks about the windows and plasterboard of order 2001.</div>
+        <div class="step"><b>Search</b>Types "Hansen" in the order search.</div>
+        <div class="step"><b>One timeline</b>Sees events from all four systems in one list.</div>
+        <div class="step"><b>Answers</b>Gives the delivery status during the call.</div>
+      </div>
+      <div class="shots">
+        <figure><img src="screens/lookup.png" alt="Order 2001 with one timeline"><figcaption>Order 2001: details and one timeline</figcaption></figure>
+        <figure><img src="screens/norway.png" alt="Norway overview with order 3001 flagged"><figcaption>Norway, same screens: stock must be reserved 36 h ahead, not 24 h</figcaption></figure>
+      </div>
+      <p class="note">Denmark and Norway use the same journey; only the country settings differ.</p>
+    </section>
 
-  <div class="principles card navy">
-    <h3>In every journey</h3>
-    <p>Every alert comes from a rule, with a reason you can read.</p>
-    <p>The AI suggests; a person approves before it counts.</p>
-    <p>Lookout reads the existing systems and never writes to them.</p>
-    <p>The customer is told only after a plan is confirmed.</p>
+    <section class="strip">
+      <div class="who"><div class="avatar">MG</div><div><b>Management</b><p>End of the pilot week: is it worth scaling?</p></div></div>
+      <div class="steps">
+        <div class="step"><b>Open KPIs</b>Per country, after the week ends.</div>
+        <div class="step"><b>Read the result</b>4 of 7 problems caught a day early; the target is 60%.</div>
+        <div class="step"><b>See why</b>A table explains each problem that could not be seen a day ahead.</div>
+        <div class="step"><b>Decide</b>The go / no-go check shows &ldquo;not met&rdquo;, so the decision rests on real numbers.</div>
+      </div>
+      <div class="shots">
+        <figure><img src="screens/kpis.png" alt="KPI screen"><figcaption>KPIs, go / no-go and the misses explained</figcaption></figure>
+        <figure><img src="screens/flagged.png" alt="Task list"><figcaption>The task list each store works from</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="strip">
+      <h2>What holds in every journey</h2>
+      <div class="summary" style="grid-template-columns: 1fr 1fr;">
+        <div>Every alert comes from a rule, with a reason anyone can read.</div>
+        <div>The AI suggests; a person approves before its answer is used.</div>
+        <div>Lookout reads the existing systems and never writes to them.</div>
+        <div>The customer is told only after a person confirms a plan.</div>
+      </div>
+    </section>
   </div>
 </div>
 

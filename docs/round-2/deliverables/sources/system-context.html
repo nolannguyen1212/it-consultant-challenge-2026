@@ -3,268 +3,236 @@
 <head>
 <meta charset="utf-8">
 <title>System Context Diagram</title>
-<link rel="stylesheet" href="print.css">
 <style>
-  @page { size: A4 landscape; margin: 9mm 12mm 13mm; }
-  .page { gap: 3.2mm; }
-  svg { display: block; width: 100%; height: auto; font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif; }
-  svg .person { fill: #ffffff; stroke: #14213d; stroke-width: 1.6; }
-  svg .core { fill: #14213d; }
-  svg .outside { fill: #ece9e2; stroke: #8f887a; stroke-width: 1.3; }
-  svg .stand-in { stroke-dasharray: 6 4; }
-  svg .boundary { fill: none; stroke: #b8520f; stroke-width: 1.5; stroke-dasharray: 8 5; }
-  svg .module { fill: #f7f6f2; stroke: #c8c3b8; stroke-width: 1.1; }
-  svg .demo { fill: #fbf1e9; stroke: #b8520f; stroke-width: 1.3; stroke-dasharray: 6 4; }
-  svg .name { font-size: 15px; font-weight: 600; fill: #14213d; }
-  svg .name.big { font: 600 24px 'IBM Plex Serif', Georgia, serif; fill: #ffffff; }
-  svg .name.light { fill: #ffffff; }
-  svg .text { font-size: 12.5px; fill: #2b3245; }
-  svg .text.light { fill: #d9deea; }
-  svg .note { font-size: 11.5px; fill: #555e72; }
-  svg .label { font-size: 12.5px; fill: #14213d; paint-order: stroke; stroke: #ffffff; stroke-width: 5px;
-    stroke-linejoin: round; }
-  svg .label.orange { fill: #b8520f; font-weight: 600; }
-  svg .flow { stroke: #14213d; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
-  svg .flow.both { marker-start: url(#arrow); }
-  svg .flow.demo-flow { stroke: #b8520f; stroke-dasharray: 6 4; marker-end: url(#arrow-orange); }
-  svg .accent { fill: #f0a35e; }
-  .legend { display: flex; flex-wrap: wrap; gap: 2mm 6mm; font-size: 8.4pt; color: var(--muted); align-items: center; }
-  .legend i { display: inline-block; width: 8mm; height: 3.8mm; border-radius: 0.8mm; vertical-align: middle;
-    margin-right: 1.6mm; border: 0.4mm solid; }
-  .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
-  .three .card { display: flex; flex-direction: column; gap: 1mm; border-top: 0.8mm solid var(--orange); }
-  .side { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4mm; align-items: start; }
-  table { width: 100%; border-collapse: collapse; font-size: 9pt; }
-  th, td { text-align: left; vertical-align: top; padding: 1.5mm 2.5mm; border-bottom: 0.25mm solid var(--line); }
-  thead th { background: var(--navy); color: #ffffff; font-size: 8pt; font-weight: 600; border-bottom: 0; }
-  tbody th { color: var(--navy); font-weight: 600; width: 34mm; }
+  @page { size: A4 landscape; margin: 10mm 12mm 13mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: #222222; font: 9.5pt/1.4 Arial, FreeSans, Helvetica, sans-serif; }
+  .page { break-after: page; display: flex; flex-direction: column; gap: 3mm; }
+  .page:last-child { break-after: auto; }
+  h1 { margin: 0; font-size: 16pt; }
+  .sub { margin: 0.5mm 0 0; color: #555555; }
+  svg { display: block; width: 100%; height: 134mm; font-family: Arial, FreeSans, Helvetica, sans-serif; }
+  .bottom { display: grid; grid-template-columns: auto 1fr; gap: 8mm; align-items: start; font-size: 8.8pt; }
+  .key { display: grid; grid-template-columns: auto auto; gap: 1.2mm 2.5mm; align-items: center; }
+  .key b { display: inline-block; width: 11mm; height: 5mm; border-radius: 1mm; }
+  .notes { margin: 0; padding-left: 4.5mm; display: grid; gap: 0.8mm; }
+  .label { font-weight: bold; margin-bottom: 1mm; }
 </style>
 </head>
 <body>
 
 <section class="page">
-  <div class="title">
-    <span class="kicker">System context diagram &middot; Round 2 MVP</span>
-    <h1>Lookout reads every system and writes to none</h1>
-    <p>Who uses Lookout, which systems it talks to, and what flows between them in Sweden, Denmark and Norway.</p>
+  <div>
+    <h1>System Context Diagram: Lookout</h1>
+    <p class="sub">C4 model, level 1. The intended interactions in the Round 2 MVP for Sweden, Denmark and Norway.</p>
   </div>
+  <svg viewBox="0 0 1120 610" role="img" aria-label="System context diagram of Lookout">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#707070"/></marker></defs>
+<rect x="25.0" y="54" width="250" height="104" rx="34" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<circle cx="150" cy="36" r="26" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<text x="150" y="84" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Store delivery coordinator</text>
+<text x="150" y="102" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Person]</text>
+<text x="150" y="124" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Plans each store&#x27;s deliveries;</text>
+<text x="150" y="141" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">also handles purchasing</text>
+<rect x="445.0" y="54" width="230" height="104" rx="34" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<circle cx="560" cy="36" r="26" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<text x="560" y="84" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Customer-facing staff</text>
+<text x="560" y="102" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Person]</text>
+<text x="560" y="124" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Answers customers in</text>
+<text x="560" y="141" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">each store</text>
+<rect x="845.0" y="54" width="230" height="104" rx="34" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<circle cx="960" cy="36" r="26" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<text x="960" y="84" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Management</text>
+<text x="960" y="102" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Person]</text>
+<text x="960" y="124" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Country and group</text>
+<text x="960" y="141" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">management</text>
+<rect x="420" y="268" width="280" height="130" rx="8" fill="#1168bd" stroke="#0b3c6e" stroke-width="1.5"/>
+<text x="560.0" y="303.5" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Lookout</text>
+<text x="560.0" y="322.5" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System]</text>
+<text x="560.0" y="345.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Joins each order into one timeline,</text>
+<text x="560.0" y="362.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">flags risks with rules, creates tasks</text>
+<text x="560.0" y="379.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">and customer updates</text>
+<rect x="10" y="268" width="250" height="130" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="135.0" y="303.5" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Source systems</text>
+<text x="135.0" y="322.5" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System, per country]</text>
+<text x="135.0" y="345.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Order, warehouse, purchasing</text>
+<text x="135.0" y="362.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">and carrier systems</text>
+<text x="135.0" y="379.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">MVP: played by a simulator</text>
+<rect x="860" y="268" width="250" height="130" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5"/>
+<text x="985.0" y="303.5" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Anthropic Claude API</text>
+<text x="985.0" y="322.5" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System]</text>
+<text x="985.0" y="345.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Large language model</text>
+<text x="985.0" y="362.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">(Claude Haiku 5.5) that reads</text>
+<text x="985.0" y="379.5" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">supplier emails</text>
+<rect x="160" y="480" width="250" height="110" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="285.0" y="514.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Supplier mailbox</text>
+<text x="285.0" y="533.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System]</text>
+<text x="285.0" y="556.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Emails from suppliers</text>
+<text x="285.0" y="573.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">MVP: played by a simulator</text>
+<rect x="520" y="480" width="250" height="110" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="645.0" y="514.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">SMS gateway</text>
+<text x="645.0" y="533.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System]</text>
+<text x="645.0" y="556.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Sends text messages</text>
+<text x="645.0" y="573.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">MVP: an outbox on screen</text>
+<rect x="875.0" y="496" width="230" height="104" rx="34" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<circle cx="990" cy="478" r="26" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<text x="990" y="526" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Customer</text>
+<text x="990" y="544" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Person]</text>
+<text x="990" y="566" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Business or private</text>
+<text x="990" y="583" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">customer</text>
+<path d="M230 175 L450 268" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="300" y="228" font-size="12" fill="#404040" font-weight="normal" text-anchor="end">Works tasks, confirms plans,</text>
+<text x="300" y="243" font-size="12" fill="#404040" font-weight="normal" text-anchor="end">approves supplier emails</text>
+<text x="300" y="258" font-size="11" fill="#707070" font-weight="normal" text-anchor="end">[Web browser]</text>
 
-  <svg viewBox="0 0 1120 450" role="img" aria-label="System context of Lookout">
-    <defs>
-      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" fill="#14213d"/>
-      </marker>
-    </defs>
+<path d="M560 190 L560 268" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="570" y="226" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Looks up orders</text>
+<text x="570" y="241" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[Web browser]</text>
 
-    <!-- People -->
-    <rect class="person" x="10" y="30" width="240" height="72" rx="10"/>
-    <text class="name" x="28" y="60">Store delivery coordinator</text>
-    <text class="text" x="28" y="82">each store; also handles purchasing</text>
+<path d="M890 175 L670 268" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="850" y="228" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Reads KPIs and</text>
+<text x="850" y="243" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">compares stores</text>
+<text x="850" y="258" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[Web browser]</text>
 
-    <rect class="person" x="10" y="160" width="240" height="64" rx="10"/>
-    <text class="name" x="28" y="188">Customer-facing staff</text>
-    <text class="text" x="28" y="209">each store</text>
+<path d="M260 333 L420 333" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="340" y="296" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Orders, stock, picking,</text>
+<text x="340" y="311" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">purchasing, shipments</text>
+<text x="340" y="326" font-size="11" fill="#707070" font-weight="normal" text-anchor="middle">[JSON/HTTP, read only]</text>
 
-    <rect class="person" x="10" y="282" width="240" height="64" rx="10"/>
-    <text class="name" x="28" y="310">Management</text>
-    <text class="text" x="28" y="331">each country and the group</text>
+<path d="M320 480 L470 398" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="312" y="432" font-size="12" fill="#404040" font-weight="normal" text-anchor="end">Supplier emails</text>
+<text x="312" y="447" font-size="11" fill="#707070" font-weight="normal" text-anchor="end">[JSON/HTTP]</text>
 
-    <!-- Lookout -->
-    <rect class="core" x="420" y="110" width="290" height="210" rx="14"/>
-    <rect class="accent" x="420" y="110" width="290" height="5" rx="2"/>
-    <text class="name big" x="444" y="152">Lookout</text>
-    <text class="text light" x="444" y="175">the fulfilment control layer</text>
-    <text class="text light" x="444" y="210">Joins every order into one timeline</text>
-    <text class="text light" x="444" y="232">Checks each order line with five rules</text>
-    <text class="text light" x="444" y="254">Acts: tasks, new plans, customer SMS</text>
-    <text class="text light" x="444" y="276">Reads supplier emails with AI</text>
-    <text class="note" x="444" y="303" style="fill:#f0a35e">web app, API and order database</text>
+<path d="M700 315 L860 315" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="780" y="288" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Email text</text>
+<text x="780" y="303" font-size="11" fill="#707070" font-weight="normal" text-anchor="middle">[HTTPS]</text>
 
-    <!-- Outside systems -->
-    <rect class="outside stand-in" x="870" y="10" width="240" height="84" rx="8"/>
-    <text class="name" x="888" y="38">Source systems, per country</text>
-    <text class="text" x="888" y="59">orders, warehouse, purchasing, carrier</text>
-    <text class="note" x="888" y="80">MVP: the simulator plays them</text>
+<path d="M860 360 L700 360" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="780" y="380" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Order, date, quantity</text>
+<text x="780" y="395" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">and quoted sentence</text>
 
-    <rect class="outside stand-in" x="870" y="120" width="240" height="70" rx="8"/>
-    <text class="name" x="888" y="148">Supplier mailbox</text>
-    <text class="note" x="888" y="172">MVP: the simulator plays it</text>
+<path d="M620 398 L630 480" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="640" y="432" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">SMS after a plan</text>
+<text x="640" y="447" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">is confirmed</text>
 
-    <rect class="outside" x="870" y="218" width="240" height="70" rx="8"/>
-    <text class="name" x="888" y="246">Anthropic Claude API</text>
-    <text class="text" x="888" y="268">Claude Haiku 5.5, real in the MVP</text>
+<path d="M770 535 L875 535" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="822" y="525" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Delivers SMS</text>
 
-    <rect class="outside stand-in" x="455" y="368" width="220" height="70" rx="8"/>
-    <text class="name" x="473" y="396">SMS gateway</text>
-    <text class="note" x="473" y="420">MVP: an outbox on screen</text>
-
-    <rect class="person" x="870" y="368" width="240" height="70" rx="10"/>
-    <text class="name" x="888" y="396">Customer</text>
-    <text class="text" x="888" y="418">business or consumer</text>
-
-    <!-- Flows -->
-    <path class="flow both" d="M250 66 L420 150"/>
-    <text class="label" x="264" y="42">works tasks, confirms plans,</text>
-    <text class="label" x="264" y="58">approves supplier emails</text>
-
-    <path class="flow" d="M250 192 L420 208"/>
-    <text class="label" x="272" y="186">looks up an order</text>
-
-    <path class="flow" d="M250 314 L420 270"/>
-    <text class="label" x="268" y="344">reads KPIs, compares stores</text>
-
-    <path class="flow" d="M870 52 L710 140"/>
-    <text class="label" x="600" y="66">orders, stock, purchasing,</text>
-    <text class="label" x="600" y="84">shipments:</text>
-    <text class="label orange" x="666" y="84">read only</text>
-
-    <path class="flow" d="M870 155 L710 182"/>
-    <text class="label" x="742" y="157">supplier emails</text>
-
-    <path class="flow" d="M710 236 L870 236"/>
-    <text class="label" x="728" y="229">email text only</text>
-    <path class="flow" d="M870 270 L710 270"/>
-    <text class="label" x="722" y="290">fields + quoted sentence</text>
-
-    <path class="flow" d="M565 320 L565 368"/>
-    <text class="label" x="576" y="349">after a confirmed plan</text>
-
-    <path class="flow" d="M675 403 L870 403"/>
-    <text class="label" x="752" y="396">SMS</text>
-
-    <text class="note" x="10" y="392">Nothing is written back to the source systems.</text>
-    <text class="note" x="10" y="410">The coordinator changes them, following</text>
-    <text class="note" x="10" y="428">Lookout's checklist.</text>
   </svg>
-
-  <div class="legend">
-    <span><i style="background:#ffffff;border-color:#14213d"></i>Person</span>
-    <span><i style="background:#14213d;border-color:#14213d"></i>Lookout, the system we build</span>
-    <span><i style="background:#ece9e2;border-color:#8f887a"></i>Existing or outside system</span>
-    <span><i style="background:#ece9e2;border-color:#8f887a;border-style:dashed"></i>Played by a stand-in in the MVP</span>
-  </div>
-
-  <div class="three">
-    <div class="card">
-      <span class="kicker">From the source systems</span>
-      <p><b>Read only.</b> Orders, stock reservations, picking, purchase orders, supplier confirmations and shipments, per country. Lookout never writes back.</p>
+  <div class="bottom">
+    <div>
+      <div class="label">Key</div>
+      <div class="key">
+        <b style="background:#08427b"></b><span>Person</span>
+        <b style="background:#1168bd"></b><span>Lookout, the system we build</span>
+        <b style="background:#999999"></b><span>External system</span>
+        <b style="background:#999999;outline:1.5px dashed #555;outline-offset:-1.5px"></b><span>External system, simulated in the MVP</span>
+      </div>
     </div>
-    <div class="card">
-      <span class="kicker">To and from the AI</span>
-      <p><b>Only the email text goes out.</b> Claude returns the order, date, quantity and the sentence it used. Rules check it and a person approves.</p>
-    </div>
-    <div class="card">
-      <span class="kicker">To the customer</span>
-      <p><b>One SMS per confirmed plan</b>, written from timeline facts, never by the AI.</p>
+    <div>
+      <div class="label">Notes</div>
+      <ul class="notes">
+        <li>Lookout only reads the source systems. Staff make changes there themselves, following the checklist Lookout gives them.</li>
+        <li>Only the email text is sent to Claude. Its answer is checked by eight rules and approved by a person before the date is used.</li>
+        <li>The SMS is written from timeline facts, not by the AI, and is sent only after a person confirms a new plan.</li>
+      </ul>
     </div>
   </div>
 </section>
 
 <section class="page">
-  <div class="title">
-    <span class="kicker">Inside Lookout</span>
-    <h1>Three apps in Docker; the simulator stays outside</h1>
-    <p>The simulator feeds the API the way real country connectors would, so replacing it does not change the API.</p>
+  <div>
+    <h1>Container Diagram: Lookout</h1>
+    <p class="sub">C4 model, level 2. What runs inside Lookout in the MVP (Docker Compose) and what talks to it.</p>
   </div>
+  <svg viewBox="0 0 1120 600" role="img" aria-label="Container diagram of Lookout">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#707070"/></marker></defs>
+<rect x="20.0" y="54" width="260" height="104" rx="34" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<circle cx="150" cy="36" r="26" fill="#08427b" stroke="#062e57" stroke-width="1.5"/>
+<text x="150" y="84" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Store staff and management</text>
+<text x="150" y="102" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Person]</text>
+<text x="150" y="124" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Coordinators, customer-facing</text>
+<text x="150" y="141" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">staff, managers</text>
+<rect x="330" y="132" width="560" height="458" rx="10" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="9 5"/>
+<text x="346" y="575" font-size="15" fill="#333333" font-weight="bold" text-anchor="start">Lookout</text>
+<text x="410" y="575" font-size="11.5" fill="#666666" font-weight="normal" text-anchor="start">[Software System]</text>
+<rect x="360" y="180" width="230" height="130" rx="8" fill="#438dd5" stroke="#3c7fc0" stroke-width="1.5"/>
+<text x="475.0" y="224.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Web app</text>
+<text x="475.0" y="243.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Container: React 19, TypeScript]</text>
+<text x="475.0" y="266.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Overview, tasks, orders,</text>
+<text x="475.0" y="283.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">supplier emails, outbox, KPIs</text>
+<rect x="630" y="180" width="230" height="170" rx="8" fill="#438dd5" stroke="#3c7fc0" stroke-width="1.5"/>
+<text x="745.0" y="227.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">API</text>
+<text x="745.0" y="246.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Container: Python 3.13, FastAPI]</text>
+<text x="745.0" y="269.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Ingest per country, order</text>
+<text x="745.0" y="286.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">timeline, five risk rules,</text>
+<text x="745.0" y="303.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">tasks and plans, email</text>
+<text x="745.0" y="320.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">reading, KPIs</text>
+<path d="M660 420 a85 14 0 0 0 170 0 v100 a85 14 0 0 1 -170 0 z" fill="#438dd5" stroke="#3c7fc0" stroke-width="1.5"/><ellipse cx="745" cy="420" rx="85" ry="14" fill="#5a9be0" stroke="#3c7fc0" stroke-width="1.5"/>
+<text x="745" y="465" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Database</text>
+<text x="745" y="484" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Container: SQLite]</text>
+<text x="745" y="506" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Orders, events, tasks,</text>
+<text x="745" y="523" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">plans, outbox</text>
+<rect x="10" y="400" width="260" height="150" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="7 4"/>
+<text x="140.0" y="437.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Simulator</text>
+<text x="140.0" y="456.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System, demo only]</text>
+<text x="140.0" y="479.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Plays the source systems and</text>
+<text x="140.0" y="496.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">supplier mailbox of Sweden,</text>
+<text x="140.0" y="513.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Denmark and Norway for one</text>
+<text x="140.0" y="530.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">week; time only moves forward</text>
+<rect x="940" y="200" width="170" height="130" rx="8" fill="#999999" stroke="#6b6b6b" stroke-width="1.5"/>
+<text x="1025.0" y="244.0" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Claude API</text>
+<text x="1025.0" y="263.0" font-size="11.5" fill="#ffffff" font-weight="normal" text-anchor="middle">[Software System]</text>
+<text x="1025.0" y="286.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Anthropic, model</text>
+<text x="1025.0" y="303.0" font-size="12.5" fill="#ffffff" font-weight="normal" text-anchor="middle">Claude Haiku 5.5</text>
+<path d="M150 190 L150 245 L360 245" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="165" y="225" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Uses</text>
+<text x="165" y="240" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[HTTPS, browser]</text>
 
-  <svg viewBox="0 0 1120 410" role="img" aria-label="Containers of Lookout and the simulator">
-    <defs>
-      <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" fill="#14213d"/>
-      </marker>
-      <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-        <path d="M0 0 L10 5 L0 10 z" fill="#b8520f"/>
-      </marker>
-    </defs>
-    <style>
-      .flow2 { stroke: #14213d; stroke-width: 1.6; fill: none; marker-end: url(#arrow2); }
-      .flow2.both { marker-start: url(#arrow2); }
-      .flow2.demo-flow { stroke: #b8520f; stroke-dasharray: 6 4; marker-end: url(#arrow-orange); }
-    </style>
+<path d="M590 245 L630 245" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="0" y="0" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle"></text>
 
-    <rect class="boundary" x="300" y="12" width="555" height="388" rx="14"/>
-    <text class="label orange" x="320" y="38">Lookout (system boundary)</text>
+<text x="610" y="172" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Calls the API [JSON/HTTP]</text>
+<path d="M270 470 L600 470 L600 330 L630 330" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="345" y="425" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Sends source events and emails,</text>
+<text x="345" y="440" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">one endpoint per country</text>
+<text x="345" y="455" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[JSON/HTTP]</text>
 
-    <rect class="person" x="10" y="52" width="230" height="58" rx="10"/>
-    <text class="name" x="28" y="78">Store staff, management</text>
-    <text class="text" x="28" y="98">in a browser</text>
+<path d="M745 350 L745 406" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)" marker-start="url(#head)"/>
+<text x="755" y="375" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Reads and writes</text>
+<text x="755" y="390" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[SQL]</text>
 
-    <rect class="core" x="320" y="56" width="200" height="110" rx="10"/>
-    <text class="name light" x="338" y="84">Web app</text>
-    <text class="text light" x="338" y="105">React 19, TypeScript</text>
-    <text class="note" x="338" y="128" style="fill:#d9deea">overview, tasks, orders, emails,</text>
-    <text class="note" x="338" y="146" style="fill:#d9deea">outbox, KPIs, data quality</text>
+<path d="M860 265 L940 265" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)" marker-start="url(#head)"/>
+<text x="0" y="0" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle"></text>
 
-    <rect class="core" x="565" y="56" width="270" height="326" rx="10"/>
-    <text class="name light" x="583" y="84">API</text>
-    <text class="text light" x="583" y="105">Python 3.13, FastAPI</text>
+<text x="1025" y="352" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">Email text out,</text>
+<text x="1025" y="367" font-size="12" fill="#404040" font-weight="normal" text-anchor="middle">fields back</text>
+<text x="1025" y="382" font-size="11" fill="#707070" font-weight="normal" text-anchor="middle">[HTTPS, 3 retries]</text>
+<path d="M475 310 L475 360 L140 360 L140 400" fill="none" stroke="#707070" stroke-width="1.5" stroke-dasharray="6 3" marker-end="url(#head)"/>
+<text x="155" y="378" font-size="12" fill="#404040" font-weight="normal" text-anchor="start">Moves the demo week on</text>
+<text x="155" y="393" font-size="11" fill="#707070" font-weight="normal" text-anchor="start">[JSON/HTTP]</text>
 
-    <rect class="module" x="583" y="120" width="234" height="48" rx="6"/>
-    <text class="name" x="597" y="140" style="font-size:13px">Ingest</text>
-    <text class="note" x="597" y="158">country adapters, email reader</text>
-    <rect class="module" x="583" y="176" width="113" height="48" rx="6"/>
-    <text class="name" x="597" y="196" style="font-size:13px">Orders</text>
-    <text class="note" x="597" y="214">one timeline</text>
-    <rect class="module" x="704" y="176" width="113" height="48" rx="6"/>
-    <text class="name" x="718" y="196" style="font-size:13px">Risk</text>
-    <text class="note" x="718" y="214">five rules</text>
-    <rect class="module" x="583" y="232" width="113" height="48" rx="6"/>
-    <text class="name" x="597" y="252" style="font-size:13px">Actions</text>
-    <text class="note" x="597" y="270">tasks, plans, SMS</text>
-    <rect class="module" x="704" y="232" width="113" height="48" rx="6"/>
-    <text class="name" x="718" y="252" style="font-size:13px">KPIs</text>
-    <text class="note" x="718" y="270">go / no-go</text>
-
-    <path d="M630 304 a70 9 0 0 0 140 0 v48 a70 9 0 0 1 -140 0 z" fill="#f7f6f2" stroke="#c8c3b8"/>
-    <ellipse cx="700" cy="304" rx="70" ry="9" fill="#ece9e2" stroke="#c8c3b8"/>
-    <text class="name" x="652" y="336" style="font-size:13px">Order database</text>
-    <text class="note" x="652" y="354">SQLite, one file</text>
-
-    <rect class="demo" x="10" y="262" width="250" height="110" rx="10"/>
-    <text class="name" x="28" y="290">Simulator (demo only)</text>
-    <text class="text" x="28" y="311">Python; plays the systems and</text>
-    <text class="text" x="28" y="329">supplier mailbox of SE, DK, NO</text>
-    <text class="note" x="28" y="352">time only moves forward</text>
-
-    <rect class="outside" x="900" y="120" width="210" height="72" rx="8"/>
-    <text class="name" x="916" y="148">Anthropic Claude API</text>
-    <text class="text" x="916" y="170">Claude Haiku 5.5</text>
-
-    <path class="flow2" d="M240 81 L320 100"/>
-    <text class="label" x="250" y="126">HTTP</text>
-
-    <path class="flow2 both" d="M520 110 L565 110"/>
-    <text class="label" x="527" y="100">JSON</text>
-
-    <path class="flow2" d="M260 300 L545 300 L545 144 L583 144"/>
-    <text class="label" x="282" y="324">JSON over HTTP, one endpoint</text>
-    <text class="label" x="282" y="341">per country and source system</text>
-
-    <path class="flow2 demo-flow" d="M400 166 L400 220 L135 220 L135 262"/>
-    <text class="label orange" x="150" y="212">demo bar: move the week on</text>
-
-    <path class="flow2 both" d="M817 144 L900 144"/>
-    <text class="label" x="902" y="216">HTTPS, structured answer,</text>
-    <text class="label" x="902" y="233">up to 3 retries</text>
   </svg>
-
-  <div class="side">
-    <table>
-      <thead><tr><th>Part</th><th>What it does in the MVP</th></tr></thead>
-      <tbody>
-        <tr><th>Web app</th><td>The screens for store staff and management; typed from the API's OpenAPI document</td></tr>
-        <tr><th>API</th><td>Takes in data, keeps one timeline per order, runs the rules and tasks; no demo logic inside</td></tr>
-        <tr><th>Simulator</th><td>Plays one week of source data for three countries through the API's own endpoints</td></tr>
-        <tr><th>Claude</th><td>Reads supplier emails; with no valid answer after the retries, the email goes to manual entry</td></tr>
-      </tbody>
-    </table>
-    <table>
-      <thead><tr><th>Stand-in in the MVP</th><th>After the pilot</th></tr></thead>
-      <tbody>
-        <tr><th>Simulator</th><td>A connector per country to the real systems, calling the same endpoints</td></tr>
-        <tr><th>Outbox on screen</th><td>A real SMS gateway</td></tr>
-      </tbody>
-    </table>
+  <div class="bottom">
+    <div>
+      <div class="label">Key</div>
+      <div class="key">
+        <b style="background:#08427b"></b><span>Person</span>
+        <b style="background:#438dd5"></b><span>Container inside Lookout</span>
+        <b style="background:#999999"></b><span>External system</span>
+      </div>
+    </div>
+    <div>
+      <div class="label">Notes</div>
+      <ul class="notes">
+        <li>The simulator is outside Lookout. It calls the same endpoints a real connector per country would, so replacing it needs no change to the API.</li>
+        <li>Customer SMS messages go to an outbox shown in the web app; a real SMS gateway replaces it after the pilot.</li>
+        <li>If Claude gives no valid answer after three tries, the email goes to a person for manual entry.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
