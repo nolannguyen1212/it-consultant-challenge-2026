@@ -1,4 +1,4 @@
-export type DemoOverlay = {
+type DemoOverlay = {
   readonly caption: (text: string) => void
   readonly card: (title: string, lines: readonly string[]) => void
   readonly clearCard: () => void
@@ -10,9 +10,9 @@ export type DemoOverlay = {
   readonly chapter: (text: string) => void
 }
 
-export type Point = { readonly x: number; readonly y: number }
+type Point = { readonly x: number; readonly y: number }
 
-export type Glide = { readonly from: Point; readonly control: Point; readonly to: Point; readonly milliseconds: number }
+type Glide = { readonly from: Point; readonly control: Point; readonly to: Point; readonly milliseconds: number }
 
 declare global {
   interface Window {
