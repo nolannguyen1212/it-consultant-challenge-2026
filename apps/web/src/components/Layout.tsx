@@ -18,16 +18,14 @@ const LINKS: readonly { readonly to: string; readonly label: string }[] = [
   { to: '/architecture', label: 'Architecture' },
 ]
 
-// Emails a person still has to approve or complete. Until then they change nothing, so the menu keeps asking.
-const WAITING: ReadonlySet<Email['status']> = new Set(['ready_to_approve', 'needs_manual_entry'])
+const WAITING_FOR_A_PERSON: ReadonlySet<Email['status']> = new Set(['ready_to_approve', 'needs_manual_entry'])
 
 export function Layout() {
   const { now } = useNow()
   const { markets, country, setCountry } = useMarket()
-  // Counted again on every page change, so an email a person just reviewed leaves the count.
   const { key: visit } = useLocation()
   const emails = useLoad(() => unwrap(lookout.GET('/api/emails')), `emails-waiting-${visit}`)
-  const waiting = emails.data?.filter((email) => WAITING.has(email.status)).length ?? 0
+  const waiting = emails.data?.filter((email) => WAITING_FOR_A_PERSON.has(email.status)).length ?? 0
   return (
     <div className="shell">
       <header className="top-bar">

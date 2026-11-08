@@ -38,8 +38,6 @@ class RuleCount:
 
 @dataclass(frozen=True)
 class NotCaughtEarly:
-    """Problem orders not caught a day early, by the rule that saw them first (None: no rule saw them)."""
-
     rule_id: RuleId | None
     name: str
     orders: int
@@ -129,16 +127,14 @@ def compute_kpis(
         if flags_by_order.get(view.order.order_id) or (is_due(view) and not is_on_time_and_complete(view))
     ]
     flags = [flag for order_id in selected_ids for flag in flags_by_order.get(order_id, [])]
-    # A customer must be told when their promise changed (a confirmed plan other than keeping it) or was broken
-    # (due, and not delivered on time and complete). Told means at least one message sent to them.
-    changed = {
+    promise_changed = {
         plan.order_id for plan in plans if plan.confirmed_at <= now and not isinstance(plan.content, KeepPromise)
     }
     told = {message.order_id for message in messages if message.status == "sent" and message.created_at <= now}
     affected = [
         view.order.order_id
         for view in selected
-        if view.order.order_id in changed or (is_due(view) and not is_on_time_and_complete(view))
+        if view.order.order_id in promise_changed or (is_due(view) and not is_on_time_and_complete(view))
     ]
     known_records = [record for record in records if record.at <= now]
     caught = Ratio(

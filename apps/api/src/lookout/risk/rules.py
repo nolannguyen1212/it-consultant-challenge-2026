@@ -120,7 +120,6 @@ def supplier_late_flag(
     supplier = find_supplier(line.line.supplier_id)
     supplier_name = "the supplier" if supplier is None else supplier.name
     promised = view.order.promised_date
-    # Goods that reach the store on the confirmed day miss that morning's truck: the line can go the day after.
     suggested = next_delivery_day(confirmed_date)
     other_lines = [str(other.line.line_no) for other in view.lines if other.line.line_id != line.line.line_id]
     move = f"move the whole delivery to {short_day(suggested)}"
