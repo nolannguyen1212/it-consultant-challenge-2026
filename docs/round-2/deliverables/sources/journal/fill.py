@@ -95,7 +95,7 @@ USAGE = (
         "About 1.5 days",
         "Clicked through every screen; checked frames, captions and voice timing of every cut. Recording found "
         "bugs the tests missed, each fixed with a test",
-        "5:04 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
+        "5:06 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
     ),
 )
 DECISIONS = (
