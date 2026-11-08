@@ -22,6 +22,12 @@
   .key i { display: inline-block; width: 5mm; height: 3.2mm; border-radius: 0.6mm; vertical-align: -0.5mm; margin-right: 1.2mm; }
   .points { margin: 2mm 0 0; padding-left: 6mm; font-size: 11pt; line-height: 1.45; }
   .points li { margin-bottom: 1.5mm; text-align: justify; }
+  h2.sec3 { margin: 6mm 0 2mm; }
+  h2.sec3 { margin: 4mm 0 2mm; }
+  figure svg.p2 { width: 80%; margin: 0 auto; }
+  .tight h3 { margin-top: 3mm; }
+  .tight .points { margin-top: 1mm; }
+  .tight .points li { margin-bottom: 0.5mm; }
   h3 { margin: 6mm 0 0; font-size: 12pt; font-weight: bold; }
 </style>
 </head>
@@ -146,7 +152,7 @@
   <p>Inside Lookout, a web app and an API share one database. The simulator stays outside and calls the same ingest endpoints that a real connector per country would use.</p>
 
   <figure>
-    <svg viewBox="0 0 900 500" role="img" aria-label="Container diagram of Lookout">
+    <svg class="p2" viewBox="0 0 900 500" role="img" aria-label="Container diagram of Lookout">
       <defs>
         <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker>
       </defs>
@@ -229,13 +235,89 @@
     </div>
   </figure>
 
+  <h2 class="sec3">3&nbsp;&nbsp;Components of the API</h2>
+
+  <figure>
+    <svg class="p2" viewBox="0 0 900 255" role="img" aria-label="Component diagram of the Lookout API">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#333333"/></marker>
+      </defs>
+      <g font-size="12" fill="#666666" text-anchor="middle" font-weight="bold">
+        <text x="207" y="22">JOIN</text>
+        <text x="545" y="22">CHECK</text>
+        <text x="787" y="22">ACT</text>
+      </g>
+      <g stroke="#bbbbbb" stroke-width="1" stroke-dasharray="4 4">
+        <path d="M20 30 H395"/>
+        <path d="M470 30 H620"/>
+        <path d="M695 30 H880"/>
+      </g>
+      <g fill="#0b2e52" text-anchor="middle">
+        <rect x="20" y="45" width="150" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="95" y="77" font-size="16.5" font-weight="bold">Ingest</text>
+        <text x="95" y="97" font-size="11.5">Adapter per country,</text>
+        <text x="95" y="112" font-size="11.5">bad records set aside</text>
+
+        <rect x="245" y="45" width="150" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="320" y="77" font-size="16.5" font-weight="bold">Orders</text>
+        <text x="320" y="97" font-size="11.5">One timeline</text>
+        <text x="320" y="112" font-size="11.5">per order</text>
+
+        <rect x="470" y="45" width="150" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="545" y="77" font-size="16.5" font-weight="bold">Risk</text>
+        <text x="545" y="97" font-size="11.5">Five rules with</text>
+        <text x="545" y="112" font-size="11.5">country settings</text>
+
+        <rect x="695" y="45" width="185" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="787" y="77" font-size="16.5" font-weight="bold">Actions</text>
+        <text x="787" y="97" font-size="11.5">Tasks, plans,</text>
+        <text x="787" y="112" font-size="11.5">customer SMS</text>
+
+        <rect x="20" y="170" width="150" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="95" y="202" font-size="16.5" font-weight="bold">Emails</text>
+        <text x="95" y="222" font-size="11.5">Claude, eight checks,</text>
+        <text x="95" y="237" font-size="11.5">human approval</text>
+
+        <rect x="695" y="170" width="185" height="80" rx="6" fill="#85bbf0" stroke="#5d82a8" stroke-width="1"/>
+        <text x="787" y="202" font-size="16.5" font-weight="bold">KPIs</text>
+        <text x="787" y="222" font-size="11.5">Caught early,</text>
+        <text x="787" y="237" font-size="11.5">customers told</text>
+      </g>
+      <g stroke="#333333" stroke-width="1.5" fill="none">
+        <path d="M170 85 H245" marker-end="url(#a3)"/>
+        <path d="M395 85 H470" marker-end="url(#a3)"/>
+        <path d="M620 85 H695" marker-end="url(#a3)"/>
+        <path d="M95 125 V170" marker-end="url(#a3)"/>
+        <path d="M170 210 H320 V125" marker-end="url(#a3)"/>
+        <path d="M787 125 V170" marker-end="url(#a3)"/>
+      </g>
+      <g font-size="12" fill="#1a1a1a">
+        <text x="207" y="78" text-anchor="middle">Records</text>
+        <text x="432" y="78" text-anchor="middle">Timeline</text>
+        <text x="657" y="78" text-anchor="middle">Flags</text>
+        <text x="105" y="152">Email text</text>
+        <text x="330" y="180">Approved date</text>
+        <text x="777" y="152" text-anchor="end">Results</text>
+      </g>
+    </svg>
+    <figcaption>Figure 3. Components of the API by join, check and act (C4 model, level 3)</figcaption>
+  </figure>
+
+  <div class="tight">
   <h3>Key points</h3>
   <ul class="points">
-    <li>Each country has its own adapter in the ingest module.</li>
     <li>The order model, rules and screens are shared. Country differences are settings, such as stock reserved 24 hours before departure in Sweden and Denmark and 36 hours in Norway.</li>
-    <li>The simulator sits outside Lookout and calls the same ingest endpoints a real connector would use, so it can be replaced without changing the API.</li>
     <li>If Claude gives no valid answer after three tries, the email goes to a person for manual entry.</li>
   </ul>
+
+  <h3>From MVP to production</h3>
+  <ul class="points">
+    <li>A real connector per country replaces the simulator and calls the same ingest endpoints, so the API does not change.</li>
+    <li>A server database replaces SQLite.</li>
+    <li>A real SMS gateway replaces the outbox.</li>
+    <li>Writing back into the source systems comes in a later phase.</li>
+  </ul>
+  </div>
 </section>
 
 </body>
