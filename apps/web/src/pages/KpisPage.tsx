@@ -6,8 +6,7 @@ import { formatRatio, humanize } from '../format.ts'
 import { useLoad } from '../hooks/useLoad.ts'
 import { useMarket } from '../state/useMarket.ts'
 
-// Why a problem could not be seen a day before the truck left. Every market checks picking 12 h before departure.
-const WHY_NOT_EARLY: Record<NonNullable<NotCaughtEarly['ruleId']>, string> = {
+const WHY_NOT_CAUGHT_A_DAY_EARLY: Record<NonNullable<NotCaughtEarly['ruleId']>, string> = {
   SUPPLIER_LATE: 'the supplier date came in less than a day before departure',
   STOCK_NOT_RESERVED: 'the stock check fired less than a day before departure',
   PICK_NOT_STARTED: 'picking is checked 12 h before departure',
@@ -64,7 +63,7 @@ export function KpisPage() {
                           <tr key={item.ruleId ?? 'none'}>
                             <td>{item.name}</td>
                             <td>{item.orders}</td>
-                            <td>{item.ruleId === null ? 'no rule saw it' : WHY_NOT_EARLY[item.ruleId]}</td>
+                            <td>{item.ruleId === null ? 'no rule saw it' : WHY_NOT_CAUGHT_A_DAY_EARLY[item.ruleId]}</td>
                           </tr>
                         ))}
                       </tbody>

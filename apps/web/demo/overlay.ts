@@ -1,4 +1,4 @@
-export type DemoOverlay = {
+type DemoOverlay = {
   readonly caption: (text: string) => void
   readonly card: (title: string, lines: readonly string[]) => void
   readonly clearCard: () => void
@@ -6,7 +6,13 @@ export type DemoOverlay = {
   readonly clearHighlight: () => void
   readonly dropdown: (select: HTMLSelectElement) => void
   readonly closeDropdown: () => void
+  readonly glide: (path: Glide) => Promise<void>
+  readonly chapter: (text: string) => void
 }
+
+type Point = { readonly x: number; readonly y: number }
+
+type Glide = { readonly from: Point; readonly control: Point; readonly to: Point; readonly milliseconds: number }
 
 declare global {
   interface Window {
@@ -45,7 +51,12 @@ export function installOverlay(): void {
       animation: demo-open 0.18s ease-out; }
     #demo-dropdown [role='option'] { padding: 6px 14px; cursor: default; }
     #demo-dropdown [role='option'][aria-selected='true'] { font-weight: 500; }
-    #demo-dropdown [role='option']:hover { background: #2563eb; color: #ffffff; }
+    #demo-dropdown [role='option']:hover, #demo-dropdown [role='option'].active { background: #2563eb; color: #ffffff; }
+    #demo-chapter { position: fixed; top: 76px; right: 44px; z-index: 2147482950; padding: 8px 16px;
+      background: #1d4ed8; color: #ffffff; border-radius: 6px; pointer-events: none;
+      font: 500 20px/1.3 Roboto, 'Helvetica Neue', Arial, sans-serif; animation: demo-chapter 4s ease forwards; }
+    @keyframes demo-chapter { 0% { opacity: 0; transform: translateY(-6px); } 8% { opacity: 1; transform: none; }
+      88% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes demo-open { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
     @keyframes demo-press { from { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
       to { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } }
@@ -143,6 +154,33 @@ export function installOverlay(): void {
       )
     },
     closeDropdown: () => document.getElementById('demo-dropdown')?.remove(),
+    glide: ({ from, control, to, milliseconds }) =>
+      new Promise((resolve) => {
+        const cursor = element('demo-cursor')
+        const started = performance.now()
+        const step = (now: number) => {
+          const linear = Math.min(1, (now - started) / milliseconds)
+          const t = linear < 0.5 ? 4 * linear ** 3 : 1 - (-2 * linear + 2) ** 3 / 2
+          const x = (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x
+          const y = (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y
+          cursor.style.left = `${x}px`
+          cursor.style.top = `${y}px`
+          document.querySelectorAll('#demo-dropdown [role="option"]').forEach((option) => {
+            const box = option.getBoundingClientRect()
+            option.classList.toggle('active', x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
+          })
+          if (linear < 1) {
+            window.requestAnimationFrame(step)
+          } else {
+            resolve()
+          }
+        }
+        window.requestAnimationFrame(step)
+      }),
+    chapter: (text) => {
+      document.getElementById('demo-chapter')?.remove()
+      element('demo-chapter').textContent = text
+    },
   }
 
   if (document.readyState === 'loading') {

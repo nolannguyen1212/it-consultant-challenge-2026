@@ -13,11 +13,11 @@ type Deliverable = {
 const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/deliverables')
 const SOURCE_DIR = join(OUTPUT_DIR, 'sources')
 const DELIVERABLES: readonly Deliverable[] = [
-  { title: 'User Journey', source: 'user-journey.html', output: 'User Journey.pdf', maximumPages: 2 },
+  { title: 'User Journey', source: 'user-journey.html', output: 'user-journey.pdf', maximumPages: 2 },
   {
     title: 'System Context Diagram',
     source: 'system-context.html',
-    output: 'System Context Diagram.pdf',
+    output: 'system-context-diagram.pdf',
     maximumPages: 2,
   },
 ]

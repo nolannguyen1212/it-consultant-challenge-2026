@@ -5,7 +5,7 @@ import type { paths as SimulatorPaths } from './simulator.generated.ts'
 export const lookout = createClient<LookoutPaths>({ baseUrl: '' })
 export const simulator = createClient<SimulatorPaths>({ baseUrl: '' })
 
-export class ApiError extends Error {
+class ApiError extends Error {
   readonly status: number
 
   constructor(status: number, message: string) {

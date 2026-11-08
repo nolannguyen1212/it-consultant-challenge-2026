@@ -36,8 +36,7 @@ class Decision:
 
 TEAM = "Old Men"
 TOOLS = (
-    "Claude Code (Claude Opus): design documents, code, tests, Docker setup and the scripted demo video; it also "
-    "edited the video in FilmCraft through the editor's command-line control",
+    "Claude Code (Claude Opus): design documents, code, tests, Docker setup and the scripted demo video",
     "Google Translate text-to-speech: the narration voice of the demo video",
     "Claude Haiku 5.5: inside the product, reads supplier emails for a person to approve (Gemini 2.5 Flash "
     "during the build)",
@@ -46,7 +45,7 @@ LANGUAGE = "English"
 STRATEGY = (
     "We used AI in two separate roles. As an engineering assistant, Claude Code worked inside our repository: "
     "it turned our Round 1 proposal into a plan and design documents, wrote the typed code and its tests, ran "
-    "every check in Docker, and scripted, narrated and edited the demo video. We kept the decisions: scope, data flow, which market "
+    "every check in Docker, and scripted and narrated the demo video. We kept the decisions: scope, data flow, which market "
     "gets the full pilot and what the video shows. Every change passed lint, strict typing, tests and CI, and we "
     "reviewed each pull request. Inside the product, Claude Haiku 5.5 reads supplier emails. There, AI only "
     "assists: it extracts the order, date and quantity and quotes its evidence, eight rule-based checks test the "
@@ -91,13 +90,12 @@ USAGE = (
     ),
     Usage(
         "Demo",
-        "Build the web screens, run everything in Docker, record the narrated video from a script and edit it "
-        "in FilmCraft",
+        "Build the web screens, run everything in Docker, record the narrated video from a script",
         "5 days",
         "About 1.5 days",
         "Clicked through every screen; checked frames, captions and voice timing of every cut. Recording found "
         "bugs the tests missed, each fixed with a test",
-        "5:51 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
+        "5:06 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
     ),
 )
 DECISIONS = (
