@@ -114,12 +114,12 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-Recorded by a script (`apps/web/demo/`, `make video`) against the running app, in the style of a short screen recording: short English captions at the bottom, a real cursor, a thin outline on the element being discussed. Where the screen speaks for itself, there is no caption. The script writes `MVP.mp4`, `MVP.srt` and `MVP transcript.md` (with chapter times) into `deliverables/`.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app, in the style of a short screen recording: short English captions at the bottom, a thin outline on the element being discussed, and a cursor that moves like a hand: along a slight curve, speeding up and slowing down, with a short rest before each click. A native drop-down list does not show in a browser recording, so the script draws the country list while it picks a country. Where the screen speaks for itself, there is no caption. The script writes `MVP.mp4`, `MVP.srt` and `MVP transcript.md` (with chapter times) into `deliverables/`.
 
 The delivered video adds a synthetic voice and an edit; the team agreed a Google Translate voice is enough, so there is no human voice-over:
 
 - `DEMO_NARRATION=on` reads every caption in the Google Translate voice and lays it on the video; the wait on each line is the longer of reading time and spoken time. `DEMO_CAPTIONS=off` leaves captions out of the picture, and `DEMO_VIDEO_NAME` names the files, which also include the narration track and a cue sheet (`<name> cues.json`) for the edit.
-- The delivered cut was recorded on the deployed app with `DEMO_CAPTIONS=off DEMO_NARRATION=on DEMO_VIDEO_NAME=MVP-raw`, then edited in FilmCraft by `deliverables/sources/video/edit.py` through FilmCraft's command-line control: captions from the subtitles file, a chapter label at each chapter, fades, loudness at -16 LUFS, H.264 small enough to email. `screens.py` takes the User Journey screenshots from the same recording.
+- The delivered cut was recorded on the deployed app with `DEMO_CAPTIONS=off DEMO_NARRATION=on DEMO_VIDEO_NAME=MVP-raw`, then edited in FilmCraft by `deliverables/sources/video/edit.py` through FilmCraft's command-line control: captions from the subtitles file, a chapter label at each chapter, fades, loudness at -16 LUFS, H.264 small enough to email. `screens.py` takes the User Journey screenshots from the same recording, each cut to the part of the screen its step talks about so it stays readable in print.
 
 1. Intro: product name and one line.
 2. The problem: data in separate systems, late deliveries found at the truck.

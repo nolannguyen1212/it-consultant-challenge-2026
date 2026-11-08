@@ -4,6 +4,8 @@ export type DemoOverlay = {
   readonly clearCard: () => void
   readonly highlight: (target: Element) => void
   readonly clearHighlight: () => void
+  readonly dropdown: (select: HTMLSelectElement) => void
+  readonly closeDropdown: () => void
 }
 
 declare global {
@@ -37,6 +39,14 @@ export function installOverlay(): void {
     #demo-cursor::after { content: ''; position: absolute; left: -8px; top: -8px; width: 22px; height: 22px;
       border-radius: 50%; }
     #demo-cursor.click::after { animation: demo-press 0.4s ease-out; }
+    #demo-dropdown { position: fixed; z-index: 2147483040; background: #ffffff; border: 1px solid #9ca3af;
+      border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22); padding: 4px 0; overflow: hidden;
+      font: 400 15px/1.4 Roboto, 'Helvetica Neue', Arial, sans-serif; color: #111827; transform-origin: top;
+      animation: demo-open 0.18s ease-out; }
+    #demo-dropdown [role='option'] { padding: 6px 14px; cursor: default; }
+    #demo-dropdown [role='option'][aria-selected='true'] { font-weight: 500; }
+    #demo-dropdown [role='option']:hover { background: #2563eb; color: #ffffff; }
+    @keyframes demo-open { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
     @keyframes demo-press { from { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
       to { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } }
   `
@@ -115,6 +125,24 @@ export function installOverlay(): void {
       follow()
     },
     clearHighlight: () => document.getElementById('demo-highlight')?.remove(),
+    dropdown: (select) => {
+      const list = element('demo-dropdown')
+      const box = select.getBoundingClientRect()
+      list.style.left = `${box.left}px`
+      list.style.top = `${box.bottom + 4}px`
+      list.style.minWidth = `${Math.max(box.width, 150)}px`
+      list.setAttribute('role', 'listbox')
+      list.replaceChildren(
+        ...Array.from(select.options).map((option) => {
+          const item = document.createElement('div')
+          item.setAttribute('role', 'option')
+          item.setAttribute('aria-selected', String(option.selected))
+          item.textContent = option.text
+          return item
+        }),
+      )
+    },
+    closeDropdown: () => document.getElementById('demo-dropdown')?.remove(),
   }
 
   if (document.readyState === 'loading') {

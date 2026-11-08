@@ -5,186 +5,154 @@
 <title>User Journey</title>
 <link rel="stylesheet" href="print.css">
 <style>
-  @page { size: A4 landscape; margin: 9mm 11mm 13mm; }
-  .page { gap: 2.4mm; }
-  .steps { margin-bottom: 0.5mm; }
-  .overview th { width: 26mm; }
-  .overview td { width: auto; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; }
-  .step { display: flex; flex-direction: column; gap: 0.9mm; padding: 1.6mm 2.2mm; border: 0.25mm solid var(--line);
-    border-top: 0.6mm solid var(--brand); }
-  .step .head { display: flex; align-items: baseline; justify-content: space-between; gap: 2mm; }
-  .step .time { font-size: 7.5pt; color: var(--faint); font-variant-numeric: tabular-nums; }
-  .step p { font-size: 8pt; }
-  .step .system { color: var(--muted); }
-  .step .system b { color: var(--brand); font-weight: 600; }
-  .step.result { border-top-color: var(--ink); background: var(--panel); justify-content: center; }
-  .step.result h3 { font-size: 10.5pt; }
-  .lane { display: grid; grid-template-columns: 46mm 1fr; gap: 3mm; }
-  .lane .context { display: flex; flex-direction: column; gap: 1.2mm; font-size: 8pt; color: var(--muted); }
-  .figures { display: grid; gap: 2.6mm; }
-  .figures.three { grid-template-columns: repeat(3, 1fr); }
-  .figures.two { grid-template-columns: repeat(2, 1fr); }
-  figure { margin: 0; display: flex; flex-direction: column; gap: 1mm; }
-  figcaption { font-size: 7.8pt; }
-  figcaption b { color: var(--ink); font-weight: 600; }
-  .pair { display: grid; grid-template-columns: 2fr 1fr; gap: 5mm; }
-  .principles td:nth-child(odd) { width: 8mm; color: var(--brand); font-weight: 600; }
+  @page { size: A4 landscape; margin: 9mm 12mm 13mm; }
+  .page { gap: 3mm; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 3mm; }
+  .facts .card { padding: 1.8mm 3.5mm; }
+  .facts .kicker { display: block; margin-bottom: 0.4mm; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+  .step { display: flex; flex-direction: column; gap: 1.3mm; background: var(--panel); border-radius: 1.6mm;
+    padding: 2.2mm 3mm 2.6mm; border-top: 0.8mm solid var(--orange); }
+  .step .when { display: flex; align-items: center; gap: 2mm; font-size: 8pt; color: var(--muted); }
+  .step .n { display: inline-grid; place-items: center; width: 5mm; height: 5mm; border-radius: 50%;
+    background: var(--orange); color: #ffffff; font-size: 8pt; font-weight: 600; }
+  .step .who { margin-left: auto; font-size: 7.4pt; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--navy-2); }
+  .step p { font-size: 9pt; }
+  .step.text { justify-content: flex-start; }
+  .step.text ul { margin: 0; padding-left: 4mm; display: grid; gap: 1.2mm; font-size: 9pt; }
+  .result { display: flex; flex-direction: column; gap: 2.2mm; border-radius: 1.6mm; padding: 3.5mm 4mm; }
+  .result h3 { font: 600 14pt/1.2 'IBM Plex Serif', Georgia, serif; }
+  .compare { display: grid; gap: 2mm; }
+  .compare div { border-left: 0.8mm solid #5a6785; padding-left: 2.5mm; }
+  .compare div.with { border-left-color: var(--orange-line); }
+  .lane { display: flex; flex-direction: column; gap: 2mm; }
+  .lane-head { display: flex; align-items: baseline; gap: 3mm; }
+  .lane-head .kicker { white-space: nowrap; }
+  .lane-head p { color: var(--muted); }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.5mm; }
+  .trio figure { margin: 0; display: flex; flex-direction: column; gap: 1.5mm; background: var(--panel);
+    border-radius: 1.6mm; padding: 2.6mm 3mm 3mm; }
+  .trio figcaption { font-size: 9pt; }
+  .principles { display: grid; grid-template-columns: auto repeat(4, 1fr); gap: 5mm; align-items: center; }
+  .principles h3 { font: 600 11pt/1.2 'IBM Plex Serif', Georgia, serif; }
+  .principles p { font-size: 8.8pt; border-left: 0.6mm solid var(--orange-line); padding-left: 2.5mm; }
 </style>
 </head>
 <body>
 
 <div class="page">
-  <header class="doc">
-    <span class="kicker">Lookout &middot; Fulfilment control layer</span>
-    <h1>User Journey</h1>
-    <p class="summary">How a store delivery coordinator uses Lookout from start to finish. Every screen shown is taken from the MVP.</p>
-    <dl>
-      <dt>Document</dt><dd>User Journey</dd>
-      <dt>Team</dt><dd>Old Men</dd>
-      <dt>Scope</dt><dd>Round 2 MVP</dd>
-      <dt>Version</dt><dd>1.1</dd>
-    </dl>
-  </header>
+  <div class="title">
+    <span class="kicker">User journey &middot; store delivery coordinator</span>
+    <h1>Order 1001: found on Monday, not on Wednesday</h1>
+    <p>One line of a building order will reach the store too late for the truck. This is how the coordinator handles it in Lookout. Every screen is from the MVP.</p>
+  </div>
 
-  <section class="block">
-    <h2><span class="number">1</span>Journey overview</h2>
-    <table class="overview">
-      <tbody>
-        <tr><th>Primary user</th><td>Store delivery coordinator, Uppsala Store, Sweden</td><th>Goal</th><td>Keep the delivery promise, or tell the customer early when it cannot be kept</td></tr>
-        <tr><th>Scenario</th><td>Order 1001, Berglund Groundworks Ltd: cement, rebar and a concrete mixer, promised Wed 18 Nov, 08:00 to 12:00</td><th>Trigger</th><td>Mon 16 Nov 07:45: the supplier confirms the mixer for Wednesday, after the truck leaves. Today this is found on Wednesday, when the truck arrives without it</td></tr>
-      </tbody>
-    </table>
-  </section>
+  <div class="facts">
+    <div class="card"><span class="kicker">Who</span>Delivery coordinator, Uppsala Store, Sweden</div>
+    <div class="card"><span class="kicker">Goal</span>Keep the delivery promise, or tell the customer early</div>
+    <div class="card"><span class="kicker">The order</span>Berglund Groundworks: cement, rebar and a concrete mixer, promised <b>Wed 18 Nov, 08:00&ndash;12:00</b></div>
+  </div>
 
-  <section class="block">
-    <h2><span class="number">2</span>Core journey: a late supplier delivery is caught and handled</h2>
-    <div class="steps">
-      <article class="step">
-        <div class="head"><span class="actor">Lookout</span><span class="time">Mon 07:45</span></div>
-        <h3><span class="number">2.1</span>The supplier slips</h3>
-        <p>The supplier confirms the concrete mixer for <b>Wednesday</b>, the delivery day itself: it reaches the store after the truck leaves. Nobody is looking at it.</p>
-        <p class="system"><b>Lookout</b> joins it into the order's timeline; the rule <i>Supplier late</i> fires on line 3 and creates a task for the store.</p>
-      </article>
+  <div class="steps">
+    <article class="step">
+      <div class="when"><span class="n">1</span>Mon 07:45<span class="who">Lookout</span></div>
+      <h3>The supplier slips, and Lookout sees it</h3>
+      <img class="screen" src="screens/overview.png" alt="Overview with the alert for order 1001">
+      <p>The mixer will arrive on Wednesday, after the 06:30 truck leaves. The <b>Supplier late</b> rule fires and a task appears.</p>
+    </article>
 
-      <article class="step">
-        <div class="head"><span class="actor">Coordinator</span><span class="time">Mon 08:00</span></div>
-        <h3><span class="number">2.2</span>Sees the risk</h3>
-        <img class="screen" src="screens/overview.png" alt="Overview with the alert for order 1001">
-        <p class="system">One open task and the alert <b>Order 1001: Supplier late</b>.</p>
-      </article>
+    <article class="step">
+      <div class="when"><span class="n">2</span>Mon 08:01<span class="who">Coordinator</span></div>
+      <h3>Sees why</h3>
+      <img class="screen" src="screens/task.png" alt="Task with the reason and the suggested fix">
+      <p>The task gives the <b>reason</b> and a <b>suggested fix</b>: split the delivery.</p>
+    </article>
 
-      <article class="step">
-        <div class="head"><span class="actor">Coordinator</span><span class="time">Mon 08:01</span></div>
-        <h3><span class="number">2.3</span>Understands why</h3>
-        <img class="screen" src="screens/task.png" alt="Task with the reason and the suggested fix">
-        <p class="system">The <b>reason</b> (line 3 arrives Wednesday, too late for the 06:30 truck) and a <b>suggested fix</b>.</p>
-      </article>
+    <article class="step">
+      <div class="when"><span class="n">3</span>Mon 08:02<span class="who">Coordinator</span></div>
+      <h3>Decides the new plan</h3>
+      <img class="screen" src="screens/plan.png" alt="Plan form with the split already filled in">
+      <p>The split is <b>already filled in</b>: cement and rebar on Wednesday, the mixer on Thursday.</p>
+    </article>
 
-      <article class="step">
-        <div class="head"><span class="actor">Coordinator</span><span class="time">Mon 08:02</span></div>
-        <h3><span class="number">2.4</span>Decides the new plan</h3>
-        <img class="screen" src="screens/plan.png" alt="Plan form with the split already filled in">
-        <p class="system">The split is <b>prefilled</b>: lines 1 and 2 on Wednesday, line 3 on Thursday.</p>
-      </article>
+    <article class="step">
+      <div class="when"><span class="n">4</span>Mon 08:03<span class="who">Coordinator, customer</span></div>
+      <h3>Updates the systems, tells the customer</h3>
+      <img class="screen" src="screens/checklist.png" alt="Checklist of changes and the SMS to the customer">
+      <p>Lookout never writes to the systems, so it lists <b>what to change</b>. The customer gets an <b>SMS</b>.</p>
+    </article>
 
-      <article class="step">
-        <div class="head"><span class="actor">Coordinator</span><span class="time">Mon 08:03</span></div>
-        <h3><span class="number">2.5</span>Updates the existing systems</h3>
-        <img class="screen" src="screens/checklist.png" alt="Checklist of changes in the existing systems">
-        <p class="system">Lookout is read-only, so it lists <b>what to change</b>: book a second shipment for line 3.</p>
-      </article>
+    <article class="step text">
+      <div class="when"><span class="n">5</span>Wed 18 and Thu 19<span class="who">Store</span></div>
+      <h3>The plan holds</h3>
+      <ul>
+        <li><b>Wed 09:15</b> the truck delivers the cement and rebar on time.</li>
+        <li><b>Wed 10:00</b> the mixer reaches the store, ready for Thursday's second delivery, as the SMS said.</li>
+      </ul>
+      <p class="small">In the KPIs, order 1001 counts as a problem caught a day early.</p>
+    </article>
 
-      <article class="step">
-        <div class="head"><span class="actor">Customer</span><span class="time">Mon 08:03</span></div>
-        <h3><span class="number">2.6</span>Is told the new plan</h3>
-        <img class="screen" src="screens/sms.png" alt="SMS to the customer with the new plan">
-        <p class="system">An <b>SMS</b> built only from timeline facts. In the MVP it lands in an outbox.</p>
-      </article>
-
-      <article class="step">
-        <div class="head"><span class="actor">Coordinator</span><span class="time">Wed 18 and Thu 19</span></div>
-        <h3><span class="number">2.7</span>The plan holds</h3>
-        <p>Wed 09:15: the truck delivers the cement and rebar on time. Wed 10:00: the mixer reaches the store, ready for Thursday's second delivery.</p>
-        <p class="system">The order counts as a problem <b>caught a day early</b> in the KPIs management sees.</p>
-      </article>
-
-      <article class="step result">
-        <h3>Result</h3>
-        <p>The problem is found on <b>Monday at 07:45</b>, not on Wednesday at the site. The coordinator acts in three minutes with a reason, a fix and the customer message ready.</p>
-        <p class="system">Two days to act instead of none.</p>
-      </article>
-    </div>
-    <p class="caption"><b>Figure 1.</b> Core journey for order 1001, steps 2.1 to 2.7, with the MVP screen used at each step.</p>
-  </section>
+    <article class="result navy card">
+      <span class="kicker">Result</span>
+      <h3>Two days to act instead of none</h3>
+      <div class="compare">
+        <div><b>Today:</b> found on Wednesday morning, when the truck arrives without the mixer and the crew is waiting.</div>
+        <div class="with"><b>With Lookout:</b> found on Monday at 07:45 and handled in three minutes, with the reason, the fix and the customer message ready.</div>
+      </div>
+    </article>
+  </div>
 </div>
 
 <div class="page">
-  <section class="block">
-    <h2><span class="number">3</span>Supporting journeys</h2>
-    <p>The same layer serves the people around the coordinator. Each journey below is shown in the MVP video.</p>
-  </section>
-
-  <section class="block">
-    <h3><span class="number">3.1</span>A supplier email is read by AI and approved by a person</h3>
-    <div class="lane">
-      <div class="context">
-        <span class="actor">Purchasing coordinator, Claude Haiku 5.5</span>
-        <p>Order 1006: the supplier writes that roof tiles promised for Thursday will come on Friday. The purchasing system still shows no date.</p>
-      </div>
-      <div class="figures three">
-        <figure>
-          <img class="screen" src="screens/email.png" alt="Supplier email with the evidence sentence highlighted">
-          <figcaption><b>AI reads.</b> Claude extracts the order, date and quantity, and quotes the sentence it used, highlighted in the email.</figcaption>
-        </figure>
-        <figure>
-          <img class="screen" src="screens/checks.png" alt="Eight checks against known orders">
-          <figcaption><b>Rules check the AI.</b> Eight checks against known orders: order exists, sender is the line's supplier, date explicit and plausible, quantity matches.</figcaption>
-        </figure>
-        <figure>
-          <img class="screen" src="screens/flagged.png" alt="Task list with order 1006 flagged">
-          <figcaption><b>A person approves.</b> Only then does the date count, and order 1006 gets a task. An email without a clear date waits in the menu until a person enters the date; order 1007 is then flagged on Monday.</figcaption>
-        </figure>
-      </div>
-    </div>
-    <p class="caption"><b>Figure 2.</b> Supplier email journey: AI assists, rules check, a person decides.</p>
-  </section>
-
-  <div class="pair">
-    <section class="block">
-      <h3><span class="number">3.2</span>Denmark answers "where is my order?"; Norway runs on its own settings</h3>
-      <div class="figures two">
-        <figure>
-          <img class="screen" src="screens/lookup.png" alt="Order 2001 with one timeline from every system">
-          <figcaption><b>Search and answer.</b> Staff search "Hansen" and answer order 2001 from one timeline instead of four systems.</figcaption>
-        </figure>
-        <figure>
-          <img class="screen" src="screens/norway.png" alt="Norway overview with a stock alert for order 3001">
-          <figcaption><b>Local settings.</b> Norway reserves stock 36 hours before departure, not 24, so order 3001 is flagged.</figcaption>
-        </figure>
-      </div>
-      <p class="caption"><b>Figure 3.</b> Customer-facing staff and a second market on the same screens.</p>
-    </section>
-
-    <section class="block">
-      <h3><span class="number">3.3</span>Management checks the pilot</h3>
-      <figure>
-        <img class="screen" src="screens/kpis.png" alt="KPI screen with go / no-go and stores compared">
-        <figcaption><b>Measured, not claimed.</b> 4 of 7 problems caught a day early, below the 60% target, so the criterion shows as not met; a table says why the other three could not be seen a day ahead.</figcaption>
-      </figure>
-      <p class="caption"><b>Figure 4.</b> KPIs, go / no-go and stores compared.</p>
-    </section>
+  <div class="title">
+    <span class="kicker">Supporting journeys</span>
+    <h1>The same screens serve everyone around the coordinator</h1>
   </div>
 
-  <section class="block">
-    <h2><span class="number">4</span>Principles behind every journey</h2>
-    <table class="principles">
-      <tbody>
-        <tr><td>P1</td><td>Every alert comes from a rule, with a visible reason.</td><td>P2</td><td>AI assists; a person approves before its output counts.</td></tr>
-        <tr><td>P3</td><td>Lookout reads the existing systems and never writes to them.</td><td>P4</td><td>The customer is told only after a plan is confirmed.</td></tr>
-      </tbody>
-    </table>
+  <section class="lane">
+    <div class="lane-head"><span class="kicker">Purchasing coordinator</span><p>A supplier email: the AI reads it, rules check it, a person decides.</p></div>
+    <div class="trio">
+      <figure>
+        <img class="screen" src="screens/email.png" alt="Supplier email with the sentence the AI used highlighted">
+        <figcaption><b>The AI reads.</b> Claude takes the order, date and quantity from the email and shows the sentence it used.</figcaption>
+      </figure>
+      <figure>
+        <img class="screen" src="screens/checks.png" alt="Eight checks against known orders">
+        <figcaption><b>Rules check the AI.</b> Eight checks against known orders, such as: the sender is the line's supplier and the date is exact.</figcaption>
+      </figure>
+      <figure>
+        <img class="screen" src="screens/flagged.png" alt="Task list with order 1006 flagged">
+        <figcaption><b>A person approves.</b> Only then does the date count: order 1006 gets a task. An email with no exact date waits for a person to enter one.</figcaption>
+      </figure>
+    </div>
   </section>
+
+  <section class="lane">
+    <div class="lane-head"><span class="kicker">Staff, other markets, management</span><p>One timeline per order, settings per country, results as measured.</p></div>
+    <div class="trio">
+      <figure>
+        <img class="screen" src="screens/lookup.png" alt="Order 2001 with one timeline from every system">
+        <figcaption><b>Denmark, &ldquo;where is my order?&rdquo;</b> Staff search &ldquo;Hansen&rdquo; and answer from one timeline instead of four systems.</figcaption>
+      </figure>
+      <figure>
+        <img class="screen" src="screens/norway.png" alt="Norway overview with a stock alert for order 3001">
+        <figcaption><b>Norway, its own setting.</b> Stock must be reserved 36 hours before the truck leaves, not 24, so order 3001 is flagged.</figcaption>
+      </figure>
+      <figure>
+        <img class="screen" src="screens/kpis.png" alt="KPI screen with go / no-go and the misses explained">
+        <figcaption><b>Management, the pilot result.</b> 4 of 7 problems caught a day early, below the 60% target, so it shows as not met, with a reason for each miss.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="principles card navy">
+    <h3>In every journey</h3>
+    <p>Every alert comes from a rule, with a reason you can read.</p>
+    <p>The AI suggests; a person approves before it counts.</p>
+    <p>Lookout reads the existing systems and never writes to them.</p>
+    <p>The customer is told only after a plan is confirmed.</p>
+  </div>
 </div>
 
 </body>
