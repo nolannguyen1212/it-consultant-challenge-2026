@@ -48,7 +48,7 @@ How each assessment criterion is met:
 | Five risk rules, with settings per country | MVP | In |
 | Store task list and order lookup | MVP | In |
 | Overview by store and country | Output in Round 1 | In |
-| Customer delay update (SMS) | Stretch | In, as a simulated outbox |
+| Customer delay update (SMS) | Stretch | In, as a simulated outbox (change from Round 1, see [Decisions](#decisions)) |
 | AI reading of supplier emails | Stretch | **In, with human review** (change from Round 1) |
 | KPI view | Output in Round 1 | In, minimal |
 | Simulator for the source systems (moves forward through the demo week) | Not in Round 1 | In, demo tool only, outside the product |
@@ -119,15 +119,15 @@ Recorded by a script (`apps/web/demo/`, `make video`) against the running app, i
 Every caption is read in the Google Translate voice; the team agreed it is enough, so there is no human voice-over. The wait on each line is the longer of reading time and spoken time. Each chapter shows its name in a badge at the top right, and the video fades in and out. Voice clips and the audio mix are kept in a temporary folder, so only the video, subtitles and transcript reach `out/`.
 
 1. Intro: product name and one line.
-2. The problem: data in separate systems, late deliveries found at the truck.
-3. How it works: the simulator plays three countries' systems; Lookout joins, checks and creates tasks.
+2. The problem: data in separate systems, late deliveries found at the truck; who it is for (the store delivery coordinator) and the goal (60% of problem deliveries flagged a day ahead).
+3. How it works: the simulator plays three countries' systems and stands in for Company A's systems; an adapter per country feeds one shared core that joins, checks and acts.
 4. Data coming in: live mode sends the week.
-5. Order 1001: alert on Monday, reason and fix, timeline from four systems, prefilled split, read-only checklist, customer SMS.
-6. Data quality: untrusted records set aside.
-7. Supplier emails and AI: Claude reads, every answer checked, a person approves and order 1006 is flagged; the vague email waits in the menu until the coordinator enters the date the supplier gives, and order 1007 is flagged on Monday.
+5. Order 1001, the worked example from the proposal: alert on Monday, reason and fix, timeline from four systems, prefilled split, read-only checklist, customer SMS, and why SMS moved from stretch to in.
+6. Data quality: untrusted records set aside, so they raise no false alerts.
+7. Supplier emails and AI: Claude reads (moved from stretch to in), every answer checked, a person approves and order 1006 is flagged; the vague email waits in the menu until the coordinator enters the date the supplier gives, and order 1007 is flagged on Monday.
 8. The other rules: by Tuesday every rule has fired.
-9. Three countries: Norway's 36-hour setting, Denmark's order lookup and the same task list.
-10. Results: problems caught a day early against the 60% target, why the rest were missed, affected customers told, stores compared.
+9. Three countries: why Denmark and Norway are added to the Sweden-only pilot, Norway's 36-hour setting, Denmark's order lookup instead of searching systems, and one task list for every store.
+10. Results: problems caught a day early against the 60% target, why the rest were missed, affected customers told, management compares stores.
 11. A "Thanks for watching" card.
 
 ---
@@ -150,7 +150,9 @@ Every caption is read in the Google Translate voice; the team agreed it is enoug
 
 | Decision | Reason |
 |---|---|
+| Changes from Round 1 are told in the video where they appear | The brief asks the video to explain changes since Round 1 and why; captions on the screen keep the demo flowing without text slides |
 | AI email reading moved from stretch to in scope | The Round 2 criteria include "effective AI use with human validation"; this is the AI use Round 1 placed first |
+| Customer SMS moved from stretch to in scope, as a simulated outbox | The customer is the one who feels the delay; an early text is the customer side of acting early |
 | Every AI extraction is approved by a person | Round 1 principle "AI assists, rules decide"; no date from AI reaches a rule unreviewed |
 | Simulated data instead of real systems | The brief provides no data or systems; the MVP may run locally |
 | All four sources share one simple record shape | Keeps the data flow easy to follow; the adapter still checks every record and joins four systems into one timeline |

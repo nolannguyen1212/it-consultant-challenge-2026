@@ -1,131 +1,175 @@
 1
-00:00:05,138 --> 00:00:11,351
+00:00:06,190 --> 00:00:12,399
 Order, stock, purchasing and transport data sit in separate systems.
 
 2
-00:00:11,678 --> 00:00:15,607
+00:00:12,822 --> 00:00:16,751
 So late deliveries are found when the truck arrives.
 
 3
-00:00:15,828 --> 00:00:20,838
+00:00:17,034 --> 00:00:22,041
 Lookout joins those systems, checks every order and acts early.
 
 4
-00:00:24,813 --> 00:00:29,243
-A simulator plays the source systems of three countries.
+00:00:22,451 --> 00:00:26,547
+It is built for the delivery coordinator in each store.
 
 5
-00:00:29,730 --> 00:00:35,636
-Lookout joins the data, checks it with five rules and creates tasks.
+00:00:27,003 --> 00:00:33,546
+The goal: flag 60% of problem deliveries a day before the truck leaves.
 
 6
-00:00:39,622 --> 00:00:42,829
-Monday, 6 am in Sweden.
+00:00:37,632 --> 00:00:42,064
+A simulator plays the source systems of three countries.
 
 7
-00:00:47,316 --> 00:00:53,334
-Data arrives as the week runs.
+00:00:43,013 --> 00:00:48,621
+We have no access to Company A's systems, so it stands in for them.
 
 8
-00:01:02,321 --> 00:01:08,031
-The supplier confirms the mixer for Wednesday, after the truck leaves.
+00:00:49,149 --> 00:00:53,152
+An adapter per country feeds one shared core:
 
 9
-00:01:10,968 --> 00:01:15,355
-The coordinator sees why, with a suggested fix.
+00:00:53,521 --> 00:00:57,091
+join, check with five rules, act.
 
 10
-00:01:19,113 --> 00:01:21,889
-The split is already filled in.
+00:01:01,360 --> 00:01:04,567
+Monday, 6 am in Sweden.
 
 11
-00:01:24,748 --> 00:01:27,048
-Lookout only reads.
+00:01:09,035 --> 00:01:15,053
+Data arrives as the week runs.
 
 12
-00:01:27,299 --> 00:01:30,939
-It tells staff what to change in their systems.
+00:01:23,901 --> 00:01:27,371
+This is the worked example from our proposal.
 
 13
-00:01:31,163 --> 00:01:33,724
-The customer gets a text.
+00:01:27,623 --> 00:01:33,328
+The supplier confirms the mixer for Wednesday, after the truck leaves.
 
 14
-00:01:33,988 --> 00:01:36,921
-Two days to act instead of none.
+00:01:36,326 --> 00:01:40,711
+The coordinator sees why, with a suggested fix.
 
 15
-00:01:49,870 --> 00:01:53,530
-Records that cannot be trusted are set aside.
+00:01:44,697 --> 00:01:47,472
+The split is already filled in.
 
 16
-00:01:59,959 --> 00:02:02,974
-Claude reads each supplier email.
+00:01:50,356 --> 00:01:52,652
+Lookout only reads.
 
 17
-00:02:06,756 --> 00:02:09,943
-Every answer is checked against the order.
+00:01:52,974 --> 00:01:56,613
+It tells staff what to change in their systems.
 
 18
-00:02:14,032 --> 00:02:17,506
-A person approves before the date counts.
+00:01:56,842 --> 00:01:59,403
+The customer gets a text.
 
 19
-00:02:21,512 --> 00:02:24,940
-Order 1006 is now flagged.
+00:01:59,636 --> 00:02:02,571
+Two days to act instead of none.
 
 20
-00:02:26,169 --> 00:02:29,379
-One email still waits for a person.
+00:02:02,873 --> 00:02:06,252
+Texts were a stretch goal in our proposal.
 
 21
-00:02:36,652 --> 00:02:41,853
-"Early next week" is not a date, so the AI does not guess one.
+00:02:06,575 --> 00:02:10,310
+They are in, because the customer feels the delay.
 
 22
-00:02:42,289 --> 00:02:47,369
-The coordinator asks the supplier and enters Tuesday the 24th.
+00:02:23,831 --> 00:02:29,994
+Records that cannot be trusted are set aside, so they raise no false alerts.
 
 23
-00:03:00,040 --> 00:03:06,585
-Order 1007 is flagged on Monday, four days before its Friday delivery.
+00:02:41,762 --> 00:02:44,780
+Claude reads each supplier email.
 
 24
-00:03:20,777 --> 00:03:24,224
-By Tuesday, the other rules have fired.
+00:02:45,010 --> 00:02:48,241
+This was a stretch goal in our proposal.
 
 25
-00:03:40,084 --> 00:03:46,052
-Norway uses its own setting: 36 hours instead of 24.
+00:02:50,600 --> 00:02:54,795
+We built it to show AI with a person in control.
 
 26
-00:03:56,414 --> 00:04:00,390
-In Denmark, staff find an order in seconds.
+00:02:58,800 --> 00:03:01,984
+Every answer is checked against the order.
 
 27
-00:04:14,215 --> 00:04:17,399
-The same task list in every country.
+00:03:06,000 --> 00:03:09,472
+A person approves before the date counts.
 
 28
-00:04:34,001 --> 00:04:37,545
-4 of 7 problems were caught a day early.
+00:03:13,680 --> 00:03:17,106
+Order 1006 is now flagged.
 
 29
-00:04:37,705 --> 00:04:40,435
-The target is 60%.
+00:03:18,568 --> 00:03:21,777
+One email still waits for a person.
 
 30
-00:04:40,755 --> 00:04:45,427
-This table shows why the rest could not be seen a day ahead.
+00:03:29,078 --> 00:03:34,278
+"Early next week" is not a date, so the AI does not guess one.
 
 31
-00:04:45,820 --> 00:04:49,244
-1 of 5 affected customers were told.
+00:03:34,663 --> 00:03:39,742
+The coordinator asks the supplier and enters Tuesday the 24th.
 
 32
-00:04:49,533 --> 00:04:55,787
-Each confirmed plan sends a text, so this grows as staff work the tasks.
+00:03:52,309 --> 00:03:58,858
+Order 1007 is flagged on Monday, four days before its Friday delivery.
 
 33
-00:04:56,177 --> 00:04:59,193
-Stores compared side by side.
+00:04:13,129 --> 00:04:18,379
+By Tuesday, the other rules have fired, each with its reason.
+
+34
+00:04:34,150 --> 00:04:37,453
+Our proposal piloted Sweden only.
+
+35
+00:04:37,657 --> 00:04:42,141
+Denmark and Norway show one core with local settings.
+
+36
+00:04:42,638 --> 00:04:48,609
+Norway uses its own setting: 36 hours instead of 24.
+
+37
+00:04:59,027 --> 00:05:05,093
+In Denmark, staff find an order in seconds, without searching systems.
+
+38
+00:05:19,502 --> 00:05:24,799
+Every store, in every country, works from the same task list.
+
+39
+00:05:41,817 --> 00:05:45,360
+4 of 7 problems were caught a day early.
+
+40
+00:05:45,538 --> 00:05:48,264
+The target is 60%.
+
+41
+00:05:48,489 --> 00:05:53,159
+This table shows why the rest could not be seen a day ahead.
+
+42
+00:05:53,603 --> 00:05:57,027
+1 of 5 affected customers were told.
+
+43
+00:05:57,281 --> 00:06:03,537
+Each confirmed plan sends a text, so this grows as staff work the tasks.
+
+44
+00:06:03,921 --> 00:06:07,902
+Management can now compare stores side by side.
