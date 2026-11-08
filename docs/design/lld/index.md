@@ -106,7 +106,6 @@ One settings object per market, in code. The rules read the settings of the orde
 |---|---|---|---|
 | Time zone | Europe/Stockholm | Europe/Copenhagen | Europe/Oslo |
 | Offset in the demo week | +01:00 | +01:00 | +01:00 |
-| `plannedDepartureTime` | 06:30 | 06:00 | 06:30 |
 | `dispatchCutoffTime` | 07:00 | 06:30 | 07:00 |
 | `reserveLeadHours` | 24 | 24 | 36 |
 | `pickLeadHours` | 12 | 12 | 12 |
