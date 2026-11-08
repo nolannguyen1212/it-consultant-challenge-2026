@@ -14,7 +14,7 @@ RUN npm run lint && npm run typecheck && npm run build
 
 FROM mcr.microsoft.com/playwright:v1.65.0-noble AS recorder
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg fonts-ibm-plex \
+  && apt-get install -y --no-install-recommends ffmpeg fonts-ibm-plex fonts-liberation \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /repo/apps/web
 COPY apps/web/package.json apps/web/package-lock.json ./
