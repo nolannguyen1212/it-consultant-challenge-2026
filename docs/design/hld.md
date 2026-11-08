@@ -182,7 +182,7 @@ One strategic solution, not one identical implementation: the order model, rules
 | Denmark | Manual processes | Order lookup answers "where is my order?" from one timeline; one failed delivery handled from the task list | 2 stores, 2 scenario orders, 6 normal orders |
 | Norway | Store operations | A stock problem handled the same way as in Sweden, from the same task list, under Norway's own setting: stock is reserved 36 hours before departure, not 24 | 2 stores, 1 scenario order, 6 normal orders |
 
-Settings per market (departure time, cut-off, lead times, delivery windows) are listed in the [low-level design](lld/index.md#market-settings).
+Settings per market (dispatch cut-off, lead times, delivery windows) are listed in the [low-level design](lld/index.md#market-settings).
 
 ---
 
