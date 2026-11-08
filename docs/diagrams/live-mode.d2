@@ -1,0 +1,7 @@
+direction: right
+
+start: {shape: circle; width: 16; height: 16; label: ""; style: {fill: "#e5e7eb"; stroke: "#e5e7eb"}}
+
+start -> paused
+paused -> playing: play(speed)
+playing -> paused: "pause\nlive end reached\nAPI not reachable"

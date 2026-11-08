@@ -1,0 +1,35 @@
+direction: right
+
+classes: {
+  source: {style: {fill: "#374151"; stroke: "#9ca3af"}}
+  join: {style: {fill: "#0c4a6e"; stroke: "#38bdf8"}}
+  check: {style: {fill: "#78350f"; stroke: "#fbbf24"}}
+  act: {style: {fill: "#14532d"; stroke: "#4ade80"}}
+}
+
+country: "Each country: existing systems, unchanged" {
+  style: {fill: "#111827"; stroke: "#6b7280"; stroke-dash: 4}
+  orders: Order system {class: source}
+  stock: Stock and warehouse {class: source}
+  purchasing: Purchasing and suppliers {class: source}
+  transport: Transport and carriers {class: source}
+}
+
+adapter: Country adapter {class: join}
+model: Shared order model {class: join}
+risk: Risk check {class: check}
+tasks: Task list for each store {class: act}
+updates: Early updates to customers {class: act}
+lookup: Order lookup for staff {class: act}
+kpis: KPI view for management {class: act}
+
+country.orders -> adapter
+country.stock -> adapter
+country.purchasing -> adapter
+country.transport -> adapter
+adapter -> model
+model -> risk
+risk -> tasks
+risk -> updates
+model -> lookup
+model -> kpis

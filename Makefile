@@ -5,8 +5,9 @@ COMPOSE := docker compose
 APPS := api simulator web
 DELIVERABLES := docs/round-2/deliverables
 JOURNAL := $(DELIVERABLES)/sources/journal
+DIAGRAMS := docs/diagrams
 
-.PHONY: help up down logs reset video pdf check api-types export-scenario \
+.PHONY: help up down logs reset video pdf diagrams check api-types export-scenario \
 	install-api install-simulator install-web check-api check-simulator check-web
 
 help:
@@ -17,6 +18,7 @@ help:
 	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
 	@echo "  make video            Reset, start everything and record docs/round-2/deliverables/mvp.mp4 with captions and narration"
 	@echo "  make pdf              Render the User Journey, System Context Diagram and AI Journal (from the organiser template) PDFs"
+	@echo "  make diagrams         Render the D2 diagrams in docs/diagrams to dark-theme SVG"
 	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
 	@echo "  make api-types        Regenerate the web app's TypeScript types from the OpenAPI documents"
 	@echo "  make export-scenario  Write every record the simulator sends to data/scenario/"
@@ -44,6 +46,10 @@ pdf:
 	$(COMPOSE) --profile video run --rm --build --no-deps recorder node --experimental-strip-types demo/pdf.ts
 	docker build --tag lookout-journal $(JOURNAL)
 	docker run --rm --volume ./$(DELIVERABLES):/work lookout-journal
+
+diagrams:
+	docker run --rm --volume ./$(DIAGRAMS):/work --workdir /work --entrypoint sh terrastruct/d2:v0.9.0 \
+		-c 'for source in *.d2; do d2 --layout dagre --theme 200 --pad 24 "$$source" "$${source%.d2}.svg" || exit 1; done'
 
 check:
 	docker build --target check --file $(API)/Dockerfile .

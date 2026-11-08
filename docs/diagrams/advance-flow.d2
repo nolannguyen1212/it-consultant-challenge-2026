@@ -1,0 +1,13 @@
+direction: down
+
+check: "target > position\nand target <= demoEnd?" {shape: diamond}
+refuse: refuse
+select: "Select records with\nposition < at <= target"
+send: "For each country:\n1. order system\n2. warehouse, purchasing, carrier"
+emails: Supplier emails
+sync: "POST /ingest/sync\nsyncedTo = target"
+position: position = target
+
+check -> refuse: no
+check -> select: yes
+select -> send -> emails -> sync -> position

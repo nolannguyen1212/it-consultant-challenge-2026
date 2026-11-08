@@ -1,0 +1,22 @@
+direction: right
+
+classes: {
+  ai: {style: {fill: "#4c1d95"; stroke: "#a78bfa"}}
+  human: {style: {fill: "#14532d"; stroke: "#4ade80"}}
+  rule: {style: {fill: "#78350f"; stroke: "#fbbf24"}}
+}
+
+email: "Supplier email\npushed to the API"
+extract: "AI extracts\nPO, date, quantity" {class: ai}
+checks: "Checks pass?\nPO known, sender matches,\ndate explicit, quantity matches" {shape: diamond}
+approve: "Prefilled:\nperson approves" {class: human}
+enter: "Person enters\nor corrects fields" {class: human}
+timeline: "Confirmation added\nto order timeline"
+rules: "Rules see it\non the next read" {class: rule}
+
+email -> extract -> checks
+checks -> approve: yes
+checks -> enter: no
+approve -> timeline
+enter -> timeline
+timeline -> rules

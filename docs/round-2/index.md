@@ -38,3 +38,4 @@ Everything runs in Docker from the repository root:
 | `make check` | Lint, type check and tests of every app |
 | `make video` | Records the demo video into `deliverables/` |
 | `make pdf` | Renders the User Journey and System Context Diagram (fails above 2 pages each), fills the AI Journal template and saves all three as PDF |
+| `make diagrams` | Renders the D2 diagrams in `docs/diagrams/` to the dark-theme SVG files the documents show |
