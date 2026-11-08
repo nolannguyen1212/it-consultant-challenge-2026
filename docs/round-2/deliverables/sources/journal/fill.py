@@ -97,7 +97,7 @@ USAGE = (
         "About 1.5 days",
         "Clicked through every screen; checked frames, captions and voice timing of every cut. Recording found "
         "bugs the tests missed, each fixed with a test",
-        "5:05 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
+        "5:51 video with a synthetic voice, captions and chapter labels, re-recorded with one command",
     ),
 )
 DECISIONS = (
@@ -131,7 +131,9 @@ REFLECTION = (
     "parts the problem did not need. The first scenario used Swedish field names and a long data set that even "
     "we found hard to follow, so we asked for English everywhere and a shorter story. The first video had too "
     "much text on screen and a planned human voice-over; we kept short subtitles, and later added a synthetic "
-    "voice that reads them, which the team agreed was enough.",
+    "voice that reads them, which the team agreed was enough. Its pointer moved in straight lines at one speed "
+    "and its first User Journey and System Context pages were dense, so we asked for hand-like movement and "
+    "simpler pages in the style of our Round 1 deck.",
     "Choosing what the MVP must prove (problem orders are caught early) and giving Sweden the full pilot while "
     "Denmark and Norway show their differences as settings. Keeping Lookout read-only, telling the customer only "
     "after a plan is confirmed, and requiring a person to approve every AI extraction. Reporting the KPI as it "
