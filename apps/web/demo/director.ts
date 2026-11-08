@@ -31,9 +31,11 @@ const MILLISECONDS_PER_WORD = 290
 const MINIMUM_CAPTION_MILLISECONDS = 1900
 const EXTRA_CAPTION_MILLISECONDS = 900
 const MAXIMUM_CAPTION_CHARACTERS = 78
-const SETTLE_MILLISECONDS = 1200
-const SCROLL_MILLISECONDS = 700
-const PIXELS_PER_MOUSE_STEP = 18
+const SETTLE_MILLISECONDS = 1400
+const SCROLL_MILLISECONDS = 900
+// The pointer glides along a slight curve, speeding up and slowing down like a hand, then rests before a click.
+const MOUSE_FRAME_MILLISECONDS = 16
+const HOVER_MILLISECONDS = 420
 // A short breath after each spoken line, so lines do not run into each other.
 const NARRATION_GAP_MILLISECONDS = 350
 
@@ -71,6 +73,7 @@ export class Director {
   firstFrameAt: number | null = null
   private chapterTitle = ''
   private mouse = { x: 720, y: 450 }
+  private moves = 0
 
   constructor(page: Page, startedAt: number, options: DirectorOptions) {
     this.page = page
@@ -184,12 +187,22 @@ export class Director {
     await this.page.waitForTimeout(SETTLE_MILLISECONDS)
   }
 
+  // A native drop-down list is drawn by the operating system and does not show in the recording, so the overlay draws
+  // the same options under the field while the pointer picks one.
   async selectCountry(name: string): Promise<void> {
     const select = this.page.getByTestId('country-select')
     await this.clearHighlight()
     await this.moveTo(select)
     await this.page.mouse.down()
     await this.page.mouse.up()
+    await select.evaluate((element) => window.demo.dropdown(element as HTMLSelectElement))
+    await this.page.waitForTimeout(500)
+    const option = this.page.locator('#demo-dropdown [role="option"]', { hasText: new RegExp(`^${name}$`) })
+    await this.moveTo(option)
+    await this.page.mouse.down()
+    await this.page.mouse.up()
+    await this.page.waitForTimeout(150)
+    await this.page.evaluate(() => window.demo.closeDropdown())
     await select.selectOption({ label: name })
     await this.page.waitForTimeout(SETTLE_MILLISECONDS)
   }
@@ -211,11 +224,36 @@ export class Director {
     if (box === null) {
       throw new Error(`Cannot reach an element that is not visible: ${target.toString()}`)
     }
-    const destination = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-    const distance = Math.hypot(destination.x - this.mouse.x, destination.y - this.mouse.y)
-    const steps = Math.max(8, Math.round(distance / PIXELS_PER_MOUSE_STEP))
-    await this.page.mouse.move(destination.x, destination.y, { steps })
+    this.moves += 1
+    // Aim near the middle but not at its exact centre, as a hand would.
+    const destination = {
+      x: box.x + box.width * (0.5 + 0.18 * Math.sin(this.moves * 2.3)),
+      y: box.y + box.height * (0.5 + 0.12 * Math.cos(this.moves * 1.7)),
+    }
+    await this.glide(destination)
+    await this.page.waitForTimeout(HOVER_MILLISECONDS)
+  }
+
+  private async glide(destination: { x: number; y: number }): Promise<void> {
+    const from = this.mouse
+    const dx = destination.x - from.x
+    const dy = destination.y - from.y
+    const distance = Math.hypot(dx, dy)
+    if (distance >= 2) {
+      // A quadratic curve bowed to alternating sides, travelled with ease-in-out timing.
+      const bend = Math.min(90, distance * 0.14) * (this.moves % 2 === 0 ? 1 : -1)
+      const control = { x: from.x + dx / 2 - (dy / distance) * bend, y: from.y + dy / 2 + (dx / distance) * bend }
+      const milliseconds = Math.min(1100, Math.max(420, 300 + distance * 0.6))
+      const frames = Math.round(milliseconds / MOUSE_FRAME_MILLISECONDS)
+      for (let frame = 1; frame <= frames; frame += 1) {
+        const linear = frame / frames
+        const t = linear < 0.5 ? 4 * linear ** 3 : 1 - (-2 * linear + 2) ** 3 / 2
+        const x = (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * destination.x
+        const y = (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * destination.y
+        await this.page.mouse.move(x, y)
+        await this.page.waitForTimeout(MOUSE_FRAME_MILLISECONDS)
+      }
+    }
     this.mouse = destination
-    await this.page.waitForTimeout(250)
   }
 }
