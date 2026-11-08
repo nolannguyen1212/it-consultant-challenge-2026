@@ -27,7 +27,7 @@ Names and limits follow the brief.
 | MVP video | `out/mvp.mp4`, with `mvp.srt` and `mvp-transcript.md` | Recorded with `make video`, narrated and captioned; see [Demo video](plan.md#demo-video) |
 | User Journey | `out/user-journey.pdf`, from `sources/user-journey.html` | Rendered with `make pdf` |
 | System Context Diagram | `out/system-context-diagram.pdf`, from `sources/system-context.html` | Rendered with `make pdf` |
-| AI Journal | `out/ai-journal.pdf`, the organiser template `in/ai-journal-template.docx` filled in by `sources/journal/fill.py` | Rendered with `make pdf` |
+| AI Journal | `out/ai-journal.pdf`, from `sources/ai-journal.html`; fields, sections and questions follow `in/ai-journal-template.docx` | Rendered with `make pdf` |
 
 ## Running the MVP
 
@@ -39,5 +39,5 @@ Everything runs in Docker from the repository root:
 | `make reset` | Deletes the data; the next start replays the demo week |
 | `make check` | Lint, type check and tests of every app |
 | `make video` | Records the demo video into `out/` |
-| `make pdf` | Renders the User Journey and System Context Diagram (fails above 2 pages each), fills the AI Journal template and saves all three as PDF |
+| `make pdf` | Renders the User Journey, System Context Diagram and AI Journal as PDF; fails if the User Journey or the diagram is above 2 pages |
 | `make diagrams` | Renders the D2 diagrams in `docs/diagrams/` to the dark-theme SVG files the documents show |

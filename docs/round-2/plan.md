@@ -64,7 +64,7 @@ How each assessment criterion is met:
 | `mvp.mp4` | Demo following [Demo video](#demo-video); in `out/` | Per brief |
 | `user-journey.pdf` | Delivery coordinator journey for Order 1001, end to end, then the supporting journeys: supplier email read by AI, order lookup across countries, KPIs for management. Screens are stills from the video | Per brief |
 | `system-context-diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems per country, supplier mailbox, SMS gateway, LLM provider, users. The simulator is labelled as standing in for the source systems | Per brief |
-| `ai-journal.pdf` | The organiser template filled in by `sources/journal/fill.py` and saved as PDF with `make pdf` | Per template |
+| `ai-journal.pdf` | The organiser template's fields, sections and questions answered in `sources/ai-journal.html`, saved as PDF with `make pdf` | Per template |
 
 ---
 

@@ -7,7 +7,7 @@ type Deliverable = {
   readonly title: string
   readonly source: string
   readonly output: string
-  readonly maximumPages: number
+  readonly maximumPages?: number
   readonly footer: 'document' | 'page-number'
 }
 
@@ -19,8 +19,9 @@ const DELIVERABLES: readonly Deliverable[] = [
     source: 'user-journey.html',
     output: 'user-journey.pdf',
     maximumPages: 2,
-    footer: 'document',
+    footer: 'page-number',
   },
+  { title: 'AI Journal', source: 'ai-journal.html', output: 'ai-journal.pdf', footer: 'page-number' },
   {
     title: 'System Context Diagram',
     source: 'system-context.html',
@@ -67,7 +68,7 @@ async function main(): Promise<void> {
         footerTemplate: deliverable.footer === 'document' ? footer(deliverable.title) : pageNumber(),
       })
       const pages = pageCount(await readFile(path))
-      if (pages > deliverable.maximumPages) {
+      if (deliverable.maximumPages !== undefined && pages > deliverable.maximumPages) {
         throw new Error(`${deliverable.output} has ${pages} pages; the limit is ${deliverable.maximumPages}.`)
       }
       console.log(`${deliverable.output}: ${pages} pages`)
