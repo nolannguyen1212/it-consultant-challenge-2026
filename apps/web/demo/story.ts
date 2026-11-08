@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test'
 import type { Director } from './director.ts'
 
 const CARD_MILLISECONDS = 4000
-const CHANGES_MILLISECONDS = 20000
 
 type EmailStatus = { readonly emailId: string; readonly status: string; readonly aiStatus: string }
 const EXPECTED_EMAILS: Readonly<Record<string, string>> = {
@@ -189,22 +188,8 @@ async function results(director: Director, page: Page): Promise<void> {
   await director.clearHighlight()
 }
 
-async function changes(director: Director): Promise<void> {
-  await director.chapter('What changed from the proposal')
-  await director.card(
-    'What changed from the proposal',
-    [
-      'AI reads supplier emails, and a person approves: the brief asks for AI with human checks',
-      'Denmark and Norway run with their own settings: one solution for every market',
-      'A simulator plays the source systems: the brief gives no systems or data',
-      'Customer texts go to a simulated outbox: no real messages from an MVP',
-      'A late supplier line is planned for the next truck: trucks leave in the morning',
-      'KPIs show why a problem was missed and who was not told: so the pilot is judged honestly',
-    ],
-    CHANGES_MILLISECONDS,
-    'Six things changed from the Round 1 proposal. Each line says why.',
-  )
-  await director.card('Join. Check. Act.', [], CARD_MILLISECONDS, 'Join. Check. Act.')
+async function thanks(director: Director): Promise<void> {
+  await director.card('Thanks for watching', [], CARD_MILLISECONDS, 'Thanks for watching.')
 }
 
 export async function tellStory(director: Director, page: Page): Promise<void> {
@@ -217,5 +202,5 @@ export async function tellStory(director: Director, page: Page): Promise<void> {
   await moreRules(director, page)
   await threeCountries(director, page)
   await results(director, page)
-  await changes(director)
+  await thanks(director)
 }
