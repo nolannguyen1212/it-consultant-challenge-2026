@@ -1,0 +1,12 @@
+direction: right
+
+request: "POST /ingest/{country}/{system}"
+adapter: "Adapter for the country\ncheck each record"
+database: Shared order database {shape: cylinder}
+duplicate: Duplicate, ignored
+quarantine: Quarantine
+
+request -> adapter
+adapter -> database: valid, new
+adapter -> duplicate: already stored
+adapter -> quarantine: invalid

@@ -1,0 +1,21 @@
+direction: right
+
+customer: CUSTOMER
+order: ORDER
+line: ORDER_LINE
+shipment: SHIPMENT
+event: TIMELINE_EVENT
+plan: PLAN
+message: MESSAGE
+email: EMAIL
+extraction: EXTRACTION
+review: REVIEW
+
+customer -> order: places {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-many}
+order -> line: contains {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-many-required}
+order -> shipment: delivered by {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-one-required}
+order -> event: has {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-many}
+order -> plan: handled by {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-many}
+plan -> message: triggers {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-one}
+email -> extraction: read into {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-one}
+email -> review: approved in {source-arrowhead.shape: cf-one-required; target-arrowhead.shape: cf-one}

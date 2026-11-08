@@ -142,25 +142,7 @@ It does three things no single existing system can do today:
 - **Check:** each part against the date promised to the customer.
 - **Act:** a task for the store and an early warning to the customer.
 
-```mermaid
-flowchart LR
-    subgraph Country["Each country: existing systems, unchanged"]
-        ERP[Order system]
-        INV[Stock and warehouse]
-        PUR[Purchasing and suppliers]
-        TRA[Transport and carriers]
-    end
-    ERP --> AD[Country adapter]
-    INV --> AD
-    PUR --> AD
-    TRA --> AD
-    AD --> CM[Shared order model]
-    CM --> RE[Risk check]
-    RE --> EQ[Task list for each store]
-    RE --> CN[Early updates to customers]
-    CM --> SL[Order lookup for staff]
-    CM --> KP[KPI view for management]
-```
+![Existing country systems feed a country adapter, a shared order model, a risk check and the views for staff, customers and management](diagrams/solution-overview.svg)
 
 - **One strategic solution:** the order model, risk rules and screens are the same in every market.
 - **Not one identical implementation:** each country has its own adapter; cut-off times, delivery windows, language and channels are settings, not new code.

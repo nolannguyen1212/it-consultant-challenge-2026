@@ -1,0 +1,13 @@
+shape: sequence_diagram
+
+presenter: Presenter {shape: person}
+simulator: Simulator
+api: API
+
+presenter -> simulator: "1. Move forward to t"
+each: "Each country, each source system" {
+  simulator -> api: "2. POST records with at in (previous t, t]"
+  api -> simulator: "3. accepted, duplicates, quarantined" {style.stroke-dash: 4}
+}
+simulator -> api: "4. POST synced to t"
+api -> simulator: "5. now = t" {style.stroke-dash: 4}

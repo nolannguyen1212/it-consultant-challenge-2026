@@ -65,37 +65,7 @@ Late or incomplete deliveries are found too late, usually when the truck arrives
 
 Who and what the system talks to.
 
-```mermaid
-flowchart TB
-    COORD(["Store delivery coordinator"])
-    STAFF(["Customer-facing staff"])
-    MGMT(["Management"])
-
-    SYS["<b>Fulfilment control layer</b><br/>joins, checks, acts"]
-
-    SRC[("Source systems per country<br/>SE, DK, NO: order, warehouse,<br/>purchasing, carrier")]
-    MAIL[("Supplier mailbox")]
-    LLM["LLM provider"]
-    SMS["SMS gateway"]
-    CUST(["Customer"])
-
-    COORD -- "handles tasks,<br/>reviews supplier emails" --> SYS
-    STAFF -- "looks up orders" --> SYS
-    MGMT -- "views KPIs" --> SYS
-
-    SRC -- "order data, read only" --> SYS
-    MAIL -- "supplier emails" --> SYS
-    SYS -- "email text" --> LLM
-    SYS -- "delay updates" --> SMS
-    SMS --> CUST
-
-    classDef person fill:#e8f0fe,stroke:#1a56db,color:#111
-    classDef system fill:#1a56db,stroke:#1a56db,color:#fff
-    classDef external fill:#f3f4f6,stroke:#6b7280,color:#111
-    class COORD,STAFF,MGMT,CUST person
-    class SYS system
-    class SRC,MAIL,LLM,SMS external
-```
+![System context: users, source systems, supplier mailbox, LLM provider and SMS gateway around the fulfilment control layer](../diagrams/system-context.svg)
 
 In the MVP, the source systems and the mailbox are played by the **simulator**, and the SMS gateway is an **outbox table** shown on screen. The LLM provider is real.
 
@@ -103,47 +73,7 @@ In the MVP, the source systems and the mailbox are played by the **simulator**, 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph SIM["Simulator (demo only)"]
-        direction TB
-        SEED["Scenario<br/>SE, DK, NO"]
-        PLAY["Demo clock<br/>forward only"]
-        SEED --> PLAY
-    end
-
-    subgraph API["API (the product)"]
-        direction LR
-        ING["<b>1. Ingest</b><br/>adapter per country<br/>email reader (AI)"]
-        ORD["<b>2. Orders</b><br/>timeline, status"]
-        RSK["<b>3. Risk</b><br/>5 rules"]
-        ACT["<b>4. Actions</b><br/>tasks, plans,<br/>customer outbox"]
-        ROUTES["<b>Routes</b><br/>JSON, KPIs"]
-        DB[("Shared order<br/>database")]
-    end
-
-    WEB["<b>Web app</b><br/>React + TypeScript"]
-    LLM["LLM provider"]
-
-    PLAY -- "POST /ingest/{country}/..." --> ING
-    ING <--> LLM
-    ING --> ORD --> RSK --> ACT
-    ORD & RSK & ACT --> ROUTES
-    ROUTES <--> WEB
-    WEB -. "demo controls" .-> PLAY
-    ING & ORD & ACT --- DB
-
-    classDef src fill:#f3f4f6,stroke:#6b7280,color:#111
-    classDef join fill:#e0f2fe,stroke:#0284c7,color:#111
-    classDef check fill:#fef3c7,stroke:#d97706,color:#111
-    classDef act fill:#dcfce7,stroke:#16a34a,color:#111
-    classDef view fill:#ede9fe,stroke:#7c3aed,color:#111
-    class SEED,PLAY,LLM src
-    class ING,ORD join
-    class RSK check
-    class ACT act
-    class ROUTES,WEB view
-```
+![Containers: the simulator feeds the API modules ingest, orders, risk and actions, which the web app reads through the routes](../diagrams/containers.svg)
 
 - The simulator sits **outside** the system boundary. It talks to the API exactly as a real country connector would: over HTTP, one endpoint per source system. Replacing it with real connectors does not change the API.
 - Inside the API, modules are Python packages that call each other as plain functions. There are no events or queues between them.
@@ -203,13 +133,7 @@ With the source clock, the simulator pushes every record up to a time *t*, then 
 
 Every fact records when it became known (`at`). A screen is answered by reading the facts known at "now" and computing from them.
 
-```mermaid
-flowchart LR
-    A["Screen asks"] --> B["Orders: facts with<br/>at <= now"]
-    B --> C["Risk: run rules<br/>with the country's settings"]
-    C --> D["Actions: tasks from flags<br/>+ stored plans"]
-    D --> E["Screen"]
-```
+![Read path: a screen asks, orders filter facts by now, risk runs the rules, actions add tasks and plans](../diagrams/read-path.svg)
 
 - Flags and tasks are computed, not stored, so they can never drift from the data.
 - Stored user actions are email reviews, plans and messages; they are stamped with "now".
@@ -223,81 +147,25 @@ flowchart LR
 
 Order 1001, the worked example in the solution: promised Wednesday, the supplier confirms one item for Wednesday itself, so it reaches the store after the truck has left and can go on Thursday.
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor P as Presenter
-    participant SIM as Simulator
-    participant API as API
-    actor C as Coordinator
-    actor CU as Customer
-
-    P->>SIM: Move forward to Monday 08:00
-    SIM->>API: Purchasing: supplier confirmed line 3 for Wednesday (Mon 07:45)
-    SIM->>API: Synced to Monday 08:00
-    API->>API: Rule Supplier late fires on line 3
-    API->>C: Task with reason and suggested split
-    C->>API: Confirm plan: lines 1-2 Wednesday, line 3 Thursday
-    API->>CU: SMS with the new plan (outbox)
-```
+![Order 1001: the supplier confirms too late, the rule fires, the coordinator confirms a split and the customer gets an SMS](../diagrams/order-1001-sequence.svg)
 
 Two days to act instead of none.
 
 ### Flow 2: a supplier email with human review
 
-```mermaid
-flowchart LR
-    A["Supplier email<br/>pushed to the API"] --> B["AI extracts<br/>PO, date, quantity"]
-    B --> C{"Checks pass?<br/>PO known, sender matches,<br/>date explicit, quantity matches"}
-    C -- yes --> D["Prefilled:<br/>person approves"]
-    C -- no --> E["Person enters<br/>or corrects fields"]
-    D --> F["Confirmation added<br/>to order timeline"]
-    E --> F
-    F --> G["Rules see it<br/>on the next read"]
-
-    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
-    classDef human fill:#dcfce7,stroke:#16a34a,color:#111
-    classDef rule fill:#fef3c7,stroke:#d97706,color:#111
-    class B ai
-    class D,E human
-    class G rule
-```
+![Supplier email review: AI extracts, checks decide whether a person approves or enters the fields, then the confirmation joins the timeline](../diagrams/email-review-flow.svg)
 
 Nothing the AI reads reaches the rules until a person has approved it. If the AI is unavailable, every email goes to manual entry, as staff work today.
 
 ### Flow 3: the simulator moves forward
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor P as Presenter
-    participant SIM as Simulator
-    participant API as API
-
-    P->>SIM: Move forward to t
-    loop each country, each source system
-        SIM->>API: POST records with at in (previous t, t]
-        API-->>SIM: accepted, duplicates, quarantined
-    end
-    SIM->>API: POST synced to t
-    API-->>SIM: now = t
-```
+![Sync: the simulator posts each system's records up to t, then posts synced to t](../diagrams/sync-sequence.svg)
 
 ---
 
 ## Data
 
-```mermaid
-erDiagram
-    CUSTOMER ||--o{ ORDER : places
-    ORDER ||--|{ ORDER_LINE : contains
-    ORDER ||--|| SHIPMENT : "delivered by"
-    ORDER ||--o{ TIMELINE_EVENT : has
-    ORDER ||--o{ PLAN : "handled by"
-    PLAN ||--o| MESSAGE : triggers
-    EMAIL ||--o| EXTRACTION : "read into"
-    EMAIL ||--o| REVIEW : "approved in"
-```
+![Data model: customer, order, order line, shipment, timeline event, plan, message, email, extraction and review](../diagrams/data-model.svg)
 
 | Entity | Meaning |
 |---|---|

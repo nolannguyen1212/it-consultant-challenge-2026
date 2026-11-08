@@ -86,13 +86,7 @@ One simple shape for every country and system: **one order record, then events t
 
 One adapter per country, built from that country's [market settings](index.md#market-settings).
 
-```mermaid
-flowchart LR
-    R["POST /ingest/{country}/{system}"] --> A["Adapter for the country<br/>check each record"]
-    A -- valid, new --> T["Shared order database"]
-    A -- already stored --> D["Duplicate, ignored"]
-    A -- invalid --> Q["Quarantine"]
-```
+![Ingest: the adapter stores valid new records, ignores duplicates and quarantines invalid ones](../../diagrams/ingest-flow.svg)
 
 1. **Order system**: creates the order, its lines, the customer and an `order_created` event. A supplier line gets purchase order `PO-<orderId>-<lineNo>`.
 2. **Warehouse, purchasing, carrier**: each record becomes one timeline event on its line or shipment. `shipment_booked` also creates shipment `SHP-<orderId>` with its planned departure; the dispatch cut-off is the promised date at the country's cut-off time.
@@ -133,21 +127,7 @@ Tables from `migrations/001_source_data.sql` and `migrations/002_user_actions.sq
 
 Runs when an email is received on `POST /ingest/supplier-emails`:
 
-```mermaid
-flowchart TB
-    A["Email received"] --> B["Store email<br/>(ignored if already stored)"]
-    B --> C["AI extraction"]
-    C --> D["Checks against<br/>known facts"]
-    D --> E["Store extraction<br/>and checks"]
-    E --> F["Person reviews<br/>in the web app"]
-    F -- approve or correct --> G["Store review;<br/>confirmation joins the timeline"]
-    F -- reject --> H["Store review;<br/>nothing joins"]
-
-    classDef ai fill:#ede9fe,stroke:#7c3aed,color:#111
-    classDef human fill:#dcfce7,stroke:#16a34a,color:#111
-    class C ai
-    class F human
-```
+![Email pipeline: store, AI extraction, checks, then a person approves, corrects or rejects](../../diagrams/email-pipeline.svg)
 
 An approved or corrected review joins the timeline as a `supplier_confirmed` event with `source = supplier_email` and `at` = the review time. The layer cannot rely on the date before a person has approved it.
 

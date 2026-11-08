@@ -1,0 +1,28 @@
+direction: down
+
+classes: {
+  person: {shape: person; width: 90; height: 80; style: {fill: "#1e3a8a"; stroke: "#93c5fd"}}
+  system: {style: {fill: "#2563eb"; stroke: "#93c5fd"; font-color: "#ffffff"; bold: true}}
+  external: {style: {fill: "#374151"; stroke: "#9ca3af"}}
+}
+
+coordinator: "Store delivery\ncoordinator" {class: person}
+staff: "Customer-facing\nstaff" {class: person}
+management: Management {class: person}
+
+layer: "Fulfilment control layer\njoins, checks, acts" {class: system}
+
+sources: "Source systems per country\nSE, DK, NO: order, warehouse,\npurchasing, carrier" {class: external; shape: cylinder; width: 280; height: 120}
+mailbox: Supplier mailbox {class: external; shape: cylinder; width: 200; height: 120}
+llm: LLM provider {class: external}
+sms: SMS gateway {class: external}
+customer: Customer {class: person}
+
+coordinator -> layer: "handles tasks,\nreviews supplier\nemails"
+staff -> layer: looks up orders
+management -> layer: views KPIs
+sources -> layer: order data, read only
+mailbox -> layer: supplier emails
+layer -> llm: email text
+layer -> sms: delay updates
+sms -> customer

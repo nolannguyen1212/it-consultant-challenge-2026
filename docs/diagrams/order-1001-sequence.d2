@@ -1,0 +1,15 @@
+shape: sequence_diagram
+
+presenter: Presenter {shape: person}
+simulator: Simulator
+api: API
+coordinator: Coordinator {shape: person}
+customer: Customer {shape: person}
+
+presenter -> simulator: "1. Move forward to Monday 08:00"
+simulator -> api: "2. Purchasing: supplier confirmed line 3 for Wednesday (Mon 07:45)"
+simulator -> api: "3. Synced to Monday 08:00"
+api -> api: "4. Rule Supplier late fires on line 3"
+api -> coordinator: "5. Task with reason and suggested split"
+coordinator -> api: "6. Confirm plan: lines 1-2 Wednesday, line 3 Thursday"
+api -> customer: "7. SMS with the new plan (outbox)"

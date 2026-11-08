@@ -1,0 +1,19 @@
+direction: down
+
+classes: {
+  ai: {style: {fill: "#4c1d95"; stroke: "#a78bfa"}}
+  human: {style: {fill: "#14532d"; stroke: "#4ade80"}}
+}
+
+received: Email received
+store: "Store email\n(ignored if already stored)"
+extraction: AI extraction {class: ai}
+checks: "Checks against\nknown facts"
+saved: "Store extraction\nand checks"
+review: "Person reviews\nin the web app" {class: human}
+joined: "Store review;\nconfirmation joins the timeline"
+rejected: "Store review;\nnothing joins"
+
+received -> store -> extraction -> checks -> saved -> review
+review -> joined: approve or correct
+review -> rejected: reject
