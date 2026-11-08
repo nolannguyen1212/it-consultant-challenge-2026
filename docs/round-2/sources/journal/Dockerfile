@@ -4,4 +4,4 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 COPY fill.py /opt/journal/fill.py
 WORKDIR /work
-CMD ["sh", "-c", "python3 /opt/journal/fill.py sources/journal/template.docx /tmp/ai-journal.docx && soffice --headless --convert-to pdf --outdir . /tmp/ai-journal.docx"]
+CMD ["sh", "-c", "python3 /opt/journal/fill.py in/ai-journal-template.docx /tmp/ai-journal.docx && soffice --headless --convert-to pdf --outdir out /tmp/ai-journal.docx"]
