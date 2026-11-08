@@ -19,7 +19,7 @@ const DELIVERABLES: readonly Deliverable[] = [
     source: 'user-journey.html',
     output: 'user-journey.pdf',
     maximumPages: 2,
-    footer: 'document',
+    footer: 'page-number',
   },
   {
     title: 'System Context Diagram',
