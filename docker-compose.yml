@@ -61,7 +61,6 @@ services:
     environment:
       DEMO_BASE_URL: http://web:5173
       DEMO_OUTPUT_DIR: /out
-      DEMO_NARRATION: "on"
     volumes:
       - ./docs/round-2/deliverables:/out
     depends_on:

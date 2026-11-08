@@ -154,8 +154,6 @@ export function installOverlay(): void {
       )
     },
     closeDropdown: () => document.getElementById('demo-dropdown')?.remove(),
-    // The pointer is drawn every display frame along a curve with ease-in-out timing, so its path is smooth in the
-    // recording. Options of the drawn drop-down light up as the pointer passes over them.
     glide: ({ from, control, to, milliseconds }) =>
       new Promise((resolve) => {
         const cursor = element('demo-cursor')
