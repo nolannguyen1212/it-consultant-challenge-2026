@@ -18,6 +18,7 @@ const CAPTIONS = process.env['DEMO_CAPTIONS'] !== 'off'
 // DEMO_NARRATION=on speaks every caption in the Google Translate voice and adds the track to the video.
 const NARRATION = process.env['DEMO_NARRATION'] === 'on'
 const NARRATION_DIR = resolve(process.env['DEMO_NARRATION_DIR'] ?? join(OUTPUT_DIR, 'narration'))
+const FADE_SECONDS = 0.5
 const NAME = process.env['DEMO_VIDEO_NAME'] ?? 'MVP'
 
 function timestamp(milliseconds: number): string {
@@ -119,8 +120,10 @@ async function record(): Promise<void> {
   const rawPath = await video.path()
   const mp4 = join(OUTPUT_DIR, `${NAME}.mp4`)
   const picture = NARRATION ? join(rawDir, 'picture.mp4') : mp4
+  const length = durationOf(rawPath) - offset / 1000
+  const fades = `fade=t=in:d=${FADE_SECONDS},fade=t=out:st=${(length - FADE_SECONDS).toFixed(2)}:d=${FADE_SECONDS}`
   execFileSync('ffmpeg', [
-    '-y', '-loglevel', 'error', '-ss', (offset / 1000).toFixed(2), '-i', rawPath,
+    '-y', '-loglevel', 'error', '-ss', (offset / 1000).toFixed(2), '-i', rawPath, '-vf', fades,
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', picture,
   ])
   if (NARRATION) {
