@@ -81,14 +81,12 @@ def test_the_demo_week_gives_exactly_the_expected_results(api: TestClient, tmp_p
     assert quarantine == [("SE", "unknown_order"), ("SE", "unknown_event")]
     assert [market["country"] for market in api.get("/api/markets").json()] == ["SE", "DK", "NO"]
     kpis = api.get("/api/kpis", params={"country": "SE"}).json()
-    # Nobody entered a date for email-002 here, so order 1007 is only seen when Friday's truck leaves without it.
     assert kpis["caughtDayEarly"] == {"numerator": 3, "denominator": 7, "value": 3 / 7}
     assert [(item["ruleId"], item["orders"]) for item in kpis["notCaughtEarly"]] == [
         ("PICK_NOT_STARTED", 1),
         ("NOT_DISPATCHED", 2),
         ("DELIVERY_FAILED", 1),
     ]
-    # 1001 (mixer missing), 1004 (late), 1005 (failed), 1006 (tiles missing) and 1007 (not sent): nobody was told.
     assert kpis["customersInformed"] == {"numerator": 0, "denominator": 5, "value": 0.0}
 
 

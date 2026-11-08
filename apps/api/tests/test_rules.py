@@ -22,7 +22,6 @@ def test_supplier_late_appears_once_the_confirmation_is_known(loaded: TestClient
         "Line 3 (Concrete mixer 140 L) confirmed by Mixtek Machines Ltd for Wed 18 Nov, too late for the 06:30 truck "
         "that day; promised Wed 18 Nov"
     )
-    # The mixer reaches the store on Wednesday after the truck has left, so the split sends it on Thursday.
     assert flag["suggestedFix"] == (
         "Split: deliver lines 1, 2 on Wed 18 Nov and line 3 on Thu 19 Nov, or move the whole delivery to Thu 19 Nov"
     )

@@ -92,7 +92,6 @@ def window_code(window: DeliveryWindow) -> str:
 
 
 def next_delivery_day(day: date) -> date:
-    """The first weekday after `day`. Trucks leave in the morning, so goods that reach the store on `day` go next."""
     following = day + timedelta(days=1)
     while following.weekday() >= SATURDAY:
         following += timedelta(days=1)

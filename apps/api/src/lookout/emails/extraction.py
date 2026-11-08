@@ -62,8 +62,6 @@ def parse_fields(raw: object) -> ExtractedFields | None:
     try:
         parsed_date = None if delivery_date is None else date.fromisoformat(delivery_date)
     except ValueError:
-        # A model sometimes copies a vague phrase such as "early next week" into the date. It said the date is not
-        # explicit, so there is no date to keep. A non-ISO date it calls explicit is still a broken answer.
         if date_is_explicit:
             return None
         parsed_date = None
