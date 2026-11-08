@@ -7,6 +7,7 @@ export type DemoOverlay = {
   readonly dropdown: (select: HTMLSelectElement) => void
   readonly closeDropdown: () => void
   readonly glide: (path: Glide) => Promise<void>
+  readonly chapter: (text: string) => void
 }
 
 export type Point = { readonly x: number; readonly y: number }
@@ -51,6 +52,11 @@ export function installOverlay(): void {
     #demo-dropdown [role='option'] { padding: 6px 14px; cursor: default; }
     #demo-dropdown [role='option'][aria-selected='true'] { font-weight: 500; }
     #demo-dropdown [role='option']:hover, #demo-dropdown [role='option'].active { background: #2563eb; color: #ffffff; }
+    #demo-chapter { position: fixed; top: 76px; right: 44px; z-index: 2147482950; padding: 8px 16px;
+      background: #1d4ed8; color: #ffffff; border-radius: 6px; pointer-events: none;
+      font: 500 20px/1.3 Roboto, 'Helvetica Neue', Arial, sans-serif; animation: demo-chapter 4s ease forwards; }
+    @keyframes demo-chapter { 0% { opacity: 0; transform: translateY(-6px); } 8% { opacity: 1; transform: none; }
+      88% { opacity: 1; } 100% { opacity: 0; } }
     @keyframes demo-open { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
     @keyframes demo-press { from { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
       to { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } }
@@ -173,6 +179,10 @@ export function installOverlay(): void {
         }
         window.requestAnimationFrame(step)
       }),
+    chapter: (text) => {
+      document.getElementById('demo-chapter')?.remove()
+      element('demo-chapter').textContent = text
+    },
   }
 
   if (document.readyState === 'loading') {

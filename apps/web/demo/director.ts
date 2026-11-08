@@ -86,9 +86,10 @@ export class Director {
     return Date.now() - this.startedAt
   }
 
-  chapter(title: string): void {
+  async chapter(title: string): Promise<void> {
     this.chapterTitle = title
     this.chapters.push({ title, start: this.elapsed() })
+    await this.page.evaluate((label) => window.demo.chapter(label), `${this.chapters.length}  ${title}`)
   }
 
   async pause(milliseconds: number): Promise<void> {

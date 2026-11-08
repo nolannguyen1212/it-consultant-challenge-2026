@@ -55,7 +55,7 @@ async function problem(director: Director): Promise<void> {
     CARD_MILLISECONDS,
     'Lookout. Catching problem deliveries before the truck leaves.',
   )
-  director.chapter('The problem')
+  await director.chapter('The problem')
   await director.say('Order, stock, purchasing and transport data sit in separate systems.')
   await director.say('So late deliveries are found when the truck arrives.')
   await director.say('Lookout joins those systems, checks every order and acts early.')
@@ -63,7 +63,7 @@ async function problem(director: Director): Promise<void> {
 
 async function howItWorks(director: Director, page: Page): Promise<void> {
   await director.navigate('Architecture')
-  director.chapter('How it works')
+  await director.chapter('How it works')
   await director.highlight(page.locator('.arch-column.outside'))
   await director.say('A simulator plays the source systems of three countries.')
   await director.highlight(page.locator('.arch-column.product'))
@@ -73,7 +73,7 @@ async function howItWorks(director: Director, page: Page): Promise<void> {
 
 async function dataComingIn(director: Director, page: Page): Promise<void> {
   await director.navigate('Overview')
-  director.chapter('Data coming in')
+  await director.chapter('Data coming in')
   await director.say('Monday, 6 am in Sweden.')
   await page.getByLabel('Live speed').selectOption('5')
   await director.click(page.getByTestId('play'))
@@ -83,7 +83,7 @@ async function dataComingIn(director: Director, page: Page): Promise<void> {
 }
 
 async function order1001(director: Director, page: Page): Promise<void> {
-  director.chapter('Order 1001')
+  await director.chapter('Order 1001')
   await director.highlight(page.getByTestId('alert-1001'))
   await director.say('The supplier confirms the mixer for Wednesday, after the truck leaves.')
   await director.click(page.getByTestId('alert-1001').getByRole('link'))
@@ -104,7 +104,7 @@ async function order1001(director: Director, page: Page): Promise<void> {
 async function badData(director: Director, page: Page): Promise<void> {
   await director.advance('Monday noon', 'Mon 16 Nov 12:00')
   await director.navigate('Data quality')
-  director.chapter('Data quality')
+  await director.chapter('Data quality')
   await director.highlight(page.getByTestId('quarantine'))
   await director.say('Records that cannot be trusted are set aside.')
   await director.clearHighlight()
@@ -113,7 +113,7 @@ async function badData(director: Director, page: Page): Promise<void> {
 async function supplierEmails(director: Director, page: Page): Promise<void> {
   await expectEmailsReadByAi(page)
   await director.navigate('Supplier emails')
-  director.chapter('Supplier emails and AI')
+  await director.chapter('Supplier emails and AI')
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1006-1/ }))
   const roofTiles = page.getByTestId('email-email-001')
   await director.say('Claude reads each supplier email.')
@@ -147,7 +147,7 @@ async function moreRules(director: Director, page: Page): Promise<void> {
   await director.advance('Monday evening', 'Mon 16 Nov 18:30')
   await director.advance('Tuesday morning', 'Tue 17 Nov 07:00')
   await director.navigate('Tasks')
-  director.chapter('The other rules')
+  await director.chapter('The other rules')
   await director.highlight(page.getByTestId('tasks'))
   await director.say('By Tuesday, the other rules have fired.')
   await director.clearHighlight()
@@ -157,7 +157,7 @@ async function threeCountries(director: Director, page: Page): Promise<void> {
   await director.advance('Tuesday evening', 'Tue 17 Nov 19:00')
   await director.selectCountry('Norway')
   await director.navigate('Overview')
-  director.chapter('Three countries')
+  await director.chapter('Three countries')
   await director.highlight(page.getByTestId('alert-3001'))
   await director.say('Norway uses its own setting: 36 hours instead of 24.')
   await director.selectCountry('Denmark')
@@ -177,7 +177,7 @@ async function results(director: Director, page: Page): Promise<void> {
   await director.selectCountry('Sweden')
   await director.advance('End of week', 'Fri 20 Nov 18:00')
   await director.navigate('KPIs')
-  director.chapter('Results')
+  await director.chapter('Results')
   await director.highlight(page.getByTestId('kpi-caught-early'))
   await director.say(await caughtEarlyCaption(page))
   await director.highlight(page.getByTestId('not-caught-early'))
@@ -190,7 +190,7 @@ async function results(director: Director, page: Page): Promise<void> {
 }
 
 async function changes(director: Director): Promise<void> {
-  director.chapter('What changed from the proposal')
+  await director.chapter('What changed from the proposal')
   await director.card(
     'What changed from the proposal',
     [
