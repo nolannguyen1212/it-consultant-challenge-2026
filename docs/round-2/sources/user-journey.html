@@ -1,218 +1,26 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>User Journey</title>
-<style>
-  @page { size: A4 landscape; margin: 9mm 11mm 13mm; }
-  * { box-sizing: border-box; }
-  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { margin: 0; color: #222222; font: 8.6pt/1.35 Arial, FreeSans, Helvetica, sans-serif; }
-  .page { break-after: page; display: flex; flex-direction: column; gap: 2.6mm; }
-  .page:last-child { break-after: auto; }
-  h1 { margin: 0; font-size: 15pt; }
-  h2 { margin: 0; font-size: 11pt; }
-  p { margin: 0; }
-  .sub { color: #555555; margin-top: 0.4mm; }
-
-  .top { display: grid; grid-template-columns: 72mm 1fr 1fr; gap: 2.5mm; }
-  .box { border: 0.3mm solid #c9c9c9; border-radius: 1.5mm; padding: 2mm 2.6mm; }
-  .box h3 { margin: 0 0 0.8mm; font-size: 8.4pt; text-transform: uppercase; letter-spacing: 0.03em; color: #555555; }
-  .box ul { margin: 0; padding-left: 3.6mm; }
-  .persona { display: grid; grid-template-columns: 13mm 1fr; gap: 2.5mm; align-items: start; }
-  .avatar { width: 13mm; height: 13mm; border-radius: 50%; background: #dbe7f5; color: #0b4f9c; display: grid;
-    place-items: center; font-weight: bold; font-size: 11pt; }
-  .persona b { font-size: 9.6pt; }
-
-  .map { display: grid; grid-template-columns: 25mm repeat(6, 1fr); border: 0.3mm solid #c9c9c9; border-radius: 1.5mm;
-    overflow: hidden; }
-  .map > div { padding: 1.6mm 2mm; border-top: 0.3mm solid #e2e2e2; border-left: 0.3mm solid #e2e2e2; }
-  .map .row { background: #f3f3f3; font-weight: bold; border-left: 0; color: #333333; }
-  .map .row small { display: block; font-weight: normal; color: #666666; }
-  .map .phase { border-top: 0; background: #1168bd; color: #ffffff; padding: 1.4mm 2mm; }
-  .map .phase b { display: block; font-size: 9.2pt; }
-  .map .phase span { font-size: 7.6pt; color: #d6e6f8; }
-  .map .phase.blank { background: #0b4f9c; }
-  .map img { display: block; width: 100%; border: 0.3mm solid #d0d0d0; border-radius: 0.8mm; margin-bottom: 0.8mm; }
-  .map .tp { font-size: 7.6pt; color: #555555; }
-  .map .quote { font-style: italic; color: #333333; }
-  .map .today { background: #fdf0ef; }
-  .map .row.today-head { background: #f6dcda; }
-  .map .feel { grid-column: 2 / -1; padding: 0; }
-  .map .feel svg { display: block; width: 100%; height: 22mm; }
-  .map .none { color: #888888; }
-
-  .strips { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
-  .strip { border: 0.3mm solid #c9c9c9; border-radius: 1.5mm; padding: 2.2mm 2.6mm; display: flex; flex-direction: column; gap: 1.6mm; }
-  .who { display: flex; align-items: center; gap: 2mm; }
-  .who .avatar { width: 8mm; height: 8mm; font-size: 7.5pt; }
-  .who p { color: #555555; }
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; }
-  .step { position: relative; background: #eef4fb; border-radius: 1mm; padding: 1.4mm 1.8mm; font-size: 8pt; }
-  .step b { display: block; color: #0b4f9c; }
-  .step:not(:last-child)::after { content: ''; position: absolute; right: -3mm; top: 50%; margin-top: -1.2mm;
-    border: 1.2mm solid transparent; border-left: 1.8mm solid #8aaed6; }
-  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2mm; }
-  .shots.one { grid-template-columns: 1fr 1fr; }
-  .shots figure { margin: 0; }
-  .shots img { display: block; width: 100%; border: 0.3mm solid #d0d0d0; border-radius: 0.8mm; }
-  .shots figcaption { font-size: 7.6pt; color: #555555; margin-top: 0.6mm; }
-  .note { font-size: 8pt; color: #444444; }
-  .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
-  .summary div { border-left: 0.8mm solid #1168bd; padding-left: 2mm; }
-</style>
-</head>
-<body>
-
-<div class="page">
-  <div>
-    <h1>User Journey Map: a late supplier delivery is caught on Monday</h1>
-    <p class="sub">Lookout, Round 2 MVP. Persona: store delivery coordinator. Every screen below is taken from the MVP.</p>
-  </div>
-
-  <div class="top">
-    <div class="box persona">
-      <div class="avatar">MS</div>
-      <div>
-        <b>Maja Svensson</b> (persona)<br>
-        Delivery coordinator, Uppsala Store, Sweden. Also handles purchasing for the store.
-      </div>
-    </div>
-    <div class="box">
-      <h3>Scenario</h3>
-      <p>Order 1001 for Berglund Groundworks: cement, rebar and a concrete mixer, promised <b>Wed 18 Nov, 08:00&ndash;12:00</b>. On Monday at 07:45 the supplier confirms the mixer for Wednesday, too late for the 06:30 truck.</p>
-    </div>
-    <div class="box">
-      <h3>Goals and pains today</h3>
-      <ul>
-        <li>Wants to keep the promise, or warn the customer early.</li>
-        <li>Today she checks four systems and hears about problems when the truck arrives.</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="map">
-    <div class="row phase blank">Stage</div>
-    <div class="phase"><b>1. Problem starts</b><span>Mon 07:45</span></div>
-    <div class="phase"><b>2. Notice</b><span>Mon 08:00</span></div>
-    <div class="phase"><b>3. Understand</b><span>Mon 08:01</span></div>
-    <div class="phase"><b>4. Decide</b><span>Mon 08:02</span></div>
-    <div class="phase"><b>5. Act and inform</b><span>Mon 08:03</span></div>
-    <div class="phase"><b>6. Delivery</b><span>Wed 18 to Thu 19</span></div>
-
-    <div class="row">Doing<small>what Maja does</small></div>
-    <div class="none">Nothing yet. The supplier's date lands in the purchasing system; Lookout's <i>Supplier late</i> rule flags line 3.</div>
-    <div>Opens Lookout and sees one open task: order 1001, supplier late.</div>
-    <div>Opens the task. The reason: the mixer arrives Wednesday, after the truck leaves.</div>
-    <div>Takes the suggested fix: cement and rebar on Wednesday, the mixer on Thursday.</div>
-    <div>Books a second shipment as the checklist says. Confirms, and the customer gets an SMS.</div>
-    <div>Cement and rebar arrive Wed 09:15. The mixer reaches the store at 10:00, ready for Thursday.</div>
-
-    <div class="row">Touchpoint<small>screen used</small></div>
-    <div class="tp">No screen: a rule runs on every new event</div>
-    <div><img src="screens/overview.png" alt="Overview with the alert for order 1001"><span class="tp">Overview: latest alerts</span></div>
-    <div><img src="screens/task.png" alt="Task with the reason and the suggested fix"><span class="tp">Task: reason and suggested fix</span></div>
-    <div><img src="screens/plan.png" alt="Plan form with the split filled in"><span class="tp">New plan form, prefilled</span></div>
-    <div><img src="screens/checklist.png" alt="Checklist and customer SMS"><span class="tp">Checklist and SMS outbox</span></div>
-    <div><img src="screens/kpis.png" alt="KPI screen"><span class="tp">KPIs: counted as caught a day early</span></div>
-
-    <div class="row">Thinking</div>
-    <div class="quote none">Busy with today's deliveries.</div>
-    <div class="quote">"Something is wrong with 1001."</div>
-    <div class="quote">"Only the mixer is late, and I still have two days."</div>
-    <div class="quote">"That split is what I would have done."</div>
-    <div class="quote">"The customer hears it from us, not from the crew on site."</div>
-    <div class="quote">"Nobody stood waiting for a mixer."</div>
-
-    <div class="row">Feeling</div>
-    <div class="feel">
-      <svg viewBox="0 0 1140 100" aria-label="Emotion curve">
-        <line x1="0" y1="50" x2="1140" y2="50" stroke="#dddddd" stroke-dasharray="6 4"/>
-        <polyline points="95,50 285,78 475,46 665,34 855,26 1045,20" fill="none" stroke="#1168bd" stroke-width="2.5"/>
-        <g fill="#ffffff" stroke="#1168bd" stroke-width="2.5">
-          <circle cx="95" cy="50" r="6"/><circle cx="285" cy="78" r="6" stroke="#c0392b"/><circle cx="475" cy="46" r="6"/>
-          <circle cx="665" cy="34" r="6"/><circle cx="855" cy="26" r="6"/><circle cx="1045" cy="20" r="6" fill="#1168bd"/>
-        </g>
-        <g font-size="17" fill="#333333" text-anchor="middle" font-family="Arial, FreeSans, sans-serif">
-          <text x="95" y="80">unaware</text><text x="285" y="62" fill="#c0392b">worried</text><text x="475" y="74">relieved</text>
-          <text x="665" y="62">in control</text><text x="855" y="54">confident</text><text x="1045" y="50">satisfied</text>
-        </g>
-      </svg>
-    </div>
-
-    <div class="row today-head">Today<small>without Lookout</small></div>
-    <div class="today">The date sits unread in the purchasing system.</div>
-    <div class="today">No alert. Order 1001 looks fine.</div>
-    <div class="today">Would need four systems and phone calls to find out.</div>
-    <div class="today">No time left to plan a split.</div>
-    <div class="today">The customer is not told.</div>
-    <div class="today"><b>Wed 09:15:</b> the truck arrives without the mixer, the crew waits and the customer calls the store.</div>
-  </div>
-  <p class="note"><b>Result:</b> the problem is found on Monday at 07:45 instead of Wednesday at the building site. Maja handles it in three minutes, and the customer knows the new plan two days ahead.</p>
-</div>
-
-<div class="page">
-  <div>
-    <h2>Supporting journeys</h2>
-    <p class="sub">The same screens serve the people around the coordinator. Each one is shown in the MVP video.</p>
-  </div>
-
-  <div class="strips">
-    <section class="strip">
-      <div class="who"><div class="avatar">MS</div><div><b>Purchasing coordinator</b> (Maja's second role)<p>Order 1006: the supplier writes that roof tiles will come on Friday.</p></div></div>
-      <div class="steps">
-        <div class="step"><b>Email arrives</b>The supplier writes; no date is in the purchasing system yet.</div>
-        <div class="step"><b>AI reads</b>Claude takes the order, date and quantity and quotes its sentence.</div>
-        <div class="step"><b>Rules check</b>Eight checks against known orders, such as the sender and the date.</div>
-        <div class="step"><b>Person approves</b>Only then does the date count: order 1006 gets a task.</div>
-      </div>
-      <div class="shots">
-        <figure><img src="screens/email.png" alt="Supplier email with the quoted sentence highlighted"><figcaption>The email with the sentence the AI used</figcaption></figure>
-        <figure><img src="screens/checks.png" alt="Eight checks against known orders"><figcaption>All eight checks passed; a person approves</figcaption></figure>
-      </div>
-      <p class="note">An email with no exact date ("early next week") is not guessed. It waits for a person to ask the supplier and enter the date.</p>
-    </section>
-
-    <section class="strip">
-      <div class="who"><div class="avatar">CS</div><div><b>Customer-facing staff, Denmark</b><p>A customer calls: "Where is my order?"</p></div></div>
-      <div class="steps">
-        <div class="step"><b>Customer calls</b>Asks about the windows and plasterboard of order 2001.</div>
-        <div class="step"><b>Search</b>Types "Hansen" in the order search.</div>
-        <div class="step"><b>One timeline</b>Sees events from all four systems in one list.</div>
-        <div class="step"><b>Answers</b>Gives the delivery status during the call.</div>
-      </div>
-      <div class="shots">
-        <figure><img src="screens/lookup.png" alt="Order 2001 with one timeline"><figcaption>Order 2001: details and one timeline</figcaption></figure>
-        <figure><img src="screens/norway.png" alt="Norway overview with order 3001 flagged"><figcaption>Norway, same screens: stock must be reserved 36 h ahead, not 24 h</figcaption></figure>
-      </div>
-      <p class="note">Denmark and Norway use the same journey; only the country settings differ.</p>
-    </section>
-
-    <section class="strip">
-      <div class="who"><div class="avatar">MG</div><div><b>Management</b><p>End of the pilot week: is it worth scaling?</p></div></div>
-      <div class="steps">
-        <div class="step"><b>Open KPIs</b>Per country, after the week ends.</div>
-        <div class="step"><b>Read the result</b>4 of 7 problems caught a day early; the target is 60%.</div>
-        <div class="step"><b>See why</b>A table explains each problem that could not be seen a day ahead.</div>
-        <div class="step"><b>Decide</b>The go / no-go check shows &ldquo;not met&rdquo;, so the decision rests on real numbers.</div>
-      </div>
-      <div class="shots">
-        <figure><img src="screens/kpis.png" alt="KPI screen"><figcaption>KPIs, go / no-go and the misses explained</figcaption></figure>
-        <figure><img src="screens/flagged.png" alt="Task list"><figcaption>The task list each store works from</figcaption></figure>
-      </div>
-    </section>
-
-    <section class="strip">
-      <h2>What holds in every journey</h2>
-      <div class="summary" style="grid-template-columns: 1fr 1fr;">
-        <div>Every alert comes from a rule, with a reason anyone can read.</div>
-        <div>The AI suggests; a person approves before its answer is used.</div>
-        <div>Lookout reads the existing systems and never writes to them.</div>
-        <div>The customer is told only after a person confirms a plan.</div>
-      </div>
-    </section>
-  </div>
-</div>
-
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>User Journey: A Late Supplier Delivery Is Caught on Monday (report)</title><style>
+@page { size: A4 portrait; margin: 22mm 20mm 18mm 25mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; color: #000; font: 12pt/1.5 "Times New Roman", "Liberation Serif", Times, serif; }
+.title { text-align: center; margin-bottom: 7mm; }
+.title h1 { margin: 0; font-size: 17pt; font-weight: bold; }
+.title div { font-size: 12pt; margin-top: 1mm; }
+h2.sec { margin: 4mm 0 1.5mm; font-size: 14pt; font-weight: bold; break-after: avoid; }
+h3.sub { margin: 4mm 0 1mm; font-size: 12pt; font-weight: bold; break-after: avoid; }
+p { margin: 0 0 2mm; text-align: justify; }
+ul { margin: 1mm 0 2mm; padding-left: 6mm; font-size: 12pt; line-height: 1.45; } li { margin-bottom: 1mm; text-align: justify; }
+.cap { text-align: center; font-size: 11pt; margin: 3mm 0 1.5mm; break-after: avoid; }
+figure { margin: 2mm 0 3mm; break-inside: avoid; text-align: center; }
+figure .cap { margin: 2mm 0 0; }
+table.data { width: 100%; border-collapse: collapse; font-size: 10.5pt; line-height: 1.25; margin: 0 0 3mm; }
+table.data th, table.data td { border: 0.5pt solid #000; padding: 1.5pt 4pt; vertical-align: top; text-align: left; }
+table.data th { font-weight: bold; background: #f0f0f0; }
+table.data tr { break-inside: avoid; }
+table.fields { border-collapse: collapse; margin: 0 0 4mm; }
+table.fields td { padding: 0.5pt 8pt 0.5pt 0; vertical-align: top; }
+table.fields td:first-child { font-weight: bold; white-space: nowrap; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; width: 74%; margin: 0 auto; }
+.grid img { width: 100%; border: 0.5pt solid #555; display: block; }
+.grid .sc { font-size: 10.5pt; text-align: center; margin-top: 0.5mm; }
+</style></head><body><div class="title"><h1>User Journey: A Late Supplier Delivery Is Caught on Monday</h1><div>Lookout &middot; Team Old Men</div></div><h2 class="sec">1&nbsp; Persona and scenario</h2><p><b>Persona.</b> Maja Svensson is the delivery coordinator of Uppsala Store in Sweden and also buys for the store. She wants to keep each delivery promise, or warn the customer early. Today she checks four systems and usually hears about a problem when the truck arrives.</p><p><b>Scenario.</b> Order 1001 for Berglund Groundworks (cement, rebar and a concrete mixer) is promised for Wednesday 18 November, 08:00&ndash;12:00. On Monday at 07:45 the supplier confirms the mixer for Wednesday, too late for the 06:30 truck.</p><h2 class="sec">2&nbsp; End-to-end journey</h2><p>Table 1 follows the six stages of the journey and compares each with today. Figure 1 shows the screens Maja works in, and Figure 2 how she feels along the way.</p><div class="tblock"><div class="cap">Table 1. The coordinator's journey for order 1001</div><table class="data"><colgroup><col style="width:14%"><col style="width:27%"><col style="width:17%"><col style="width:20%"><col style="width:22%"></colgroup><thead><tr><th>Stage</th><th>What Maja does</th><th>Screen</th><th>What she thinks</th><th>Today, without Lookout</th></tr></thead><tbody><tr><td>1. Problem starts<br><i>Mon 07:45</i></td><td>Nothing yet. The supplier's date lands in purchasing; the <i>supplier late</i> rule flags line 3.</td><td>None: a rule runs on every new event</td><td>Busy with today's deliveries.</td><td>The date sits unread in the purchasing system.</td></tr><tr><td>2. Notice<br><i>Mon 08:00</i></td><td>Opens Lookout and sees one open task: order 1001, supplier late.</td><td>Overview, latest alerts (Fig. 1a)</td><td>&ldquo;Something is wrong with 1001.&rdquo;</td><td>No alert. Order 1001 looks fine.</td></tr><tr><td>3. Understand<br><i>Mon 08:01</i></td><td>Opens the task. The reason: the mixer arrives Wednesday, after the truck leaves.</td><td>Task with reason and fix (Fig. 1b)</td><td>&ldquo;Only the mixer is late, and I still have two days.&rdquo;</td><td>Four systems and phone calls to find out.</td></tr><tr><td>4. Decide<br><i>Mon 08:02</i></td><td>Takes the suggested fix: cement and rebar on Wednesday, the mixer on Thursday.</td><td>New plan, prefilled (Fig. 1c)</td><td>&ldquo;That split is what I would have done.&rdquo;</td><td>No time left to plan a split.</td></tr><tr><td>5. Act and inform<br><i>Mon 08:03</i></td><td>Books a second shipment as the checklist says and confirms; the customer gets an SMS.</td><td>Checklist and SMS outbox (Fig. 1d)</td><td>&ldquo;The customer hears it from us, not from the crew on site.&rdquo;</td><td>The customer is not told.</td></tr><tr><td>6. Delivery<br><i>Wed 18 &ndash; Thu 19</i></td><td>Cement and rebar arrive Wed 09:15; the mixer reaches the store at 10:00, ready for Thursday.</td><td>KPIs: caught a day early</td><td>&ldquo;Nobody stood waiting for a mixer.&rdquo;</td><td>The truck comes without the mixer; the crew waits and the customer calls.</td></tr></tbody></table></div><figure><div class="grid"><div><img src="screens/overview.png"><div class="sc">(a) Overview: the new alert</div></div><div><img src="screens/task.png"><div class="sc">(b) Task: reason and suggested fix</div></div><div><img src="screens/plan.png"><div class="sc">(c) New plan, prefilled with the split</div></div><div><img src="screens/checklist.png"><div class="sc">(d) Checklist and the customer SMS</div></div></div><div class="cap">Figure 1. The four screens of the journey, taken from the MVP</div></figure><figure style="text-align:center"><svg viewBox="0 0 1000 163" width="135mm" height="22mm" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman, Times, serif" font-size="26.1"><line x1="60" y1="120.96296296296296" x2="920" y2="120.96296296296296" stroke="#000" stroke-width="1.5"/><line x1="60" y1="26" x2="60" y2="120.96296296296296" stroke="#000" stroke-width="1.5"/><text x="48" y="40" text-anchor="end">+</text><text x="48" y="120.96296296296296" text-anchor="end">&#8722;</text><path d="M150,78 L304,106 L458,74 L612,60 L766,50 L920,40" fill="none" stroke="#000" stroke-width="2.5"/><circle cx="150" cy="78" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="150" y="62" text-anchor="middle" font-style="italic">unaware</text><text x="150" y="155" text-anchor="middle">Problem starts</text><circle cx="304" cy="106" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="320" y="112" text-anchor="start" font-style="italic">worried</text><text x="304" y="155" text-anchor="middle">Notice</text><circle cx="458" cy="74" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="458" y="58" text-anchor="middle" font-style="italic">relieved</text><text x="458" y="155" text-anchor="middle">Understand</text><circle cx="612" cy="60" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="612" y="44" text-anchor="middle" font-style="italic">in control</text><text x="612" y="155" text-anchor="middle">Decide</text><circle cx="766" cy="50" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="766" y="34" text-anchor="middle" font-style="italic">confident</text><text x="766" y="155" text-anchor="middle">Act and inform</text><circle cx="920" cy="40" r="7" fill="#fff" stroke="#000" stroke-width="2.5"/><text x="920" y="24" text-anchor="middle" font-style="italic">satisfied</text><text x="920" y="155" text-anchor="middle">Delivery</text></svg><div class="cap">Figure 2. How Maja feels at each stage of the journey</div></figure><h2 class="sec">3&nbsp; Supporting journeys</h2><p>The same screens serve the people around the coordinator, as Table 2 shows.</p><div class="tblock"><div class="cap">Table 2. Supporting journeys</div><table class="data"><colgroup><col style="width:26%"><col style="width:47%"><col style="width:27%"></colgroup><thead><tr><th>Who and trigger</th><th>Steps</th><th>What it shows</th></tr></thead><tbody><tr><td><b>Purchasing coordinator.</b> A supplier emails that the roof tiles for order 1006 come on Friday.</td><td>1) Claude reads the order, date and quantity and quotes its sentence. 2) Eight rule-based checks test the answer. 3) A person approves; only then does order 1006 get a task.</td><td>AI assists, a person decides. A vague date (&ldquo;early next week&rdquo;) is never guessed.</td></tr><tr><td><b>Customer-facing staff, Denmark.</b> A customer calls: &ldquo;Where is my order?&rdquo;</td><td>1) Searches &ldquo;Hansen&rdquo;. 2) Opens order 2001: one timeline from all four systems. 3) Answers during the call.</td><td>One timeline instead of four systems; Norway differs only in settings (36-hour reservation).</td></tr><tr><td><b>Management.</b> End of the pilot week: is it worth scaling?</td><td>1) Opens the KPIs. 2) Reads 4 of 7 problems caught a day early, against a 60% target. 3) Reads why each miss could not be seen.</td><td>The go / no-go decision rests on real numbers.</td></tr></tbody></table></div><h2 class="sec">4&nbsp; Conclusion</h2><p>The problem is found on Monday instead of at the building site on Wednesday; the customer knows the new plan two days ahead. Four rules hold in every journey:</p><ul><li>Every alert comes from a rule, with a reason anyone can read.</li><li>The AI suggests; a person approves before its answer is used.</li><li>Lookout reads the existing systems and never writes to them.</li><li>The customer is told only after a person confirms a plan.</li></ul></body></html>
