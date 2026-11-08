@@ -58,6 +58,8 @@ async function problem(director: Director): Promise<void> {
   await director.say('Order, stock, purchasing and transport data sit in separate systems.')
   await director.say('So late deliveries are found when the truck arrives.')
   await director.say('Lookout joins those systems, checks every order and acts early.')
+  await director.say('It is built for the delivery coordinator in each store.')
+  await director.say('The goal: flag 60% of problem deliveries a day before the truck leaves.')
 }
 
 async function howItWorks(director: Director, page: Page): Promise<void> {
@@ -65,8 +67,9 @@ async function howItWorks(director: Director, page: Page): Promise<void> {
   await director.chapter('How it works')
   await director.highlight(page.locator('.arch-column.outside'))
   await director.say('A simulator plays the source systems of three countries.')
+  await director.say("We have no access to Company A's systems, so it stands in for them.")
   await director.highlight(page.locator('.arch-column.product'))
-  await director.say('Lookout joins the data, checks it with five rules and creates tasks.')
+  await director.say('An adapter per country feeds one shared core: join, check with five rules, act.')
   await director.clearHighlight()
 }
 
@@ -83,6 +86,7 @@ async function dataComingIn(director: Director, page: Page): Promise<void> {
 
 async function order1001(director: Director, page: Page): Promise<void> {
   await director.chapter('Order 1001')
+  await director.say('This is the worked example from our proposal.')
   await director.highlight(page.getByTestId('alert-1001'))
   await director.say('The supplier confirms the mixer for Wednesday, after the truck leaves.')
   await director.click(page.getByTestId('alert-1001').getByRole('link'))
@@ -97,6 +101,7 @@ async function order1001(director: Director, page: Page): Promise<void> {
   await director.say('Lookout only reads. It tells staff what to change in their systems.')
   await director.highlight(page.getByTestId('message'))
   await director.say('The customer gets a text. Two days to act instead of none.')
+  await director.say('Texts were a stretch goal in our proposal. They are in, because the customer feels the delay.')
   await director.clearHighlight()
 }
 
@@ -105,7 +110,7 @@ async function badData(director: Director, page: Page): Promise<void> {
   await director.navigate('Data quality')
   await director.chapter('Data quality')
   await director.highlight(page.getByTestId('quarantine'))
-  await director.say('Records that cannot be trusted are set aside.')
+  await director.say('Records that cannot be trusted are set aside, so they raise no false alerts.')
   await director.clearHighlight()
 }
 
@@ -116,6 +121,7 @@ async function supplierEmails(director: Director, page: Page): Promise<void> {
   await director.click(page.getByTestId('email-list').getByRole('link', { name: /PO-1006-1/ }))
   const roofTiles = page.getByTestId('email-email-001')
   await director.say('Claude reads each supplier email.')
+  await director.say('This was a stretch goal in our proposal. We built it to show AI with a person in control.')
   await director.highlight(roofTiles.getByTestId('evidence'))
   await director.pause(2500)
   await director.highlight(roofTiles.getByTestId('checks'))
@@ -148,7 +154,7 @@ async function moreRules(director: Director, page: Page): Promise<void> {
   await director.navigate('Tasks')
   await director.chapter('The other rules')
   await director.highlight(page.getByTestId('tasks'))
-  await director.say('By Tuesday, the other rules have fired.')
+  await director.say('By Tuesday, the other rules have fired, each with its reason.')
   await director.clearHighlight()
 }
 
@@ -157,18 +163,19 @@ async function threeCountries(director: Director, page: Page): Promise<void> {
   await director.selectCountry('Norway')
   await director.navigate('Overview')
   await director.chapter('Three countries')
+  await director.say('Our proposal piloted Sweden only. Denmark and Norway show one core with local settings.')
   await director.highlight(page.getByTestId('alert-3001'))
   await director.say('Norway uses its own setting: 36 hours instead of 24.')
   await director.selectCountry('Denmark')
   await director.navigate('Orders')
-  await director.say('In Denmark, staff find an order in seconds.')
+  await director.say('In Denmark, staff find an order in seconds, without searching systems.')
   await director.type(page.getByTestId('order-search'), 'Hansen')
   await director.click(page.getByTestId('order-2001').getByRole('link'))
   await director.highlight(page.getByTestId('timeline'))
   await director.pause(2500)
   await director.navigate('Tasks')
   await director.highlight(page.getByTestId('task-2002'))
-  await director.say('The same task list in every country.')
+  await director.say('Every store, in every country, works from the same task list.')
   await director.clearHighlight()
 }
 
@@ -184,7 +191,7 @@ async function results(director: Director, page: Page): Promise<void> {
   await director.highlight(page.getByTestId('kpi-informed'))
   await director.say(await informedCaption(page))
   await director.highlight(page.getByTestId('store-comparison'))
-  await director.say('Stores compared side by side.')
+  await director.say('Management can now compare stores side by side.')
   await director.clearHighlight()
 }
 
