@@ -29,23 +29,7 @@ An order is visible at `t` when its `createdAt <= t`.
 
 **Line status**: the furthest state reached, so events arriving out of order still move it forward.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    state "Store or warehouse line" as Stock {
-        [*] --> waiting
-        waiting --> reserved: stock_reserved
-        reserved --> picking: pick_started
-        picking --> picked: picked
-        picked --> packed: packed
-    }
-    state "Supplier line" as Supplier {
-        [*] --> ordered: po_placed
-        ordered --> confirmed: supplier_confirmed
-        confirmed --> received: goods_received
-        ordered --> received: goods_received
-    }
-```
+![Line status: stock lines go from waiting to packed, supplier lines from ordered to received](../../diagrams/line-status.svg)
 
 | Field | Meaning |
 |---|---|

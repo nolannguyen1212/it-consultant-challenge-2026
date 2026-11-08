@@ -1,0 +1,22 @@
+direction: right
+
+classes: {
+  start: {shape: circle; width: 16; height: 16; label: ""; style: {fill: "#e5e7eb"; stroke: "#e5e7eb"}}
+}
+
+stock: Store or warehouse line {
+  start: {class: start}
+  start -> waiting
+  waiting -> reserved: stock_reserved
+  reserved -> picking: pick_started
+  picking -> picked: picked
+  picked -> packed: packed
+}
+
+supplier: Supplier line {
+  start: {class: start}
+  start -> ordered: po_placed
+  ordered -> confirmed: supplier_confirmed
+  confirmed -> received: goods_received
+  ordered -> received: goods_received
+}

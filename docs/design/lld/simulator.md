@@ -61,15 +61,7 @@ Buttons in the demo bar. A preset at or before the position is not offered.
 
 To move from `position` to `target`:
 
-```mermaid
-flowchart TB
-    A["target > position<br/>and target <= demoEnd?"] -- no --> X["refuse"]
-    A -- yes --> B["Select records with<br/>position < at <= target"]
-    B --> C["For each country:<br/>1. order system<br/>2. warehouse, purchasing, carrier"]
-    C --> D["Supplier emails"]
-    D --> E["POST /ingest/sync<br/>syncedTo = target"]
-    E --> F["position = target"]
-```
+![Advance: refuse an invalid target, otherwise send records country by country, then emails, then sync](../../diagrams/advance-flow.svg)
 
 - Orders go first in each batch, so events in the same step find their order.
 - Records are sent oldest first within each source.
@@ -94,15 +86,7 @@ At speed 5 the demo week from Mon 06:00 to Fri 18:00 takes about 21 minutes of r
 
 A lock makes sure a tick and a preset never send at the same time.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> paused
-    paused --> playing: play(speed)
-    playing --> paused: pause
-    playing --> paused: live end reached
-    playing --> paused: API not reachable
-```
+![Live mode: paused and playing, with play, pause, live end and API not reachable](../../diagrams/live-mode.svg)
 
 ---
 

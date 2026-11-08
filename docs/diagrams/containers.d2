@@ -1,0 +1,43 @@
+direction: down
+
+classes: {
+  source: {style: {fill: "#374151"; stroke: "#9ca3af"}}
+  join: {style: {fill: "#0c4a6e"; stroke: "#38bdf8"}}
+  check: {style: {fill: "#78350f"; stroke: "#fbbf24"}}
+  act: {style: {fill: "#14532d"; stroke: "#4ade80"}}
+  view: {style: {fill: "#4c1d95"; stroke: "#a78bfa"}}
+}
+
+simulator: "Simulator (demo only)" {
+  direction: down
+  style: {fill: "#111827"; stroke: "#6b7280"; stroke-dash: 4}
+  scenario: "Scenario\nSE, DK, NO" {class: source}
+  clock: "Demo clock\nforward only" {class: source}
+  scenario -> clock
+}
+
+api: "API (the product)" {
+  style: {fill: "#111827"; stroke: "#60a5fa"}
+  ingest: "1. Ingest\nadapter per country\nemail reader (AI)" {class: join}
+  orders: "2. Orders\ntimeline, status" {class: join}
+  risk: "3. Risk\n5 rules" {class: check}
+  actions: "4. Actions\ntasks, plans,\ncustomer outbox" {class: act}
+  routes: "Routes\nJSON, KPIs" {class: view}
+  database: "Shared order\ndatabase" {shape: cylinder; class: source}
+
+  ingest -> orders -> risk -> actions
+  orders -> routes
+  risk -> routes
+  actions -> routes
+  ingest -- database {style: {stroke: "#6b7280"; stroke-dash: 3}}
+  orders -- database {style: {stroke: "#6b7280"; stroke-dash: 3}}
+  actions -- database {style: {stroke: "#6b7280"; stroke-dash: 3}}
+}
+
+web: "Web app\nReact + TypeScript" {class: view}
+llm: LLM provider {class: source}
+
+simulator.clock -> api.ingest: "POST /ingest/{country}/..."
+api.ingest <-> llm
+api.routes <-> web
+web -> simulator.clock: demo controls {style.stroke-dash: 4}
