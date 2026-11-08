@@ -8,19 +8,34 @@ type Deliverable = {
   readonly source: string
   readonly output: string
   readonly maximumPages: number
+  readonly footer: 'document' | 'page-number'
 }
 
 const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/out')
 const SOURCE_DIR = resolve(process.env['DEMO_SOURCE_DIR'] ?? '../../docs/round-2/sources')
 const DELIVERABLES: readonly Deliverable[] = [
-  { title: 'User Journey', source: 'user-journey.html', output: 'user-journey.pdf', maximumPages: 2 },
+  {
+    title: 'User Journey',
+    source: 'user-journey.html',
+    output: 'user-journey.pdf',
+    maximumPages: 2,
+    footer: 'document',
+  },
   {
     title: 'System Context Diagram',
     source: 'system-context.html',
     output: 'system-context-diagram.pdf',
     maximumPages: 2,
+    footer: 'page-number',
   },
 ]
+
+function pageNumber(): string {
+  return (
+    '<div style="width:100%;text-align:center;font-family:\'Times New Roman\',\'Liberation Serif\',serif;font-size:11pt">' +
+    '<span class="pageNumber"></span></div>'
+  )
+}
 
 function footer(title: string): string {
   const style =
@@ -49,7 +64,7 @@ async function main(): Promise<void> {
         printBackground: true,
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
-        footerTemplate: footer(deliverable.title),
+        footerTemplate: deliverable.footer === 'document' ? footer(deliverable.title) : pageNumber(),
       })
       const pages = pageCount(await readFile(path))
       if (pages > deliverable.maximumPages) {
