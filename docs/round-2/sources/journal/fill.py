@@ -17,21 +17,24 @@ CELL_MARGINS = (
 )
 
 
+type Cell = str | tuple[str, ...]
+
+
 @dataclass(frozen=True)
 class Usage:
     stage: str
-    purpose: str
+    purpose: Cell
     estimate: str
     actual: str
-    validation: str
-    outcome: str
+    validation: Cell
+    outcome: Cell
 
 
 @dataclass(frozen=True)
 class Decision:
     task: str
     suggestion: str
-    action: str
+    action: Cell
 
 
 TEAM = "Old Men"
@@ -43,60 +46,106 @@ TOOLS = (
 )
 LANGUAGE = "English"
 STRATEGY = (
-    "We used AI in two separate roles. As an engineering assistant, Claude Code worked inside our repository: "
-    "it turned our Round 1 proposal into a plan and design documents, wrote the typed code and its tests, ran "
-    "every check in Docker, and scripted and narrated the demo video. We kept the decisions: scope, data flow, which market "
-    "gets the full pilot and what the video shows. Every change passed lint, strict typing, tests and CI, and we "
-    "reviewed each pull request. Inside the product, Claude Haiku 5.5 reads supplier emails. There, AI only "
-    "assists: it extracts the order, date and quantity and quotes its evidence, eight rule-based checks test the "
-    "answer, and a person approves before any date reaches the risk rules. If the model fails, the email falls "
-    "back to manual entry, as staff work today."
+    "We used AI in two separate roles and kept every decision ourselves.",
+    "As an engineering assistant, Claude Code worked inside our repository:",
+    "\u2022 It turned our Round 1 proposal into a plan and design documents.",
+    "\u2022 It wrote the typed code and its tests and ran every check in Docker.",
+    "\u2022 It scripted and narrated the demo video.",
+    "\u2022 We chose the scope, the data flow, the market for the full pilot and the content of the video.",
+    "\u2022 Every change passed lint, strict typing, tests and CI, and we reviewed each pull request.",
+    "Inside the product, Claude Haiku 5.5 reads supplier emails and only assists:",
+    "\u2022 It extracts the order, date and quantity and quotes its evidence.",
+    "\u2022 Eight rule-based checks test the answer.",
+    "\u2022 A person approves before any date reaches the risk rules.",
+    "\u2022 If the model fails, the email falls back to manual entry, as staff work today.",
 )
 USAGE = (
     Usage(
         "Design",
-        "Turn the Round 1 proposal into an MVP plan, a demo scenario and a design per module",
+        (
+            "Turn the Round 1 proposal into:",
+            "\u2022 an MVP plan",
+            "\u2022 a demo scenario",
+            "\u2022 a design per module",
+        ),
         "3 days",
         "1 evening, plus a later pass to simplify",
-        "Checked every section against the brief and the proposal; cut the first design down to one app with "
-        "four modules",
-        "Plan, high-level and low-level design that the code follows",
+        (
+            "\u2022 Checked every section against the brief and the proposal",
+            "\u2022 Cut the first design down to one app with four modules",
+        ),
+        "A plan and a high-level and low-level design that the code follows",
     ),
     Usage(
         "Build",
-        "Write the API: ingest per country, order timeline, five risk rules, tasks, plans, outbox, KPIs",
+        (
+            "Write the API:",
+            "\u2022 ingest per country",
+            "\u2022 order timeline",
+            "\u2022 five risk rules",
+            "\u2022 tasks and plans",
+            "\u2022 outbox and KPIs",
+        ),
         "5 days",
         "About 1 day",
-        "Compared rule results with the expected-results table; strict typing, lint and 43 tests in CI; "
-        "reviewed every pull request",
+        (
+            "\u2022 Compared rule results with the expected-results table",
+            "\u2022 Strict typing, lint and 43 tests in CI",
+            "\u2022 Reviewed every pull request",
+        ),
         "Typed FastAPI service with no demo logic or demo state",
     ),
     Usage(
         "Build",
-        "Write a simulator that plays the source systems of Sweden, Denmark and Norway into the API",
+        "Write a simulator that plays the source systems of the three countries into the API",
         "3 days",
         "1 night",
         "An end-to-end test plays the whole week and checks every expected alert in all three countries",
-        "Reproducible demo week; country differences are settings, not code",
+        (
+            "\u2022 Reproducible demo week",
+            "\u2022 Country differences are settings, not code",
+        ),
     ),
     Usage(
         "AI feature",
-        "Design the supplier email reader: structured output, eight checks, human review, failure handling",
+        (
+            "Design the supplier email reader:",
+            "\u2022 structured output",
+            "\u2022 eight checks",
+            "\u2022 human review",
+            "\u2022 failure handling",
+        ),
         "3 days",
         "Half a day",
-        "Ran both scenario emails through live Gemini, and again through Claude after the switch, and compared "
-        "with the expected outcome; one test per check and per failure",
-        "Clear email ready to approve with its quoted sentence; unclear email sent to manual entry",
+        (
+            "\u2022 Ran both scenario emails through live Gemini, then through Claude after the switch, and "
+            "compared them with the expected outcome",
+            "\u2022 One test per check and per failure",
+        ),
+        (
+            "\u2022 Clear email: ready to approve with its quoted sentence",
+            "\u2022 Unclear email: sent to manual entry",
+        ),
     ),
     Usage(
         "Demo",
-        "Build the web screens, run everything in Docker, record the narrated video from a script",
+        (
+            "\u2022 Build the web screens",
+            "\u2022 Run everything in Docker",
+            "\u2022 Record the narrated video from a script",
+        ),
         "5 days",
         "About 1.5 days",
-        "Clicked through every screen; checked frames, captions and voice timing of every cut. Recording found "
-        "bugs the tests missed, each fixed with a test",
-        "6:17 video with a synthetic voice, captions and chapter labels that explains each change since "
-        "Round 1; re-recorded with one command",
+        (
+            "\u2022 Clicked through every screen",
+            "\u2022 Checked frames, captions and voice timing of every cut",
+            "\u2022 Recording found bugs the tests missed, each fixed with a test",
+        ),
+        (
+            "\u2022 6:17 video with a synthetic voice, captions and chapter labels",
+            "\u2022 Explains each change since Round 1",
+            "\u2022 Re-recorded with one command",
+        ),
     ),
 )
 DECISIONS = (
@@ -104,46 +153,67 @@ DECISIONS = (
         "Architecture and data flow",
         "One service per module, with seed data and a demo clock inside the API so the demo could jump between "
         "moments",
-        "Asked for one Python app with four modules and an API with no demo state. A separate simulator now pushes "
-        "data through the same ingest endpoints a real connector would use, and time only moves forward.",
+        (
+            "\u2022 Asked for one Python app with four modules and an API with no demo state",
+            "\u2022 A separate simulator pushes data through the same ingest endpoints a real connector would use",
+            "\u2022 Time only moves forward",
+        ),
     ),
     Decision(
         "Testing the email AI",
         "Mock the LLM inside the simulator so the demo always gets the same answer",
-        "Rejected: reading emails is the product's job, not the simulator's. Tests use a fake extractor, the "
-        "demo uses a real model, and the recorder stops if it did not read the emails as the captions say.",
+        (
+            "\u2022 Rejected: reading emails is the product's job, not the simulator's",
+            "\u2022 Tests use a fake extractor and the demo uses a real model",
+            "\u2022 The recorder stops if the model did not read the emails as the captions say",
+        ),
     ),
     Decision(
         "Model choice",
         "Use the newest Gemini Flash model as the default",
-        "It returned 503 errors when busy, so we chose gemini-2.5-flash, then moved the demo to Claude Haiku 5.5. "
-        "Model and endpoint are settings, so the switch needed no code change; every failure is logged, retried up "
-        "to three times and sent to manual entry.",
+        (
+            "\u2022 It returned 503 errors when busy, so we chose gemini-2.5-flash",
+            "\u2022 We then moved the demo to Claude Haiku 5.5",
+            "\u2022 Model and endpoint are settings, so the switch needed no code change",
+            "\u2022 Every failure is logged, retried up to three times and sent to manual entry",
+        ),
     ),
 )
 REFLECTION = (
-    "In going from design to working, tested code: a typed API, a simulator for three markets and a web app "
-    "took days instead of the weeks we estimated. It also did the careful work we would have cut under time "
-    "pressure: a test for every email check and every model failure, the Docker setup, and a scripted video we "
-    "can re-record with one command after each change.",
-    "We rejected the split into several services and the demo state inside the API, because they added moving "
-    "parts the problem did not need. The first scenario used Swedish field names and a long data set that even "
-    "we found hard to follow, so we asked for English everywhere and a shorter story. The first video had too "
-    "much text on screen and straight, machine-like pointer moves, and the first User Journey and System Context "
-    "pages looked generated rather than written; we cut the text, smoothed the pointer and redid both documents "
-    "in standard formats.",
-    "Choosing what the MVP must prove (problem orders are caught early) and giving Sweden the full pilot while "
-    "Denmark and Norway show their differences as settings. Keeping Lookout read-only, telling the customer only "
-    "after a plan is confirmed, and requiring a person to approve every AI extraction. Reporting the KPI as it "
-    "came out, 4 of 7 problems caught a day early against a 60% target, with the reason for each miss, instead "
-    "of tuning the scenario to pass, and explaining each change from Round 1 in the video where it appears.",
-    "Code that passed its tests still failed in use: a database connection shared between threads broke when "
-    "the web app sent parallel requests, and only running the app found it, so we added a regression test. The "
-    "model service was sometimes busy or cut answers short, which needed explicit handling. In long sessions the "
-    "assistant lost earlier context and tended to add more than we asked for, so we kept every decision in the "
-    "design documents and trimmed its output. Recording the final video found three "
-    "more: the model sometimes wrote 'early next week' in the date field, a menu count did not refresh, and a "
-    "typed date landed in the wrong part of the field.",
+    (
+        "\u2022 AI took us from design to working, tested code: the API, the simulator and the web app took days "
+        "instead of the weeks we estimated.",
+        "\u2022 It also did the careful work we would have cut under time pressure, such as a test for every email "
+        "check and every model failure.",
+    ),
+    (
+        "\u2022 We rejected the split into several services and the demo state inside the API, because they added "
+        "moving parts the problem did not need.",
+        "\u2022 The first scenario used Swedish field names and a long data set, so we asked for English everywhere "
+        "and a shorter story.",
+        "\u2022 The first video had too much text on screen and machine-like pointer moves, so we cut the text and "
+        "smoothed the pointer.",
+        "\u2022 The first User Journey and System Context looked generated rather than written, so we redid both in "
+        "standard formats.",
+    ),
+    (
+        "\u2022 Choosing what the MVP must prove, that problem orders are caught early, and giving Sweden the full "
+        "pilot while Denmark and Norway show their differences as settings.",
+        "\u2022 Keeping Lookout read-only, telling the customer only after a plan is confirmed, and requiring a "
+        "person to approve every AI extraction.",
+        "\u2022 Reporting the KPI as it came out, 4 of 7 problems caught a day early against a 60% target, instead "
+        "of tuning the scenario to pass.",
+        "\u2022 Explaining each change from Round 1 in the video where it appears.",
+    ),
+    (
+        "\u2022 Code that passed its tests still failed in use: a database connection shared between threads broke "
+        "under parallel requests, so we added a regression test.",
+        "\u2022 The model service was sometimes busy or cut answers short, which needed explicit handling.",
+        "\u2022 In long sessions the assistant lost earlier context and added more than we asked for, so we kept "
+        "every decision in the design documents.",
+        "\u2022 Recording the final video found three more bugs in the date field, a menu count and the date "
+        "picker.",
+    ),
 )
 
 
@@ -177,7 +247,7 @@ def table_after(document: str, marker: str) -> tuple[int, int]:
     return start, end
 
 
-def fill_table(document: str, marker: str, rows: list[list[str]], widths: tuple[int, ...]) -> str:
+def fill_table(document: str, marker: str, rows: list[list[Cell]], widths: tuple[int, ...]) -> str:
     start, end = table_after(document, marker)
     table = document[start:end]
     grid = "".join(f'<w:gridCol w:w="{width}"/>' for width in widths)
@@ -212,14 +282,20 @@ def header_row(row: str, widths: tuple[int, ...]) -> str:
     return shaded.replace("<w:b/><w:bCs/></w:rPr><w:t", f'<w:b/><w:bCs/><w:sz w:val="{TABLE_SIZE}"/></w:rPr><w:t')
 
 
-def body_row(row: str, values: list[str], widths: tuple[int, ...]) -> str:
+def body_row(row: str, values: list[Cell], widths: tuple[int, ...]) -> str:
     cells = re.findall(r"<w:tc>.*?</w:tc>", set_widths(row, widths), re.S)
     if len(cells) != len(values):
         raise ValueError(f"A row has {len(cells)} cells; expected {len(values)}.")
     filled = with_row_property(set_widths(row, widths), "<w:cantSplit/>")
     for index, (cell, value) in enumerate(zip(cells, values, strict=True)):
-        filled = filled.replace(cell, with_text(cell, run(value, TABLE_SIZE, bold=index == 0)), 1)
+        filled = filled.replace(cell, with_text(cell, cell_text(value, bold=index == 0)), 1)
     return filled
+
+
+def cell_text(value: Cell, bold: bool) -> str:
+    if isinstance(value, str):
+        return run(value, TABLE_SIZE, bold)
+    return lines(value, TABLE_SIZE)
 
 
 def with_text(cell: str, text: str) -> str:
@@ -244,17 +320,17 @@ def build_document(document: str) -> str:
     contents = [
         run(TEAM, BODY_SIZE),
         lines(TOOLS, BODY_SIZE),
-        run(STRATEGY, BODY_SIZE),
-        *(run(answer, BODY_SIZE) for answer in REFLECTION),
+        lines(STRATEGY, BODY_SIZE),
+        *(lines(answer, BODY_SIZE) for answer in REFLECTION),
     ]
     filled = fill_controls(document, contents)
     filled = fill_language(filled)
-    usage = [
+    usage: list[list[Cell]] = [
         [entry.stage, entry.purpose, entry.estimate, entry.actual, entry.validation, entry.outcome]
         for entry in USAGE
     ]
     filled = fill_table(filled, "Purpose of using AI", usage, USAGE_WIDTHS)
-    decisions = [[entry.task, entry.suggestion, entry.action] for entry in DECISIONS]
+    decisions: list[list[Cell]] = [[entry.task, entry.suggestion, entry.action] for entry in DECISIONS]
     return fill_table(filled, "What your team did", decisions, DECISION_WIDTHS)
 
 
@@ -263,7 +339,7 @@ def build_theme(theme: str) -> str:
 
 
 def main(template: str, output: str) -> None:
-    if len(STRATEGY.split()) > 150:
+    if sum(len(line.replace("\u2022", "").split()) for line in STRATEGY) > 150:
         raise ValueError("The AI strategy is longer than 150 words.")
     with zipfile.ZipFile(template) as source, zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED) as target:
         for item in source.infolist():

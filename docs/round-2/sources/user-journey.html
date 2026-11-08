@@ -17,10 +17,12 @@ table.data { width: 100%; border-collapse: collapse; font-size: 10.5pt; line-hei
 table.data th, table.data td { border: 0.5pt solid #000; padding: 1.5pt 4pt; vertical-align: top; text-align: left; }
 table.data th { font-weight: bold; background: #f0f0f0; }
 table.data tr { break-inside: avoid; }
+ul.cell { margin: 0; padding-left: 3.5mm; font-size: 10.5pt; line-height: 1.25; }
+ul.cell li { margin: 0; text-align: left; }
 table.fields { border-collapse: collapse; margin: 0 0 4mm; }
 table.fields td { padding: 0.5pt 8pt 0.5pt 0; vertical-align: top; }
 table.fields td:first-child { font-weight: bold; white-space: nowrap; }
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 6mm; width: 100%; margin: 0 auto; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; width: 84%; margin: 0 auto; }
 .grid img { width: 100%; border: 0.5pt solid #555; display: block; }
 .grid .sc { font-size: 10.5pt; text-align: center; margin-top: 0.5mm; }
 </style>
@@ -31,26 +33,26 @@ table.fields td:first-child { font-weight: bold; white-space: nowrap; }
 <p><b>User.</b> The store delivery coordinator of Uppsala Store in Sweden. The coordinator wants to keep each delivery promise, or warn the customer early. Today the coordinator searches several systems for the status of an order and usually hears about a problem when the truck arrives.</p>
 <p><b>Scenario.</b> Order 1001 for Berglund Groundworks (cement, rebar and a concrete mixer) is promised for Wednesday morning. Early on Monday the supplier confirms the mixer for Wednesday, too late for the truck that leaves that morning. This is the worked example from our proposal.</p>
 <h2 class="sec">2&nbsp; End-to-end journey</h2>
-<p>Table 1 follows the six stages of the journey, from Monday to the delivery: what the coordinator does, what Lookout does, and how it compares with today. Figure 1 shows the screens used.</p>
+<p>Table 1 follows the six stages of the journey, from Monday to the delivery. For each stage it shows what the coordinator does, what Lookout does and how it compares with today. Figure 1 shows the screens used.</p>
 <div class="tblock"><div class="cap">Table 1. The coordinator's journey for order 1001</div><table class="data"><colgroup><col style="width:13%"><col style="width:24%"><col style="width:26%"><col style="width:15%"><col style="width:22%"></colgroup><thead><tr><th>Stage</th><th>Coordinator does</th><th>Lookout does</th><th>Screen</th><th>Today, without Lookout</th></tr></thead>
 <tbody>
-<tr><td>1. Problem starts<br><i>Monday, early</i></td><td>Nothing yet; busy with today's deliveries.</td><td>Receives the supplier's new date; the <i>supplier late</i> rule flags line 3 and opens a task.</td><td>None</td><td>The date sits unread in the purchasing system.</td></tr>
+<tr><td>1. Problem starts<br><i>Monday, early</i></td><td>Nothing yet. Busy with today's deliveries.</td><td><ul class="cell"><li>Receives the supplier's new date.</li><li>The <i>supplier late</i> rule flags line 3 and opens a task.</li></ul></td><td>None</td><td>The date sits unread in the purchasing system.</td></tr>
 <tr><td>2. Notice<br><i>Monday morning</i></td><td>Opens Lookout and sees one open task: order 1001, supplier late.</td><td>Shows the new alert on the overview.</td><td>Overview (Fig. 1a)</td><td>No alert. Order 1001 looks fine.</td></tr>
-<tr><td>3. Understand</td><td>Opens the task.</td><td>Shows the reason, the mixer arrives after the truck leaves, and a suggested fix, with one timeline from four systems.</td><td>Task (Fig. 1b)</td><td>Several systems and phone calls to find out.</td></tr>
-<tr><td>4. Decide</td><td>Takes the suggested split: cement and rebar on Wednesday, the mixer on Thursday.</td><td>Fills in the new plan.</td><td>New plan (Fig. 1c)</td><td>No time left to plan a split.</td></tr>
-<tr><td>5. Act and inform<br><i>Same morning</i></td><td>Books the second shipment in the existing system and confirms the plan.</td><td>Lists what to change in each system; puts the customer SMS with the new plan in the outbox.</td><td>Checklist and outbox (Fig. 1d)</td><td>The customer is not told.</td></tr>
-<tr><td>6. Delivery<br><i>Wednesday and Thursday</i></td><td>Cement and rebar go out on Wednesday as promised; the mixer on Thursday.</td><td>Counts the problem as caught a day early.</td><td>KPIs</td><td>The truck comes without the mixer; the crew waits and the customer calls.</td></tr>
+<tr><td>3. Understand</td><td>Opens the task.</td><td><ul class="cell"><li>Shows the reason: the mixer arrives after the truck leaves.</li><li>Suggests a fix.</li><li>Shows one timeline from four systems.</li></ul></td><td>Task (Fig. 1b)</td><td>Several systems and phone calls to find out.</td></tr>
+<tr><td>4. Decide</td><td>Takes the suggested split:<ul class="cell"><li>Cement and rebar on Wednesday.</li><li>The mixer on Thursday.</li></ul></td><td>Fills in the new plan.</td><td>New plan (Fig. 1c)</td><td>No time left to plan a split.</td></tr>
+<tr><td>5. Act and inform<br><i>Same morning</i></td><td><ul class="cell"><li>Books the second shipment in the existing system.</li><li>Confirms the plan.</li></ul></td><td><ul class="cell"><li>Lists what to change in each system.</li><li>Puts the customer SMS with the new plan in the outbox.</li></ul></td><td>Checklist and outbox (Fig. 1d)</td><td>The customer is not told.</td></tr>
+<tr><td>6. Delivery<br><i>Wednesday and Thursday</i></td><td><ul class="cell"><li>Cement and rebar go out on Wednesday as promised.</li><li>The mixer goes out on Thursday.</li></ul></td><td>Counts the problem as caught a day early.</td><td>KPIs</td><td><ul class="cell"><li>The truck comes without the mixer.</li><li>The crew waits and the customer calls.</li></ul></td></tr>
 </tbody></table></div>
 <figure><div class="grid"><div><img src="screens/overview.png"><div class="sc">(a) Overview: the new alert</div></div><div><img src="screens/task.png"><div class="sc">(b) Task: reason and suggested fix</div></div><div><img src="screens/plan.png"><div class="sc">(c) New plan, prefilled with the split</div></div><div><img src="screens/checklist.png"><div class="sc">(d) Checklist and the customer SMS</div></div></div><div class="cap">Figure 1. The four screens of the journey, taken from the MVP</div></figure>
 <h2 class="sec">3&nbsp; Supporting journeys</h2>
 <p>The same screens serve the other users, as Table 2 shows.</p>
 <div class="tblock"><div class="cap">Table 2. Supporting journeys</div><table class="data"><colgroup><col style="width:26%"><col style="width:47%"><col style="width:27%"></colgroup><thead><tr><th>Who and trigger</th><th>Steps</th><th>What it shows</th></tr></thead>
 <tbody>
-<tr><td><b>Delivery coordinator.</b> A supplier emails that the roof tiles for order 1006 come on Friday.</td><td>1) Claude reads the order, date and quantity and quotes its sentence. 2) Eight rule-based checks test the answer. 3) The coordinator approves; only then does order 1006 get a task.</td><td>AI assists, a person decides. A vague date (&ldquo;early next week&rdquo;) is never guessed.</td></tr>
-<tr><td><b>Customer-facing staff, Denmark.</b> A customer calls: &ldquo;Where is my order?&rdquo;</td><td>1) Searches &ldquo;Hansen&rdquo;. 2) Opens order 2001: one timeline from all four systems. 3) Answers during the call.</td><td>One timeline instead of four systems.</td></tr>
-<tr><td><b>Management.</b> End of the pilot week: is it worth scaling?</td><td>1) Opens the KPIs. 2) Reads 4 of 7 problems caught a day early, against a 60% target. 3) Reads why each miss could not be seen.</td><td>The go / no-go decision rests on real numbers.</td></tr>
+<tr><td><b>Delivery coordinator.</b> A supplier emails that the roof tiles for order 1006 come on Friday.</td><td><ul class="cell"><li>Claude reads the order, date and quantity and quotes its sentence.</li><li>Eight rule-based checks test the answer.</li><li>The coordinator approves. Only then does order 1006 get a task.</li></ul></td><td><ul class="cell"><li>AI assists, a person decides.</li><li>A vague date (&ldquo;early next week&rdquo;) is never guessed.</li></ul></td></tr>
+<tr><td><b>Customer-facing staff, Denmark.</b> A customer calls: &ldquo;Where is my order?&rdquo;</td><td><ul class="cell"><li>Searches &ldquo;Hansen&rdquo;.</li><li>Opens order 2001: one timeline from all four systems.</li><li>Answers during the call.</li></ul></td><td>One timeline instead of four systems.</td></tr>
+<tr><td><b>Management.</b> End of the pilot week: is it worth scaling?</td><td><ul class="cell"><li>Opens the KPIs.</li><li>Reads 4 of 7 problems caught a day early, against a 60% target.</li><li>Reads why each miss could not be seen.</li></ul></td><td>The go / no-go decision rests on real numbers.</td></tr>
 </tbody></table></div>
 <h2 class="sec">4&nbsp; Outcome</h2>
-<p>The problem is found on Monday instead of at the building site on Wednesday, and the customer knows the new plan two days ahead. Over the demo week, 4 of 7 problems were caught a day early, against a 60% target.</p>
+<ul><li>The problem is found on Monday instead of at the building site on Wednesday.</li><li>The customer knows the new plan two days ahead.</li><li>Over the demo week, 4 of 7 problems were caught a day early, against a 60% target.</li></ul>
 </body>
 </html>
