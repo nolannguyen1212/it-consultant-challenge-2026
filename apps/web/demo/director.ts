@@ -34,8 +34,9 @@ const MAXIMUM_CAPTION_CHARACTERS = 78
 const SETTLE_MILLISECONDS = 1400
 const SCROLL_MILLISECONDS = 900
 // The pointer glides along a slight curve, speeding up and slowing down like a hand, then rests before a click.
-const MOUSE_FRAME_MILLISECONDS = 16
-const HOVER_MILLISECONDS = 420
+const HOVER_MILLISECONDS = 450
+// The drawn drop-down stays open long enough to read every option before the pointer moves to one.
+const DROPDOWN_OPEN_MILLISECONDS = 1600
 // A short breath after each spoken line, so lines do not run into each other.
 const NARRATION_GAP_MILLISECONDS = 350
 
@@ -196,12 +197,12 @@ export class Director {
     await this.page.mouse.down()
     await this.page.mouse.up()
     await select.evaluate((element) => window.demo.dropdown(element as HTMLSelectElement))
-    await this.page.waitForTimeout(500)
+    await this.page.waitForTimeout(DROPDOWN_OPEN_MILLISECONDS)
     const option = this.page.locator('#demo-dropdown [role="option"]', { hasText: new RegExp(`^${name}$`) })
     await this.moveTo(option)
     await this.page.mouse.down()
     await this.page.mouse.up()
-    await this.page.waitForTimeout(150)
+    await this.page.waitForTimeout(300)
     await this.page.evaluate(() => window.demo.closeDropdown())
     await select.selectOption({ label: name })
     await this.page.waitForTimeout(SETTLE_MILLISECONDS)
@@ -240,20 +241,13 @@ export class Director {
     const dy = destination.y - from.y
     const distance = Math.hypot(dx, dy)
     if (distance >= 2) {
-      // A quadratic curve bowed to alternating sides, travelled with ease-in-out timing.
-      const bend = Math.min(90, distance * 0.14) * (this.moves % 2 === 0 ? 1 : -1)
+      // A quadratic curve bowed to alternating sides, drawn in the page so every frame of the recording has a step.
+      const bend = Math.min(80, distance * 0.12) * (this.moves % 2 === 0 ? 1 : -1)
       const control = { x: from.x + dx / 2 - (dy / distance) * bend, y: from.y + dy / 2 + (dx / distance) * bend }
-      const milliseconds = Math.min(1100, Math.max(420, 300 + distance * 0.6))
-      const frames = Math.round(milliseconds / MOUSE_FRAME_MILLISECONDS)
-      for (let frame = 1; frame <= frames; frame += 1) {
-        const linear = frame / frames
-        const t = linear < 0.5 ? 4 * linear ** 3 : 1 - (-2 * linear + 2) ** 3 / 2
-        const x = (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * destination.x
-        const y = (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * destination.y
-        await this.page.mouse.move(x, y)
-        await this.page.waitForTimeout(MOUSE_FRAME_MILLISECONDS)
-      }
+      const milliseconds = Math.min(1200, Math.max(550, 380 + distance * 0.6))
+      await this.page.evaluate((path) => window.demo.glide(path), { from, control, to: destination, milliseconds })
     }
+    await this.page.mouse.move(destination.x, destination.y)
     this.mouse = destination
   }
 }

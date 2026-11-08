@@ -6,7 +6,12 @@ export type DemoOverlay = {
   readonly clearHighlight: () => void
   readonly dropdown: (select: HTMLSelectElement) => void
   readonly closeDropdown: () => void
+  readonly glide: (path: Glide) => Promise<void>
 }
+
+export type Point = { readonly x: number; readonly y: number }
+
+export type Glide = { readonly from: Point; readonly control: Point; readonly to: Point; readonly milliseconds: number }
 
 declare global {
   interface Window {
@@ -45,7 +50,7 @@ export function installOverlay(): void {
       animation: demo-open 0.18s ease-out; }
     #demo-dropdown [role='option'] { padding: 6px 14px; cursor: default; }
     #demo-dropdown [role='option'][aria-selected='true'] { font-weight: 500; }
-    #demo-dropdown [role='option']:hover { background: #2563eb; color: #ffffff; }
+    #demo-dropdown [role='option']:hover, #demo-dropdown [role='option'].active { background: #2563eb; color: #ffffff; }
     @keyframes demo-open { from { opacity: 0; transform: scaleY(0.85); } to { opacity: 1; transform: scaleY(1); } }
     @keyframes demo-press { from { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); }
       to { box-shadow: 0 0 0 16px rgba(59, 130, 246, 0); } }
@@ -143,6 +148,31 @@ export function installOverlay(): void {
       )
     },
     closeDropdown: () => document.getElementById('demo-dropdown')?.remove(),
+    // The pointer is drawn every display frame along a curve with ease-in-out timing, so its path is smooth in the
+    // recording. Options of the drawn drop-down light up as the pointer passes over them.
+    glide: ({ from, control, to, milliseconds }) =>
+      new Promise((resolve) => {
+        const cursor = element('demo-cursor')
+        const started = performance.now()
+        const step = (now: number) => {
+          const linear = Math.min(1, (now - started) / milliseconds)
+          const t = linear < 0.5 ? 4 * linear ** 3 : 1 - (-2 * linear + 2) ** 3 / 2
+          const x = (1 - t) ** 2 * from.x + 2 * (1 - t) * t * control.x + t ** 2 * to.x
+          const y = (1 - t) ** 2 * from.y + 2 * (1 - t) * t * control.y + t ** 2 * to.y
+          cursor.style.left = `${x}px`
+          cursor.style.top = `${y}px`
+          document.querySelectorAll('#demo-dropdown [role="option"]').forEach((option) => {
+            const box = option.getBoundingClientRect()
+            option.classList.toggle('active', x >= box.left && x <= box.right && y >= box.top && y <= box.bottom)
+          })
+          if (linear < 1) {
+            window.requestAnimationFrame(step)
+          } else {
+            resolve()
+          }
+        }
+        window.requestAnimationFrame(step)
+      }),
   }
 
   if (document.readyState === 'loading') {
