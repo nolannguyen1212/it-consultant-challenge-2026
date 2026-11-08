@@ -203,7 +203,8 @@ REFLECTION = (
         "person to approve every AI extraction.",
         "\u2022 Reporting the KPI as it came out, 4 of 7 problems caught a day early against a 60% target, instead "
         "of tuning the scenario to pass.",
-        "\u2022 Explaining each change from Round 1 in the video where it appears.",
+        "\u2022 Limiting AI in the MVP to supplier emails, which staff type by hand today, and leaving PDF "
+        "attachments and the data-mapping assistant for later phases.",
     ),
     (
         "\u2022 Code that passed its tests still failed in use: a database connection shared between threads broke "
