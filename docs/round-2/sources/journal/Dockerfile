@@ -1,0 +1,7 @@
+FROM ubuntu:24.04
+RUN apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 libreoffice-writer-nogui fonts-ibm-plex \
+  && rm -rf /var/lib/apt/lists/*
+COPY fill.py /opt/journal/fill.py
+WORKDIR /work
+CMD ["sh", "-c", "python3 /opt/journal/fill.py in/ai-journal-template.docx /tmp/ai-journal.docx && soffice --headless --convert-to pdf --outdir out /tmp/ai-journal.docx"]
