@@ -10,3 +10,6 @@ __pycache__/
 .env
 data/
 dist/
+docs/round-2/deliverables/narration/
+docs/round-2/deliverables/* cues.json
+docs/round-2/deliverables/* narration.m4a
