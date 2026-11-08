@@ -3,8 +3,8 @@ SIMULATOR := apps/simulator
 WEB := apps/web
 COMPOSE := docker compose
 APPS := api simulator web
-DELIVERABLES := docs/round-2/deliverables
-JOURNAL := $(DELIVERABLES)/sources/journal
+ROUND := docs/round-2
+JOURNAL := $(ROUND)/sources/journal
 DIAGRAMS := docs/diagrams
 
 .PHONY: help up down logs reset video pdf diagrams check api-types export-scenario \
@@ -16,7 +16,7 @@ help:
 	@echo "  make down             Stop the containers and keep the data"
 	@echo "  make logs             Follow the logs of every container"
 	@echo "  make reset            Stop the containers and delete the data; the next start replays the week"
-	@echo "  make video            Reset, start everything and record docs/round-2/deliverables/mvp.mp4 with captions and narration"
+	@echo "  make video            Reset, start everything and record docs/round-2/out/mvp.mp4 with captions and narration"
 	@echo "  make pdf              Render the User Journey, System Context Diagram and AI Journal (from the organiser template) PDFs"
 	@echo "  make diagrams         Render the D2 diagrams in docs/diagrams to dark-theme SVG"
 	@echo "  make check            Lint, type check and test the api, simulator and web inside Docker"
@@ -45,7 +45,7 @@ video: reset
 pdf:
 	$(COMPOSE) --profile video run --rm --build --no-deps recorder node --experimental-strip-types demo/pdf.ts
 	docker build --tag lookout-journal $(JOURNAL)
-	docker run --rm --volume ./$(DELIVERABLES):/work lookout-journal
+	docker run --rm --volume ./$(ROUND):/work lookout-journal
 
 diagrams:
 	docker run --rm --volume ./$(DIAGRAMS):/work --workdir /work --entrypoint sh terrastruct/d2:v0.9.0 \

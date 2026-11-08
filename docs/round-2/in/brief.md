@@ -19,7 +19,7 @@ This note contains only what the brief states. It adds no assumptions.
 
 - **Round name:** Round 2, "Build-a-thon".
 - **Starting point:** the proposal from Round 1. The task is to build a functional MVP based on it.
-- **AI Journal template:** provided as an attachment to the email, not included in the PDF. Kept in `deliverables/sources/journal/template.docx`.
+- **AI Journal template:** provided as an attachment to the email, not included in the PDF. Kept in `ai-journal-template.docx`, next to this brief.
 
 **Output (what we must submit):**
 
@@ -88,7 +88,7 @@ The organisers want to understand how the team used AI to support the project:
 
 ### Template contents
 
-Source: organiser AI Journal template ("AI Engineering Journal", a 2-page Word document), kept in `deliverables/sources/journal/template.docx`. English preferred.
+Source: organiser AI Journal template ("AI Engineering Journal", a 2-page Word document), kept in `ai-journal-template.docx`, next to this brief. English preferred.
 
 Header fields: team name, AI tools used.
 

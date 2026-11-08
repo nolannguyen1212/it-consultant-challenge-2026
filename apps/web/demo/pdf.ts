@@ -10,8 +10,8 @@ type Deliverable = {
   readonly maximumPages: number
 }
 
-const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/deliverables')
-const SOURCE_DIR = join(OUTPUT_DIR, 'sources')
+const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/out')
+const SOURCE_DIR = resolve(process.env['DEMO_SOURCE_DIR'] ?? '../../docs/round-2/sources')
 const DELIVERABLES: readonly Deliverable[] = [
   { title: 'User Journey', source: 'user-journey.html', output: 'user-journey.pdf', maximumPages: 2 },
   {

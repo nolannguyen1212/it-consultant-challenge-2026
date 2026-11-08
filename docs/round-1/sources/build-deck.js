@@ -1,12 +1,12 @@
 // Builds the Round 1 deck.
 // Usage, from this folder:
 //   npm install pptxgenjs
-//   NODE_PATH=$PWD/node_modules node build-deck.js deck.pptx
+//   NODE_PATH=$PWD/node_modules node build-deck.js ../out/deck.pptx
 // ONLY=n builds slide n alone (used for previews).
 const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("/Users/nova/.claude/skills/synced/e416634c-0274-43e1-8472-866de7cdcdc7_88289a5d-b1fe-4936-a874-1bec7c5bb208/pptx/scripts/apply_theme.js");
 
-const OUT = process.argv[2] || "deck.pptx";
+const OUT = process.argv[2] || "../out/deck.pptx";
 // ONLY=n builds just slide n (used for per-slide Quick Look previews).
 const ONLY = process.env.ONLY ? Number(process.env.ONLY) : null;
 const want = (n) => ONLY === null || ONLY === n;

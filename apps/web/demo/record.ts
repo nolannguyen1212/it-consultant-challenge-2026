@@ -9,7 +9,7 @@ import { tellStory } from './story.ts'
 import { durationSeconds, mixNarration } from './voice.ts'
 
 const BASE_URL = process.env['DEMO_BASE_URL'] ?? 'http://localhost:5173'
-const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/deliverables')
+const OUTPUT_DIR = resolve(process.env['DEMO_OUTPUT_DIR'] ?? '../../docs/round-2/out')
 const VIEWPORT = { width: 1440, height: 900 }
 const MAX_SECONDS = 7 * 60
 const DEMO_START = '2026-11-16T06:00:00+01:00'

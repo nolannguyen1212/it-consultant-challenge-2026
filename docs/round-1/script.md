@@ -1,6 +1,6 @@
 # Presentation Script: Round 1
 
-Speaker notes for `deck.pptx` (also stored as notes inside the deck). Every figure mentioned is explained in `../solution.md`, section Assumptions.
+Speaker notes for `out/deck.pptx` (also stored as notes inside the deck). Every figure mentioned is explained in `../solution.md`, section Assumptions.
 
 ## Slide 1: Cover
 

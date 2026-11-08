@@ -1,6 +1,6 @@
 # Round 2: Plan
 
-Build plan for the Round 2 MVP. Requirements come from `brief.md`; the solution comes from `../solution.md`. Choices made by the team for this round are listed under [Decisions](#decisions) and [Assumptions](#assumptions).
+Build plan for the Round 2 MVP. Requirements come from `in/brief.md`; the solution comes from `../solution.md`. Choices made by the team for this round are listed under [Decisions](#decisions) and [Assumptions](#assumptions).
 
 ## Index
 
@@ -61,10 +61,10 @@ How each assessment criterion is met:
 
 | Deliverable | Content | Limit |
 |---|---|---|
-| `mvp.mp4` | Demo following [Demo video](#demo-video); in `deliverables/` | Per brief |
+| `mvp.mp4` | Demo following [Demo video](#demo-video); in `out/` | Per brief |
 | `user-journey.pdf` | Delivery coordinator journey for Order 1001, end to end, then the supporting journeys: supplier email read by AI, order lookup across countries, KPIs for management. Screens are stills from the video | Per brief |
 | `system-context-diagram.pdf` | Inside: adapter, order model, risk check, task list, order lookup, outbox, email extraction. Outside: the four source systems per country, supplier mailbox, SMS gateway, LLM provider, users. The simulator is labelled as standing in for the source systems | Per brief |
-| `ai-journal.pdf` | The organiser template filled in by `deliverables/sources/journal/fill.py` and saved as PDF with `make pdf` | Per template |
+| `ai-journal.pdf` | The organiser template filled in by `sources/journal/fill.py` and saved as PDF with `make pdf` | Per template |
 
 ---
 
@@ -114,9 +114,9 @@ Normal orders in every country (10 in Sweden, 6 each in Denmark and Norway) are 
 
 ## Demo video
 
-Recorded by a script (`apps/web/demo/`, `make video`) against the running app, in the style of a short screen recording: short English captions at the bottom, a thin outline on the element being discussed, and a cursor that moves like a hand: along a slight curve, speeding up and slowing down, with a short rest before each click. A native drop-down list does not show in a browser recording, so the script draws the country list while it picks a country. Where the screen speaks for itself, there is no caption. The script writes `mvp.mp4`, `mvp.srt` and `mvp-transcript.md` (with chapter times) into `deliverables/`.
+Recorded by a script (`apps/web/demo/`, `make video`) against the running app, in the style of a short screen recording: short English captions at the bottom, a thin outline on the element being discussed, and a cursor that moves like a hand: along a slight curve, speeding up and slowing down, with a short rest before each click. A native drop-down list does not show in a browser recording, so the script draws the country list while it picks a country. Where the screen speaks for itself, there is no caption. The script writes `mvp.mp4`, `mvp.srt` and `mvp-transcript.md` (with chapter times) into `out/`.
 
-Every caption is read in the Google Translate voice; the team agreed it is enough, so there is no human voice-over. The wait on each line is the longer of reading time and spoken time. Each chapter shows its name in a badge at the top right, and the video fades in and out. Voice clips and the audio mix are kept in a temporary folder, so only the video, subtitles and transcript reach `deliverables/`.
+Every caption is read in the Google Translate voice; the team agreed it is enough, so there is no human voice-over. The wait on each line is the longer of reading time and spoken time. Each chapter shows its name in a badge at the top right, and the video fades in and out. Voice clips and the audio mix are kept in a temporary folder, so only the video, subtitles and transcript reach `out/`.
 
 1. Intro: product name and one line.
 2. The problem: data in separate systems, late deliveries found at the truck.
